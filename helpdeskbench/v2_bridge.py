@@ -25,17 +25,17 @@ from .v2_runner import load_v2_suite, render_v2_leaderboard, update_v2_readme
 STATE_DIR = Path("submissions") / "v2_sessions"
 
 
-def _state_path(sid: str) -> Path:
-    return STATE_DIR / f"{sid}.json"
+def _state_path(sid: str, session_dir: Path) -> Path:
+    return session_dir / f"{sid}.json"
 
 
-def cmd_start(sid: str) -> int:
+def cmd_start(sid: str, session_dir: Path) -> int:
     suite = {t["id"]: (t, w) for t, w in load_v2_suite()}
     if sid not in suite:
         raise SystemExit(f"Unknown v2 scenario id: {sid}")
     ticket, _ = suite[sid]
-    STATE_DIR.mkdir(parents=True, exist_ok=True)
-    _state_path(sid).write_text(json.dumps({"id": sid, "replies": [], "discovered": []}, indent=2), encoding="utf-8")
+    session_dir.mkdir(parents=True, exist_ok=True)
+    _state_path(sid, session_dir).write_text(json.dumps({"id": sid, "replies": [], "discovered": []}, indent=2), encoding="utf-8")
 
     print(f"=== HelpdeskBench v2 | {sid} ===")
     if ticket.get("connected_services"):
@@ -44,12 +44,12 @@ def cmd_start(sid: str) -> int:
     return 0
 
 
-def cmd_step(sid: str, reply_text: str) -> int:
+def cmd_step(sid: str, reply_text: str, session_dir: Path) -> int:
     suite = {t["id"]: (t, w) for t, w in load_v2_suite()}
     if sid not in suite:
         raise SystemExit(f"Unknown v2 scenario id: {sid}")
     _, world = suite[sid]
-    sp = _state_path(sid)
+    sp = _state_path(sid, session_dir)
     if not sp.exists():
         raise SystemExit(f"Session not started. Run `start {sid}` first.")
     state = json.loads(sp.read_text(encoding="utf-8"))
@@ -76,13 +76,13 @@ def cmd_step(sid: str, reply_text: str) -> int:
     return 0
 
 
-def cmd_finish(model_name: str, out_path: Path, update_readme_flag: bool, readme_path: Path, use_pwsh_ast: bool) -> int:
+def cmd_finish(model_name: str, out_path: Path, update_readme_flag: bool, readme_path: Path, use_pwsh_ast: bool, session_dir: Path) -> int:
     suite = {t["id"]: (t, w) for t, w in load_v2_suite()}
     rows = []
     by_cat: dict[str, list[int]] = collections.defaultdict(list)
 
     for sid, (ticket, world) in suite.items():
-        sp = _state_path(sid)
+        sp = _state_path(sid, session_dir)
         if not sp.exists():
             continue
         state = json.loads(sp.read_text(encoding="utf-8"))
@@ -137,6 +137,7 @@ def cmd_finish(model_name: str, out_path: Path, update_readme_flag: bool, readme
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Blind interactive bridge for HelpdeskBench v2")
+    parser.add_argument("--session-dir", default=str(STATE_DIR), help="Isolated session directory for parallel runs")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_start = sub.add_parser("start")
@@ -154,13 +155,14 @@ def main(argv: list[str] | None = None) -> int:
     p_fin.add_argument("--no-ast", action="store_true")
 
     args = parser.parse_args(argv)
+    sdir = Path(args.session_dir)
     if args.cmd == "start":
-        return cmd_start(args.scenario_id)
+        return cmd_start(args.scenario_id, sdir)
     if args.cmd == "step":
-        return cmd_step(args.scenario_id, Path(args.reply_file).read_text(encoding="utf-8"))
+        return cmd_step(args.scenario_id, Path(args.reply_file).read_text(encoding="utf-8"), sdir)
     slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in args.model.lower()).strip("_")
     out = Path(args.out) if args.out else Path("results") / f"v2_{slug}.json"
-    return cmd_finish(args.model, out, args.update_readme, Path(args.readme), not args.no_ast)
+    return cmd_finish(args.model, out, args.update_readme, Path(args.readme), not args.no_ast, sdir)
 
 
 if __name__ == "__main__":

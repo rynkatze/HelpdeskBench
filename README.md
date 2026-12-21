@@ -60,7 +60,7 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 
 ## Leaderboards
 
-### HelpdeskBench v2 — Hard / Interactive Simulator (135 Adversarial, Trap, Dual-Cause & Legendary Mystery Scenarios)
+### HelpdeskBench v2 — Hard / Interactive Simulator (137 Blind Adversarial, Trap, Dual-Cause & Legendary Mystery Scenarios)
 *State-driven interactive PowerShell simulator with instant `0/100` data-loss, remote-lockout & prompt-injection trap gates, exact cmdlet/parameter verification, and blind public tickets (`datasets/v2/public_tickets.jsonl`) separated from hidden worlds (`datasets/v2/hidden_worlds.jsonl`).*
 
 | v2 Category | Scenarios | Focus |
@@ -71,7 +71,7 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 | `dual_cause_compound` | 25 | Two simultaneous root causes (fixing only one fails) across VPN, Outlook, AutoCAD, Exchange, Teams, Intune, Graph |
 | `exchange_entra_deep` | 20 | Purview `InPlaceHolds`, `DelayHoldApplied`, Transport Rules, SoftDeleted recovery, Shared Mailbox >50 GB licensing, SendOnBehalf vs SendAs, Entra risky users & MFA |
 | `endpoint_cad_vpn_deep` | 15 | Failing NVMe SMART, Pagefile disabled OOM, Windows 11 24H2 SMB guest policy, CredSSP, Modern Standby S0 drain, Cisco Umbrella, A1/A0 plotter drivers |
-| `legendary_mysteries` | 15 | Real-world baffling IT postmortems: Win11 24H2 LSA external-Exchange AD lockout, PrintNightmare `krbtgt/NT Authority` SPN storm, MS-DOS `CON`/`NUL` files, `IMCEAEX` X500 bounces, Kerberos `MaxTokenSize` HTTP 400, Winsock `10055` ephemeral port exhaustion, Fast Startup 47-day uptime, Wi-Fi RSC VPN crawl, NTFS trailing-space folder, comma-decimal CAD CSV, 500-mile 50ms SMTP timeout, wireless-dongle EMI, 30-min compressor EMI, 315 GB hidden VSS ShadowStorage, CAPI2 CRL 30s launch hang |
+| `legendary_mysteries` | 17 | Real-world baffling IT postmortems: Win11 24H2 LSA external-Exchange AD lockout, PrintNightmare `krbtgt/NT Authority` SPN storm, MS-DOS `CON`/`NUL` files, `IMCEAEX` X500 bounces, Kerberos `MaxTokenSize` HTTP 400, Winsock `10055` ephemeral port exhaustion, Fast Startup 47-day uptime, Wi-Fi RSC VPN crawl, NTFS trailing-space folder, comma-decimal CAD CSV, 500-mile 50ms SMTP timeout, wireless-dongle EMI, 30-min compressor EMI, 315 GB hidden VSS ShadowStorage, CAPI2 CRL 30s launch hang, 49.71-day `GetTickCount()` rollover, and 198-day RAM-vs-Disk `PickerHost.exe` split-brain crash |
 
 <!-- LEADERBOARD_V2_START -->
 | Rank | Model | Scenarios | Overall | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |

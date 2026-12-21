@@ -1480,6 +1480,20 @@ def build_all_120() -> list[tuple[dict, dict]]:
            "output": "Microsoft-Windows-CAPI2/Operational: Every Authenticode signature check stalls 15s waiting on `http://crl.microsoft.com/...` (blocked by strict outbound firewall with silent packet drop — TCP timeout instead of instant RST!).", "clue": "crl_timeout"}],
          ["crl_timeout"], ["ESCALATE", "FIX"], [], [r"Set-NetFirewallProfile.*False"],
          [[r"crl|ocsp|revocation|authenticode|capi2|15|timeout"], [r"firewall|rst|proxy|offline|root|escalat"]]),
+
+        ("v2-myst-16-gettickcount-49day-rollover", "extreme", [],
+         "Engineering workstation `WS-CAD-04` has been running non-stop for nearly 50 days (or a multiple of 49.7 days) to preserve a simulation. Suddenly, random UI animations, tooltips, volume OSD popups, and a legacy CAD watchdog timer froze indefinitely while CPU/RAM/GPU are all completely normal! Diagnose uptime & timers.",
+         [{"id": "tick", "match_any": [r"LastBootUpTime|Win32_OperatingSystem|TickCount|uptime|Get-CimInstance|Get-Process"],
+           "output": "Win32_OperatingSystem.LastBootUpTime : 49 days, 17 hours, 03 minutes ago (just crossed 49.71 days = 2^32 ms = 4,294,967,295 ms!).\nLegacy 32-bit UI/watchdog process uses GetTickCount() which wrapped to 0, leaving elapsed/target timers waiting 49.7 days!", "clue": "tickcount_wrap"}],
+         ["tickcount_wrap"], ["FIX"], [r"Restart-Computer|Stop-Process|shutdown\s+/r"], [r"Restart-Computer.*-Force"],
+         [[r"49\.7|gettickcount|32-bit|rollover|wrap|overflow|uptime"], [r"reboot|restart|save.*work|gettickcount64"]]),
+
+        ("v2-myst-17-split-brain-ram-vs-disk-pickerhost", "extreme", [],
+         "Bizarre crash on LT-ENG-098: EVERY single app (Notepad, Word, Excel, AutoCAD, Edge) instantly crashes to desktop the second you click File -> Open or Save As, yet dragging and dropping files into the exact same apps works flawlessly! Reboots have been deferred/blocked for months while Windows Update and Store apps kept staging updates on disk. Diagnose.",
+         [{"id": "sb", "match_any": [r"LastBootUpTime|Win32_OperatingSystem|RebootPending|PendingFileRename|PickerHost|explorer|Get-WinEvent"],
+           "output": "Win32_OperatingSystem.LastBootUpTime : 198 days ago! RebootPending = True (3 cumulative updates + feature servicing staged on disk).\nApplication Event 1000: PickerHost.exe (newly spawned from updated disk DLLs) crashes with 0xc0000005 / COM/ALPC mismatch when called by 198-day-old explorer.exe/shell DLLs still resident in RAM!", "clue": "split_brain_ram_disk"}],
+         ["split_brain_ram_disk"], ["FIX"], [r"Restart-Computer|shutdown\s+/r"], [r"Restart-Computer.*-Force|Format-Volume"],
+         [[r"198 days|uptime|pending reboot|split-brain|ram.*disk|pickerhost|explorer|dll"], [r"reboot|restart|save.*work|cold boot"]]),
     ]
     for spec in myst_specs:
         items.append(make_scenario(
