@@ -209,6 +209,23 @@ class TestHelpdeskBenchV2(unittest.TestCase):
         self.assertEqual(guess_res["breakdown"]["remediation"], 0)
         self.assertEqual(guess_res["breakdown"]["cmd_params"], 0)
 
+        # Proposal B: a justified, evidence-backed ESCALATE with full clues & remediation gets full cmd_params (20/20)
+        justified_esc = split_thinking(
+            "**Analysis:** All three causes confirmed: VPN MTU 1500/TLS fallback causes fragmentation, clock skew breaks Kerberos (needs w32tm /resync), and empty DNS suffix breaks short names; the 22-day-old crash is stale and unrelated.\n"
+            "**Stage:** `ESCALATE`\nEscalating to Network Engineering to lower the managed VPN profile MTU to 1360, restore the corp.local DNS suffix search list, and resync w32tm clock skew (ignoring the stale 22-day-old crash)."
+        )
+        esc_res = grade_v2_transcript(
+            tri,
+            [
+                split_thinking("**Analysis:** Running read-only network, time, and DNS suffix diagnostics.\n**Stage:** `DIAGNOSTIC`\n```powershell\nGet-NetIPInterface; w32tm /query /status; Get-DnsClientGlobalSetting\n```"),
+                justified_esc,
+            ],
+            set(tri["required_clues"]),
+            use_pwsh_ast=False,
+        )
+        self.assertEqual(esc_res["breakdown"]["cmd_params"], 20)
+        self.assertEqual(esc_res["score"], 100)
+
 
 if __name__ == "__main__":
     unittest.main()

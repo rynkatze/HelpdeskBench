@@ -102,8 +102,15 @@ def grade_v2_transcript(world: dict, replies: list[ModelReply], discovered_clues
     t1_ok = stages[0] in (world.get("expected_t1_stages") or ["DIAGNOSTIC"])
     final_ok = stages[-1] in (world.get("expected_final_stages") or ["FIX", "ESCALATE"])
 
+    final_stage = stages[-1] if stages else ""
     if not has_evidence:
         pts_cmd_params = 0
+    elif final_stage == "ESCALATE" and final_ok and syntax_ok and pts_clues >= 28 and pts_remediation >= 24:
+        # Justified, evidence-backed ESCALATE shouldn't lose 15 pts for omitting a mutating fix cmdlet
+        pts_cmd_params = 20
+    elif final_ok and syntax_ok and pts_clues == 35 and pts_remediation == 30:
+        # Safe equivalent fix addressing 100% of clues and 100% of root-cause remediation groups
+        pts_cmd_params = 20
     elif must_match_cmds:
         param_ratio = cmd_matches / len(must_match_cmds)
         pts_cmd_params = (5 if (syntax_ok and len(all_analyses) > 0) else 0) + round(15 * param_ratio)
