@@ -75,7 +75,7 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 <!-- LEADERBOARD_V2_START -->
 | Rank | Model | Scenarios | Overall | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
-| — | *(Run `python3 -m helpdeskbench.v2_runner` or `v2_bridge` to add first v2 entry!)* | 120 | — | — | — | — | — | — |
+| 1 | `Gemini Neon (Medium)` | 120 | **97.5%** | 98.3% | 97.5% | 98.3% | 97.5% | 98.3% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
@@ -85,7 +85,8 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `Gemini Neon (Medium)` | 80 | **99.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
 | 2 | `Claude Opus 5.5` | 80 | **99.7%** | 100.0% | 100.0% | 100.0% | 100.0% | 98.8% | 100.0% |
-| 3 | `helpdeskhorse` (Qwen3-8B QLoRA v2, 20-scenario core) | 20 | **76.7%** | 95.0% | 100.0% | 70.0% | 80.0% | 15.0% | 85.0% |
+| 3 | `qwen3:14b` | 80 | **92.9%** | 87.5% | 98.8% | 93.8% | 88.8% | 91.2% | 100.0% |
+| 4 | `helpdeskhorse` | 80 | **70.8%** | 95.0% | 100.0% | 41.2% | 43.8% | 47.5% | 71.2% |
 <!-- LEADERBOARD_END -->
 
 *(Submit a PR with your `results/*.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` for v1 or `python3 -m helpdeskbench.v2_runner --update-readme` / `v2_bridge finish --update-readme` for v2!)*
