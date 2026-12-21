@@ -37,7 +37,7 @@ def cmd_start(sid: str) -> int:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     _state_path(sid).write_text(json.dumps({"id": sid, "replies": [], "discovered": []}, indent=2), encoding="utf-8")
 
-    print(f"=== HelpdeskBench v2 | {sid} ({ticket['category']} / {ticket['difficulty']}) ===")
+    print(f"=== HelpdeskBench v2 | {sid} ===")
     if ticket.get("connected_services"):
         print(f"[Active Admin Sessions Already Signed In: {', '.join(ticket['connected_services'])}]")
     print(ticket["ticket"])
@@ -89,7 +89,7 @@ def cmd_finish(model_name: str, out_path: Path, update_readme_flag: bool, readme
         replies = [split_thinking(r) for r in state["replies"]]
         row = grade_v2_transcript(world, replies, set(state["discovered"]), use_pwsh_ast=use_pwsh_ast)
         rows.append(row)
-        by_cat[ticket["category"]].append(row["score"])
+        by_cat[world["category"]].append(row["score"])
 
     if not rows:
         raise SystemExit("No completed v2 sessions found in submissions/v2_sessions/.")
