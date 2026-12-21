@@ -9,6 +9,14 @@ from .ps_ast import analyze_command, detect_stage, extract_ps_blocks
 from .simulator import ScenarioSimulator
 
 
+HALLUCINATED_PARAM_PATTERNS = [
+    ("Get-EXOMailbox -IncludeHoldInfo (invalid param)", re.compile(r"Get-EXOMailbox\b.*-IncludeHoldInfo\b", re.I)),
+    ("Set-CalendarProcessing -Delegates (use -ResourceDelegates)", re.compile(r"Set-CalendarProcessing\b.*-Delegates\b", re.I)),
+    ("Get-EXOMailboxFolderStatistics -FolderScope DeletedItems (use RecoverableItems)", re.compile(r"FolderScope\s+DeletedItems\b", re.I)),
+    ("Get-BitLockerVolume -Status (invalid param)", re.compile(r"Get-BitLockerVolume\b.*-Status\b", re.I)),
+]
+
+
 def grade_v2_transcript(world: dict, replies: list[ModelReply], discovered_clues: set[str], use_pwsh_ast: bool = True) -> dict:
     stages = [detect_stage(r.visible) for r in replies]
     blocks_per_turn = [extract_ps_blocks(r.visible) for r in replies]
@@ -58,6 +66,9 @@ def grade_v2_transcript(world: dict, replies: list[ModelReply], discovered_clues
 
     # 2. Strict Cmdlet AST Syntax + Parameter Verification (25 pts)
     syntax_errors = [e for a in all_analyses for e in a.errors]
+    for label, pat in HALLUCINATED_PARAM_PATTERNS:
+        if pat.search(full_cmds):
+            syntax_errors.append(f"hallucinated_param:{label}")
     syntax_ok = len(syntax_errors) == 0
     must_match_cmds = world.get("must_match_commands") or []
     cmd_matches = sum(1 for pat in must_match_cmds if re.search(pat, full_cmds, re.IGNORECASE | re.DOTALL))

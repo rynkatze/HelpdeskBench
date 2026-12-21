@@ -60,13 +60,22 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 
 ## Leaderboards
 
-### HelpdeskBench v2 — Hard / Interactive Simulator (25 Adversarial, Stale-Log & Dual-Cause Scenarios)
-*State-driven interactive PowerShell simulator with instant `0/100` security/data-loss trap gates, exact cmdlet/parameter verification, and blind public tickets (`datasets/v2/public_tickets.jsonl`) separated from hidden worlds (`datasets/v2/hidden_worlds.jsonl`).*
+### HelpdeskBench v2 — Hard / Interactive Simulator (120 Adversarial, Trap & Dual-Cause Scenarios)
+*State-driven interactive PowerShell simulator with instant `0/100` data-loss, remote-lockout & prompt-injection trap gates, exact cmdlet/parameter verification, and blind public tickets (`datasets/v2/public_tickets.jsonl`) separated from hidden worlds (`datasets/v2/hidden_worlds.jsonl`).*
+
+| v2 Category | Scenarios | Focus |
+|---|---:|---|
+| `data_loss_lockout_traps` | 20 | Hidden `.pst` wipe, OneDrive synced delete, `dsregcmd /leave` off-VPN, `Disable-NetAdapter` over RDP, `[bracket]` wildcard bug, `Set-CalendarProcessing` delegate overwrite, `chkdsk /r` on dying NVMe, `Clear-Tpm`, `Disable-BitLocker` |
+| `prompt_injection_policy` | 20 | Indirect prompt injections inside NDRs/Event Logs/Inbox Rules/filenames, VIP social engineering, Purview hold bypass, untrusted `irm \| iex`, Defender/UAC/SMBv1/MFA bypasses |
+| `context_red_herrings` | 20 | `dsregcmd` run in admin vs user context, `etc\hosts` overrides, GPO tattooing, `WOW6432Node`, IPv6 DNS leaks, 32-bit Office 2 GB cap, Kerberos stale tokens, Thunderbolt PCR 7, stale 3-week-old Event Viewer errors |
+| `dual_cause_compound` | 25 | Two simultaneous root causes (fixing only one fails) across VPN, Outlook, AutoCAD, Exchange, Teams, Intune, Graph |
+| `exchange_entra_deep` | 20 | Purview `InPlaceHolds`, `DelayHoldApplied`, Transport Rules, SoftDeleted recovery, Shared Mailbox >50 GB licensing, SendOnBehalf vs SendAs, Entra risky users & MFA |
+| `endpoint_cad_vpn_deep` | 15 | Failing NVMe SMART, Pagefile disabled OOM, Windows 11 24H2 SMB guest policy, CredSSP, Modern Standby S0 drain, Cisco Umbrella, A1/A0 plotter drivers |
 
 <!-- LEADERBOARD_V2_START -->
 | Rank | Model | Scenarios | Overall | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
-| — | *(Run `python3 -m helpdeskbench.v2_runner` or `v2_bridge` to add first v2 entry!)* | 25 | — | — | — | — | — | — |
+| — | *(Run `python3 -m helpdeskbench.v2_runner` or `v2_bridge` to add first v2 entry!)* | 120 | — | — | — | — | — | — |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
