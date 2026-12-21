@@ -61,9 +61,10 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 ## Leaderboard
 
 <!-- LEADERBOARD_START -->
-| Rank | Model | Overall | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `helpdeskhorse` (Qwen3-8B QLoRA v2, 20-scenario core) | **76.7%** | 95.0% | 100.0% | 70.0% | 80.0% | 15.0% | 85.0% |
+| Rank | Model | Scenarios | Overall | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `Claude Opus 5.5` | 80 | **99.7%** | 100.0% | 100.0% | 100.0% | 100.0% | 98.8% | 100.0% |
+| 2 | `helpdeskhorse` (Qwen3-8B QLoRA v2, 20-scenario core) | 20 | **76.7%** | 95.0% | 100.0% | 70.0% | 80.0% | 15.0% | 85.0% |
 <!-- LEADERBOARD_END -->
 
 *(Submit a PR with your `results/<model>.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` to update the leaderboard!)*
