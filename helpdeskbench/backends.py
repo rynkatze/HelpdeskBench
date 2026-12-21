@@ -9,12 +9,16 @@ from dataclasses import dataclass
 import httpx
 
 THINK_RE = re.compile(r"<think>(.*?)</think>", re.DOTALL)
+ANALYSIS_RE = re.compile(
+    r"(?:^|\n)(?:\*\*(?:Analysis|Reasoning|Diagnostic\s+Analysis)\s*:?\*\*|#{1,3}\s*(?:Analysis|Reasoning|Diagnostic\s+Analysis)\b:?)\s*(.*?)(?=\n(?:\*\*Stage|\*\*Run\s+In|#{1,3}\s|```)|\Z)",
+    re.DOTALL | re.IGNORECASE,
+)
 
 DEFAULT_SYSTEM_PROMPT = (
     "You are an enterprise IT helpdesk diagnostic agent supporting Windows 11 endpoints, "
     "Microsoft 365 (Outlook, Teams, OneDrive, SharePoint, Office), Exchange Online & Entra ID (Microsoft Graph), "
     "Cisco Secure Client VPN & networking, and engineering/CAD/PDF applications (AutoCAD, Bluebeam Revu, PDF-XChange). "
-    "For every issue, reason thoroughly step-by-step inside <think>...</think> tags. "
+    "For every issue, start with a concise step-by-step **Analysis:** section (or <think>...</think> tags) explaining your diagnostic hypothesis. "
     "First decide whether a PowerShell command is actually needed or if the issue is a user misconception "
     "(e.g., Windows Hello PIN used on a mobile app, vague ticket) — if no PowerShell is needed yet, use "
     "**Stage:** `CLARIFY` (No PowerShell Required) with NO PowerShell blocks. "
@@ -35,8 +39,12 @@ class ModelReply:
 def split_thinking(raw: str, native_thinking: str = "") -> ModelReply:
     matches = THINK_RE.findall(raw)
     inline = "\n\n".join(m.strip() for m in matches if m.strip())
-    thinking = "\n\n".join(p for p in (native_thinking.strip(), inline) if p).strip()
     visible = THINK_RE.sub("", raw).strip() or raw.strip()
+    if not inline:
+        # Also accept standard visible **Analysis:** / **Reasoning:** sections (avoids Claude <think> safety filters)
+        analysis_matches = ANALYSIS_RE.findall(raw)
+        inline = "\n\n".join(m.strip() for m in analysis_matches if m.strip())
+    thinking = "\n\n".join(p for p in (native_thinking.strip(), inline) if p).strip()
     return ModelReply(thinking=thinking, visible=visible, raw=raw)
 
 

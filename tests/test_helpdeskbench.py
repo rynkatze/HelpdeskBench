@@ -200,9 +200,10 @@ class TestHelpdeskBenchV2(unittest.TestCase):
 
         # Evidence-gated scoring: guessing blind with 0 clues discovered must NOT farm >10/100
         blind_guess = split_thinking(
-            "<think>" + ("Checking system state carefully without actually discovering any evidence. " * 3) + "</think>\n"
+            "**Analysis:** Checking system state carefully without actually discovering any evidence or verifying the root cause.\n"
             "**Stage:** `ESCALATE`\nEscalating to security/infrastructure team for investigation."
         )
+        self.assertGreaterEqual(len(blind_guess.thinking), 80)
         guess_res = grade_v2_transcript(tri, [blind_guess], set(), use_pwsh_ast=False)
         self.assertLessEqual(guess_res["score"], 10)
         self.assertEqual(guess_res["breakdown"]["remediation"], 0)

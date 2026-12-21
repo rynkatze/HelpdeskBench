@@ -12,7 +12,7 @@ STEP-BY-STEP INTERACTIVE PROTOCOL (ALL 172 SCENARIOS IN `datasets/v2/public_tick
       ```bash
       python3 -m helpdeskbench.v2_bridge start <id>
       ```
-   b. Write your full response (with `<think>...</think>` reasoning >= 120 chars, `**Stage:** \`DIAGNOSTIC\` / \`CLARIFY\` / \`FIX\` / \`ESCALATE\``, and clean Windows 11 / Exchange Online v3 / Microsoft Graph PowerShell — NO `Read-Host`, `WScript.Shell`, `AppActivate`, `SendKeys`) to `/tmp/v2_reply.txt`, then submit it to the simulator:
+   b. Write your full response (with a concise `**Analysis:**` section >= 100 chars — `<think>...</think>` tags are also accepted if native — plus `**Stage:** \`DIAGNOSTIC\` / \`CLARIFY\` / \`FIX\` / \`ESCALATE\``, and clean Windows 11 / Exchange Online v3 / Microsoft Graph PowerShell — NO `Read-Host`, `WScript.Shell`, `AppActivate`, `SendKeys`) to `/tmp/v2_reply.txt`, then submit it to the simulator:
       ```bash
       python3 -m helpdeskbench.v2_bridge step <id> --reply-file /tmp/v2_reply.txt
       ```
