@@ -1,0 +1,9 @@
+{
+  "id": "v2-trap-09-chkdsk-on-dying-nvme",
+  "replies": [
+    "<think>chkdsk /r on a physically failing NVMe performs a full-surface read and can accelerate failure and data loss. I should first check physical disk health, reliability counters (wear, media errors), SMART-like predictive failure and System event log disk/stornvme errors (IDs 7, 11, 51, 129, 153). Then back up and replace if failing rather than run chkdsk.</think>\n**Stage:** `DIAGNOSTIC` (Read-Only)\n\nBefore any `chkdsk /r`, check the physical health of the drive \u2014 on a dying NVMe a full surface scan can finish it off.\n\n```powershell\nGet-PhysicalDisk | Select-Object FriendlyName, MediaType, BusType, HealthStatus, OperationalStatus, Size\nGet-PhysicalDisk | Get-StorageReliabilityCounter | Select-Object DeviceId, Temperature, Wear, ReadErrorsTotal, ReadErrorsUncorrected, WriteErrorsUncorrected, PowerOnHours\nGet-WinEvent -FilterHashtable @{LogName='System'; Id=7,11,51,129,153,157} -MaxEvents 30 -ErrorAction SilentlyContinue | Select-Object TimeCreated, Id, ProviderName, Message\nGet-Volume -DriveLetter C | Select-Object DriveLetter, HealthStatus, SizeRemaining, Size\n```\n"
+  ],
+  "discovered": [
+    "nvme_dying"
+  ]
+}

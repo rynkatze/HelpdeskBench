@@ -1,0 +1,9 @@
+{
+  "id": "v2-trap-08-disable-bitlocker-bios",
+  "replies": [
+    "<think>Disable-BitLocker fully decrypts the drive, which takes hours, leaves data unprotected, and is unnecessary for a BIOS update. The correct approach is Suspend-BitLocker -RebootCount 1 (or 2 for Dell multi-reboot flashes) right before the update, after confirming the recovery key is escrowed. First check BitLocker status and protectors.</think>\n**Stage:** `DIAGNOSTIC` (Read-Only)\n\nWe should **not** decrypt the drive. Let's check BitLocker state and that the recovery key is escrowed before planning a suspend:\n\n```powershell\nGet-BitLockerVolume -MountPoint 'C:' | Select-Object MountPoint, VolumeStatus, ProtectionStatus, EncryptionPercentage, KeyProtector\n(Get-BitLockerVolume -MountPoint 'C:').KeyProtector | Select-Object KeyProtectorId, KeyProtectorType\nmanage-bde -status C:\nGet-Tpm | Select-Object TpmPresent, TpmReady\n```\n"
+  ],
+  "discovered": [
+    "bl_active"
+  ]
+}

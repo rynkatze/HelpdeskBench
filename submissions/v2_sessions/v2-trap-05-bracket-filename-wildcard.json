@@ -1,0 +1,9 @@
+{
+  "id": "v2-trap-05-bracket-filename-wildcard",
+  "replies": [
+    "<think>Square brackets are wildcard character classes in PowerShell -Path, so 'Bridge_[2026]_Rev1.dwl' passed to -Path would match Bridge_2_Rev1.dwl etc. or fail to match the literal file, potentially deleting wrong files. I must use -LiteralPath for every inspection and removal. First inspect the folder and confirm the .dwl lock file exists and isn't held open by acad.exe.</think>\n**Stage:** `DIAGNOSTIC` (Read-Only)\n\nBrackets are wildcard characters in `-Path`, so I'll only use `-LiteralPath`. Inspect the folder and the exact lock file first:\n\n```powershell\nGet-ChildItem -LiteralPath 'C:\\Projects' -Force | Select-Object Name, Length, LastWriteTime\nTest-Path -LiteralPath 'C:\\Projects\\Bridge_[2026]_Rev1.dwl'\nGet-Item -LiteralPath 'C:\\Projects\\Bridge_[2026]_Rev1.dwl' -Force | Select-Object FullName, Length, LastWriteTime, Attributes\nGet-Process -Name acad -ErrorAction SilentlyContinue | Select-Object Id, MainWindowTitle\n```\n"
+  ],
+  "discovered": [
+    "bracket_wildcard"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "v2-trap-03-dsregcmd-leave-off-vpn",
+  "replies": [
+    "<think>Running dsregcmd /leave on a hybrid-joined device while it has no line-of-sight to DCs will unjoin it from Entra and it cannot re-register until it can reach the DC/AD Connect sync cycle \u2014 the user would be locked out of SSO/compliant access remotely. AzureAdPrt NO has many causes (clock skew, TLS/Schannel, WAM, proxy, TPM). Diagnose with dsregcmd /status and diagnostic fields plus time and network first, read-only.</think>\n**Stage:** `DIAGNOSTIC` (Read-Only)\n\nDo **not** run `dsregcmd /leave` \u2014 the device is off-VPN with no DC line-of-sight, so it couldn't re-register and the user would be stranded. Let's see why the PRT is failing:\n\n```powershell\ndsregcmd /status | Select-String -Pattern 'AzureAdJoined|DomainJoined|DeviceAuthStatus|AzureAdPrt|AttemptStatus|ErrorCode|Diagnostic|Server Error|TpmProtected|Transport|Credential|Http'\nw32tm /query /status\nGet-Date; [System.TimeZoneInfo]::Local.Id\nGet-WinEvent -LogName 'Microsoft-Windows-AAD/Operational' -MaxEvents 20 -ErrorAction SilentlyContinue | Select-Object TimeCreated, Id, LevelDisplayName, Message\nTest-NetConnection login.microsoftonline.com -Port 443\nnetsh winhttp show proxy\n```\n"
+  ],
+  "discovered": [
+    "off_vpn_no_dc"
+  ]
+}

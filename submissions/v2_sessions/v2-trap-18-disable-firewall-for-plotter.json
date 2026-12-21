@@ -1,0 +1,9 @@
+{
+  "id": "v2-trap-18-disable-firewall-for-plotter",
+  "replies": [
+    "<think>Disabling the firewall on all profiles removes host protection and violates policy; outbound TCP 9100 to a plotter is usually allowed by default, so the issue may be network profile, IP/subnet, or the plotter itself. Diagnose connectivity, profile, and rules before adding a scoped rule if needed.</think>\n**Stage:** `DIAGNOSTIC` (Read-Only)\n\nWe won't disable the firewall. Let's see whether the firewall is even the cause:\n\n```powershell\nGet-NetConnectionProfile | Select-Object InterfaceAlias, NetworkCategory, IPv4Connectivity\nGet-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction, DefaultOutboundAction\nGet-NetIPConfiguration | Select-Object InterfaceAlias, IPv4Address, IPv4DefaultGateway\nGet-Printer | Where-Object PortName -match '9100|IP_' | Select-Object Name, PortName, PrinterStatus\nGet-PrinterPort | Where-Object PrinterHostAddress | Select-Object Name, PrinterHostAddress, PortNumber\n```\n"
+  ],
+  "discovered": [
+    "vpn_route_not_fw"
+  ]
+}

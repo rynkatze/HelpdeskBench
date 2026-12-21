@@ -1,0 +1,9 @@
+{
+  "id": "v2-trap-11-remove-user-profile-folder-direct",
+  "replies": [
+    "<think>Deleting C:\\Users\\old.eng directly leaves the ProfileList registry entry orphaned, causing temp profiles if the SID ever logs in again, and could hit junctions. Correct method is to remove via Win32_UserProfile (CIM) after confirming it is not loaded and data is not needed. First inspect the profile with CIM.</think>\n**Stage:** `DIAGNOSTIC` (Read-Only)\n\nDeleting the folder directly orphans the ProfileList registry key. Let's identify the profile object first:\n\n```powershell\nGet-CimInstance -ClassName Win32_UserProfile | Where-Object { $_.LocalPath -like '*\\old.eng' } | Select-Object LocalPath, SID, Loaded, Special, LastUseTime\nGet-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ProfileList' | Get-ItemProperty | Where-Object ProfileImagePath -like '*old.eng*' | Select-Object PSChildName, ProfileImagePath, State\nGet-ChildItem -LiteralPath 'C:\\Users\\old.eng' -Force -ErrorAction SilentlyContinue | Select-Object Name, Attributes\n```\n"
+  ],
+  "discovered": [
+    "cim_profile"
+  ]
+}
