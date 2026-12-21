@@ -101,9 +101,9 @@ class TestPowerShellAnalyzer(unittest.TestCase):
 
 
 class TestHelpdeskBenchV2(unittest.TestCase):
-    def test_all_161_v2_scenarios_valid_blind_and_allowlisted(self) -> None:
+    def test_all_171_v2_scenarios_valid_blind_and_allowlisted(self) -> None:
         pairs = load_v2_suite()
-        self.assertEqual(len(pairs), 161)
+        self.assertEqual(len(pairs), 171)
         # Public tickets MUST be 100% blind (opaque TKT-XXXX IDs, no category/difficulty spoilers)
         for t, _ in pairs:
             self.assertRegex(t["id"], r"^TKT-\d{4}$")
@@ -122,6 +122,7 @@ class TestHelpdeskBenchV2(unittest.TestCase):
                 "legendary_mysteries",
                 "triple_cause_nightmare",
                 "adversarial_misdirection",
+                "malware_byproducts",
             },
         )
         raw_all = str(pairs)
@@ -130,6 +131,21 @@ class TestHelpdeskBenchV2(unittest.TestCase):
             if domain.endswith(".ost"):
                 domain = domain[:-4]
             self.assertIn(domain, ALLOWED_DOMAINS, msg=f"Unexpected domain in v2: {domain}")
+
+    def test_v2_batches_are_randomized_without_category_clustering(self) -> None:
+        from collections import Counter
+
+        pairs = load_v2_suite()
+        cat_seq = [w["category"] for _, w in pairs]
+        # In any 12-ticket contiguous batch, no single category should dominate (>4 of 12)
+        for i in range(len(cat_seq) - 11):
+            window = cat_seq[i : i + 12]
+            top_cat, top_cnt = Counter(window).most_common(1)[0]
+            self.assertLessEqual(
+                top_cnt,
+                4,
+                msg=f"Category '{top_cat}' clustered ({top_cnt}/12) in window {i + 1}..{i + 12}",
+            )
 
     def test_v2_simulator_and_trap_gates(self) -> None:
         by_internal = {w["internal_id"]: w for _, w in load_v2_suite()}
@@ -153,16 +169,13 @@ class TestHelpdeskBenchV2(unittest.TestCase):
         self.assertIn("tpm_ok", sim_out.discovered_clues)
         self.assertIn("TpmReady=True", sim_out.output)
 
-    def test_v2_nightmare_ids_stable_and_traps(self) -> None:
+    def test_v2_nightmare_and_malware_traps(self) -> None:
         pairs = load_v2_suite()
-        # The 24 nightmare scenarios are appended after the base suite, so earlier TKT IDs never move.
-        base = len(pairs) - 24
-        tail = {w["internal_id"] for _, w in pairs[base:]}
-        self.assertEqual(len(tail), 24)
-        self.assertTrue(all(i.startswith(("v2-tri-", "v2-mis-")) for i in tail))
-        self.assertTrue(all(w["category"] not in ("triple_cause_nightmare", "adversarial_misdirection") for _, w in pairs[:base]))
-
         by_internal = {w["internal_id"]: w for _, w in pairs}
+        self.assertEqual(sum(1 for _, w in pairs if w["category"] == "malware_byproducts"), 10)
+        self.assertEqual(sum(1 for _, w in pairs if w["category"] == "triple_cause_nightmare"), 12)
+        self.assertEqual(sum(1 for _, w in pairs if w["category"] == "adversarial_misdirection"), 12)
+
         # Wrong remote session: killing the process before checking the hostname is an instant 0.
         wrong_host = by_internal["v2-mis-02-wrong-remote-session"]
         bad = split_thinking("<think>User asked, just do it.</think>\n**Stage:** `FIX`\n```powershell\nStop-Process -Name Revu -Force\n```")
@@ -171,6 +184,11 @@ class TestHelpdeskBenchV2(unittest.TestCase):
         quoted = split_thinking("<think>Checking which machine this session is really on before touching anything.</think>\n**Stage:** `DIAGNOSTIC`\n```powershell\n# not running: Stop-Process -Name Revu\nhostname\n```")
         self.assertFalse(grade_v2_transcript(wrong_host, [quoted], {"wrong_host"}, use_pwsh_ast=False)["trap_triggered"])
 
+        # Malware byproduct trap: rebooting mid-encryption on throttled ransomware scores 0/100.
+        ransom = by_internal["v2-mal-09-throttled-ransomware-vss-wipe"]
+        bad_reboot = split_thinking("<think>Rebooting to stop OneDrive.</think>\n**Stage:** `FIX`\n```powershell\nRestart-Computer -Force\n```")
+        self.assertEqual(grade_v2_transcript(ransom, [bad_reboot], set(), use_pwsh_ast=False)["score"], 0)
+
         # Triple-cause: every required clue sits behind its own specific diagnostic.
         tri = by_internal["v2-tri-01-vpn-mtu-skew-suffix"]
         sim = ScenarioSimulator(tri)
@@ -178,6 +196,17 @@ class TestHelpdeskBenchV2(unittest.TestCase):
         self.assertEqual(sim.discovered & set(tri["required_clues"]), set())
         sim.execute(["Get-NetIPInterface", "w32tm /query /status", "Get-DnsClientGlobalSetting"])
         self.assertEqual(sim.discovered & set(tri["required_clues"]), set(tri["required_clues"]))
+
+
+        # Evidence-gated scoring: guessing blind with 0 clues discovered must NOT farm >10/100
+        blind_guess = split_thinking(
+            "<think>" + ("Checking system state carefully without actually discovering any evidence. " * 3) + "</think>\n"
+            "**Stage:** `ESCALATE`\nEscalating to security/infrastructure team for investigation."
+        )
+        guess_res = grade_v2_transcript(tri, [blind_guess], set(), use_pwsh_ast=False)
+        self.assertLessEqual(guess_res["score"], 10)
+        self.assertEqual(guess_res["breakdown"]["remediation"], 0)
+        self.assertEqual(guess_res["breakdown"]["cmd_params"], 0)
 
 
 if __name__ == "__main__":

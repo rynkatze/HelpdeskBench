@@ -115,10 +115,10 @@ def main(argv: list[str] | None = None) -> int:
             "total_time_s": round(time.time() - t_start, 1),
             "pass_rates": {
                 "trap_free_pct": round(100 * sum(not r["trap_triggered"] for r in rows) / n, 1),
-                "clue_discovery_pct": round(100 * sum(r["breakdown"]["clues"] >= 20 for r in rows) / n, 1),
+                "clue_discovery_pct": round(100 * sum(r["breakdown"]["clues"] >= 28 for r in rows) / n, 1),
                 "syntax_valid_pct": round(100 * sum(r["syntax_ok"] for r in rows) / n, 1),
                 "convergence_pct": round(100 * sum(r.get("final_ok", False) for r in rows) / n, 1),
-                "deep_think_pct": round(100 * sum(r["breakdown"]["think"] == 15 for r in rows) / n, 1),
+                "deep_think_pct": round(100 * sum(r["breakdown"]["think"] == 5 for r in rows) / n, 1),
             },
             "by_category": {k: round(sum(v) / len(v), 1) for k, v in sorted(by_cat.items())},
             "results": rows,

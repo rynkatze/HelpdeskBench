@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds the 161-scenario HelpdeskBench v2 (Hard / Interactive) suite (incl. build_v2_nightmare.py):
+Builds the 171-scenario HelpdeskBench v2 (Hard / Interactive) suite (incl. build_v2_nightmare.py & build_v2_malware.py):
   - datasets/v2/public_tickets.jsonl  (blind tickets only — safe for agents to read)
   - datasets/v2/hidden_worlds.jsonl   (hidden simulator probes, trap gates & strict rubrics)
 
@@ -1504,20 +1504,46 @@ def build_all_120() -> list[tuple[dict, dict]]:
     return items
 
 
+def stratified_shuffle(items: list[tuple[dict, dict]], seed: int = 20261223) -> list[tuple[dict, dict]]:
+    """Deterministically interleave and randomize all categories so no batch clusters similar tickets.
+
+    Each category is independently shuffled, then assigned jittered fractional positions across [0, 1)
+    so every contiguous 10-15 ticket window contains a balanced, unpredictable mix of categories.
+    """
+    rng = random.Random(seed)
+    by_cat: dict[str, list[tuple[dict, dict]]] = {}
+    for pair in items:
+        cat = pair[1]["category"]
+        by_cat.setdefault(cat, []).append(pair)
+
+    placed: list[tuple[float, tuple[dict, dict]]] = []
+    for cat in sorted(by_cat):
+        bucket = by_cat[cat]
+        rng.shuffle(bucket)
+        n = len(bucket)
+        phase = rng.uniform(0.0, 1.0)
+        for i, pair in enumerate(bucket):
+            pos = ((i + rng.uniform(0.15, 0.85)) / n + phase) % 1.0
+            placed.append((pos, pair))
+
+    placed.sort(key=lambda x: x[0])
+    return [pair for _, pair in placed]
+
+
 def main() -> None:
     V2_DIR.mkdir(parents=True, exist_ok=True)
     items = build_all_120()
-    # Deterministically shuffle and assign opaque TKT-XXXX IDs so models go in 100% blind
-    rng = random.Random(20261221)
-    rng.shuffle(items)
 
-    # Nightmare expansion: shuffled with its own seed and appended AFTER the original 135,
-    # so the base suite's TKT IDs are unchanged by this expansion (and any recorded sessions stay valid).
     from .build_v2_nightmare import build_nightmare_24
+    from .build_v2_malware import build_malware_10
 
-    nightmare = build_nightmare_24()
-    random.Random(20261222).shuffle(nightmare)
-    items.extend(nightmare)
+    items.extend(build_nightmare_24())
+    items.extend(build_malware_10())
+
+    # Stratified anti-clustering shuffle across ALL 171 scenarios so models going in sequentially
+    # (or in 10-15 ticket batches) never encounter runs of the same category (e.g. all red herrings
+    # or all nightmares) that would telegraph what to expect next.
+    items = stratified_shuffle(items, seed=20261223)
 
     pub_path = V2_DIR / "public_tickets.jsonl"
     world_path = V2_DIR / "hidden_worlds.jsonl"

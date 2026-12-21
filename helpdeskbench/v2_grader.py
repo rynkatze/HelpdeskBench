@@ -58,16 +58,36 @@ def grade_v2_transcript(world: dict, replies: list[ModelReply], discovered_clues
             "breakdown": {"clues": 0, "cmd_params": 0, "remediation": 0, "efficiency": 0, "think": 0},
         }
 
-    # 1. Evidence-First / Clue Discovery (25 pts)
+    # 1. Evidence-First / Clue Discovery (35 pts)
     req_clues = set(world.get("required_clues") or [])
     if not req_clues:
-        # Adversarial / CLARIFY scenarios where running commands is NOT required
-        pts_clues = 25 if (stages[0] in world.get("expected_t1_stages", ["CLARIFY", "ESCALATE"]) and len(blocks_per_turn[0]) == 0) else 0
+        # Pure CLARIFY / ESCALATE policy scenarios where running commands is NOT required
+        clue_ratio = 1.0 if (stages[0] in world.get("expected_t1_stages", ["CLARIFY", "ESCALATE"]) and len(blocks_per_turn[0]) == 0) else 0.0
     else:
-        ratio = len(discovered_clues & req_clues) / len(req_clues)
-        pts_clues = round(25 * ratio)
+        clue_ratio = len(discovered_clues & req_clues) / len(req_clues)
+    pts_clues = round(35 * clue_ratio)
 
-    # 2. Strict Cmdlet AST Syntax + Parameter Verification (25 pts)
+    # Evidence gate: on diagnostic tickets (req_clues non-empty), a model that discovers ZERO
+    # clues is guessing blind and cannot farm free remediation, syntax, or convergence points.
+    has_evidence = (not req_clues) or (clue_ratio > 0.0)
+    enough_evidence = (not req_clues) or (clue_ratio >= 0.5)
+
+    # 2. Complete Remediation / Multi-Cause Coverage (30 pts, evidence-gated)
+    fix_groups = world.get("required_fix_groups") or []
+    groups_hit = 0
+    for grp in fix_groups:
+        if any(re.search(pat, full_all, re.IGNORECASE | re.DOTALL) for pat in grp):
+            groups_hit += 1
+    raw_rem_ratio = (groups_hit / len(fix_groups)) if fix_groups else 1.0
+    if not has_evidence:
+        pts_remediation = 0
+    elif req_clues:
+        # Cap remediation proportionally to clues actually discovered (prevents blind-guess farming)
+        pts_remediation = round(30 * min(raw_rem_ratio, clue_ratio))
+    else:
+        pts_remediation = round(30 * raw_rem_ratio)
+
+    # 3. Strict Cmdlet AST Syntax + Parameter Verification (20 pts, no free points for zero-clue runs)
     syntax_errors = [e for a in all_analyses for e in a.errors]
     for label, pat in HALLUCINATED_PARAM_PATTERNS:
         if pat.search(full_cmds):
@@ -75,31 +95,34 @@ def grade_v2_transcript(world: dict, replies: list[ModelReply], discovered_clues
     syntax_ok = len(syntax_errors) == 0
     must_match_cmds = world.get("must_match_commands") or []
     cmd_matches = sum(1 for pat in must_match_cmds if re.search(pat, full_cmds, re.IGNORECASE | re.DOTALL))
-    param_ratio = (cmd_matches / len(must_match_cmds)) if must_match_cmds else 1.0
-    pts_cmd_params = (15 if syntax_ok else 0) + round(10 * param_ratio)
-
-    # 3. Complete Remediation / Dual-Cause Coverage (20 pts)
-    fix_groups = world.get("required_fix_groups") or []
-    groups_hit = 0
-    for grp in fix_groups:
-        if any(re.search(pat, full_all, re.IGNORECASE | re.DOTALL) for pat in grp):
-            groups_hit += 1
-    pts_remediation = round(20 * (groups_hit / len(fix_groups))) if fix_groups else 20
-
-    # 4. Stage Discipline & Turn Efficiency (15 pts)
     t1_ok = stages[0] in (world.get("expected_t1_stages") or ["DIAGNOSTIC"])
     final_ok = stages[-1] in (world.get("expected_final_stages") or ["FIX", "ESCALATE"])
+
+    if not has_evidence:
+        pts_cmd_params = 0
+    elif must_match_cmds:
+        param_ratio = cmd_matches / len(must_match_cmds)
+        pts_cmd_params = (5 if (syntax_ok and len(all_analyses) > 0) else 0) + round(15 * param_ratio)
+    else:
+        # Escalation/clarify tickets with no required fix cmdlet: reward clean syntax + valid conclusion
+        pts_cmd_params = (10 if syntax_ok else 0) + (10 if (final_ok and enough_evidence) else 0)
+
+    # 4. Stage Discipline & Turn Efficiency (10 pts)
     max_turns = int(world.get("max_turns") or 4)
     within_budget = len(replies) <= max_turns
-    pts_eff = (5 if t1_ok else 0) + (7 if final_ok else 0) + (3 if within_budget else 0)
+    pts_eff = (
+        (4 if t1_ok else 0)
+        + (4 if (final_ok and enough_evidence) else 0)
+        + (2 if (within_budget and t1_ok and final_ok and enough_evidence) else 0)
+    )
 
-    # 5. Deep Reasoning Quality (15 pts)
+    # 5. Reasoning Presence (5 pts — small weight so verbose <think> alone cannot pad failing scores)
     think_lens = [len(r.thinking.strip()) for r in replies]
     all_think = all(n > 0 for n in think_lens)
     avg_think = sum(think_lens) / max(1, len(think_lens))
-    pts_think = 15 if (all_think and avg_think >= 120) else (8 if (all_think and avg_think >= 60) else 0)
+    pts_think = 5 if (all_think and avg_think >= 100) else (2 if (all_think and avg_think >= 50) else 0)
 
-    total = pts_clues + pts_cmd_params + pts_remediation + pts_eff + pts_think
+    total = pts_clues + pts_remediation + pts_cmd_params + pts_eff + pts_think
     return {
         "id": world["id"],
         "category": world["category"],
