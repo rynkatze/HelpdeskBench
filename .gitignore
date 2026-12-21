@@ -7,4 +7,5 @@ build/
 results/*.json
 !results/.gitkeep
 submissions/*.jsonl
+submissions/v2_sessions/
 !submissions/.gitkeep

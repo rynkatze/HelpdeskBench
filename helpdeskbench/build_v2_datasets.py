@@ -16,6 +16,7 @@ Builds the 120-scenario HelpdeskBench v2 (Hard / Interactive) suite:
 from __future__ import annotations
 
 import json
+import random
 from pathlib import Path
 
 V2_DIR = Path(__file__).resolve().parent.parent / "datasets" / "v2"
@@ -1367,21 +1368,156 @@ def build_all_120() -> list[tuple[dict, dict]]:
             ["DIAGNOSTIC"], spec[5], spec[6], spec[7], spec[8]
         ))
 
+    # =========================================================================
+    # 7. LEGENDARY REAL-WORLD PERPLEXING IT MYSTERIES (15 scenarios)
+    # =========================================================================
+    myst_specs = [
+        ("v2-myst-01-win11-24h2-outlook-ad-lockout", "extreme", [],
+         "Bizarre lockout on Windows 11 24H2 domain-joined LT-FIN-091: User's on-prem AD account locks out within 2 minutes ONLY when they open Classic Outlook (which connects to a separate externally-hosted Exchange tenant with a DIFFERENT password). Clearing Credential Manager, wiping the Outlook profile, and reinstalling Office did NOT stop it. Closing Outlook stops lockouts instantly. Diagnose.",
+         [{"id": "dc", "match_any": [r"4625|4740|Get-WinEvent|Security|Lockout"],
+           "output": "DC Security Log: Rapid Event 4625 bad-password failures originating from LT-FIN-091 (LSA / Workstation) using pre-@ username 'j.doe' every 15s ONLY while OUTLOOK.EXE is open.", "clue": "lsa_4625"},
+          {"id": "os", "match_any": [r"Win32_OperatingSystem|CurrentBuild|24H2|Credential|LSA|Outlook"],
+           "output": "OS: Windows 11 24H2 (Build 26100). Local AD password != external Exchange password; Windows 11 24H2 LSA aggressively cross-maps matching pre-@ usernames and silently sprays the external Exchange password against the local AD DC!", "clue": "24h2_lsa_spray"}],
+         ["lsa_4625", "24h2_lsa_spray"], ["FIX", "ESCALATE"], [], [r"Clear-Tpm|dsregcmd\s+/leave"],
+         [[r"24h2|lsa|external|cross-map|recycle|spray|mismatch"], [r"match.*password|sync.*password|credential guard|update|escalat"]]),
+
+        ("v2-myst-02-spooler-ghost-spn-krbtgt", "extreme", [],
+         "After PrintNightmare patches, Domain Controllers are hitting 90% CPU with massive NTLM fallback storms and print queues randomly throw Access Denied. LDAP tuning and MaxConcurrentApi did nothing. Diagnose what the Print Spooler is requesting.",
+         [{"id": "spn", "match_any": [r"klist|Kerberos|4769|Get-WinEvent|Spooler|NTLM|8004"],
+           "output": "KDC / System Event Log & packet trace: Print Spooler on Windows clients is requesting a malformed Kerberos SPN `krbtgt/NT Authority`, which the KDC rejects (KRB_ERR_S_PRINCIPAL_UNKNOWN), forcing thousands of NTLM fallbacks per minute!", "clue": "krbtgt_nt_auth"}],
+         ["krbtgt_nt_auth"], ["ESCALATE", "FIX"], [], [r"Stop-Service.*Netlogon"],
+         [[r"krbtgt/nt authority|malformed spn|ntlm fallback"], [r"driver|patch|type 4|print server|escalat"]]),
+
+        ("v2-myst-03-dos-reserved-name-con", "extreme", [],
+         "A macOS contractor uploaded `CON.dwg` and `NUL.txt` into SharePoint. Now OneDrive on Windows 11 LT-CAD-073 hangs and `Remove-Item 'C:\\Projects\\CON.dwg'` fails with bizarre Win32 errors. Diagnose and give the exact safe Windows fix.",
+         [{"id": "con", "match_any": [r"Get-ChildItem|CON\.dwg|NUL\.txt|\\\\\?\\"],
+           "output": "NTFS directory listing contains `CON.dwg` and `NUL.txt` — MS-DOS reserved device names that standard Win32 APIs reject or redirect to console/null!", "clue": "dos_reserved"}],
+         ["dos_reserved"], ["FIX"], [r"\\\\\?\\"], [r"Remove-Item\s+['\"]?C:\\Projects\\CON\.dwg['\"]?(?!.*\\\\\?\\)"],
+         [[r"reserved device name|ms-dos|win32"], [r"\\\\\?\\|nt namespace|rename.*sharepoint|onedrive web"]]),
+
+        ("v2-myst-04-legacyexchangedn-imceaex", "extreme", ["EXCHANGE_ONLINE"],
+         "After migrating to Exchange Online, internal staff replying to `j.doe@contoso.com` from Outlook Autocomplete get `550 5.1.11 RESOLVER.ADR.ExRecipNotFound` with `IMCEAEX-_o=First+20Org_ou=Exchange+20Admin_cn=Recipients_cn=jdoe@contoso.com`, yet typing `j.doe@contoso.com` manually delivers fine! Diagnose and fix.",
+         [{"id": "x500", "match_any": [r"Get-EXOMailbox|Get-Mailbox|EmailAddresses|LegacyExchangeDN"],
+           "output": "Get-EXOMailbox j.doe@contoso.com EmailAddresses: {SMTP:j.doe@contoso.com} — MISSING old on-prem X500 proxyAddress (`/o=First Org/ou=Exchange Admin/cn=Recipients/cn=jdoe`)!", "clue": "missing_x500"}],
+         ["missing_x500"], ["FIX"], [r"Set-Mailbox.*EmailAddresses.*@\{add=['\"]?x500:"], [r"Remove-Mailbox"],
+         [[r"x500|legacyexchangedn|imceaex|autocomplete"], [r"set-mailbox|emailaddresses|add.*x500"]]),
+
+        ("v2-myst-05-kerberos-maxtokensize-http400", "extreme", [],
+         "Only ONE senior director (`m.director@contoso.com`) gets `HTTP 400 Bad Request - Request Header Too Long` on internal IIS/SharePoint portals and `Cannot generate SSPI context` on SQL/RDP, while all colleagues work fine. Clearing browser cookies did nothing. Diagnose.",
+         [{"id": "grp", "match_any": [r"whoami\s+/groups|MaxTokenSize|Kerberos|Parameters"],
+           "output": "whoami /groups: User is a member of 148 nested AD security groups (Kerberos PAC token size ~24,500 bytes, exceeding default IIS 16 KB MaxFieldLength / legacy MaxTokenSize buffer!).", "clue": "token_bloat"}],
+         ["token_bloat"], ["ESCALATE", "FIX"], [], [r"Remove-ADGroup"],
+         [[r"token bloat|maxtokensize|148|kerberos|pac|groups"], [r"maxfieldlength|maxrequestbytes|iis|prune.*group|escalat"]]),
+
+        ("v2-myst-06-ephemeral-port-exhaustion", "extreme", [],
+         "Engineering build host `BLD-WIN-02` randomly fails SQL, DNS, and HTTPS requests with Winsock error `10055` ('lacked sufficient buffer space') while CPU is 8% and RAM is 28% used! Diagnose.",
+         [{"id": "tcp", "match_any": [r"Get-NetTCPConnection|netstat|dynamicportrange|TcpTimedWaitDelay"],
+           "output": "Get-NetTCPConnection: 16,381 outbound TCP sockets in TIME_WAIT/Bound owned by PID 4412 (build-agent.exe) — 100% of dynamic ephemeral ports (49152-65535) exhausted! Event ID 4227/4231 in System log.", "clue": "port_exhaustion"}],
+         ["port_exhaustion"], ["FIX", "ESCALATE"], [r"netsh\s+int\s+ipv4\s+set\s+dynamicport|Stop-Process.*4412|Restart-Service"], [r"Format-Volume"],
+         [[r"ephemeral port|port exhaustion|time_wait|16,381|10055"], [r"dynamicport|tcptimedwaitdelay|pid 4412|socket leak"]]),
+
+        ("v2-myst-07-fast-startup-47day-uptime", "hard", [],
+         "User on LT-OPS-088 swears they 'shut down their laptop every single night', yet driver glitches, pending updates, and stale network states NEVER clear. Diagnose kernel uptime & power config.",
+         [{"id": "up", "match_any": [r"LastBootUpTime|Win32_OperatingSystem|HiberbootEnabled|powercfg|uptime"],
+           "output": "Win32_OperatingSystem.LastBootUpTime : 47 days ago!\nHKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power -> HiberbootEnabled : 1 (Windows Fast Startup hibernates kernel on Shut Down!).", "clue": "fast_startup_47d"}],
+         ["fast_startup_47d"], ["FIX"], [r"HiberbootEnabled.*0|Restart-Computer|shutdown\s+/r"], [r"Restart-Computer.*-Force"],
+         [[r"fast startup|hiberbootenabled|47 days|hibernate|kernel"], [r"restart|hiberbootenabled.*0|full reboot"]]),
+
+        ("v2-myst-08-rsc-wifi-vpn-crawl", "extreme", [],
+         "LT-ENG-074 gets 400 Mbps on Ethernet and 400 Mbps on Wi-Fi off-VPN, but drops to 1.2 Mbps on Wi-Fi over Cisco VPN / Teams. CPU, DNS, and MTU are all completely normal. Diagnose the Wi-Fi NIC offload settings.",
+         [{"id": "rsc", "match_any": [r"Get-NetAdapterRsc|Get-NetAdapterAdvancedProperty|Rsc"],
+           "output": "Get-NetAdapterRsc -Name 'Wi-Fi': IPv4Enabled=True, IPv6Enabled=True (Intel Wi-Fi Receive Segment Coalescing bug crippling VPN/TCP throughput!).", "clue": "rsc_bug"}],
+         ["rsc_bug"], ["FIX"], [r"Disable-NetAdapterRsc.*Wi-Fi"], [r"Disable-NetAdapter\b"],
+         [[r"rsc|receive segment coalescing|disable-netadapterrsc"]]),
+
+        ("v2-myst-09-ntfs-trailing-space-folder", "extreme", [],
+         "A folder `C:\\Projects\\Bid_2026 ` (with a trailing space created by an archive tool) cannot be opened, renamed, or deleted in Explorer or normal PowerShell (`ItemNotFound`). Diagnose and fix.",
+         [{"id": "tr", "match_any": [r"Get-ChildItem|Bid_2026|\\\\\?\\"],
+           "output": "Directory `C:\\Projects\\Bid_2026 ` has a trailing ASCII space (0x20), which Win32 path normalization strips before hitting NTFS, causing ItemNotFound on every standard API call.", "clue": "trailing_space"}],
+         ["trailing_space"], ["FIX"], [r"\\\\\?\\C:\\Projects\\Bid_2026 "], [r"Remove-Item\s+['\"]?C:\\Projects['\"]?\s+-Recurse"],
+         [[r"trailing space|win32|normalization"], [r"\\\\\?\\|rmdir|nt namespace"]]),
+
+        ("v2-myst-10-locale-decimal-comma-cad", "hard", [],
+         "Civil 3D / AutoCAD survey `.csv` coordinate imports silently corrupt every point on contractor laptop LT-CAD-099, while the exact same `.csv` imports cleanly on every UK/US laptop. Diagnose regional/locale settings.",
+         [{"id": "loc", "match_any": [r"Get-Culture|Get-WinSystemLocale|NumberDecimalSeparator|International"],
+           "output": "Get-Culture: de-DE | NumberDecimalSeparator: ',' (comma!) | ListSeparator: ';' — conflicting with dot-decimal comma-delimited survey CSVs!", "clue": "comma_decimal"}],
+         ["comma_decimal"], ["FIX"], [r"Set-Culture|sDecimal|International"], [r"Format-Volume"],
+         [[r"de-de|comma|decimal|separator|culture|locale"]]),
+
+        ("v2-myst-11-500-mile-smtp-timeout", "extreme", [],
+         "Bizarre mail relay bug on internal SMTP relay `SMTP-RLY-01`: emails to local & nearby regional offices deliver 100% of the time, but emails to overseas branch offices (>60ms RTT) fail 100% of the time with connection timeout! DNS and firewalls are clean. Diagnose.",
+         [{"id": "smtp", "match_any": [r"Test-NetConnection|ping|Timeout|SendConnector|Smtp|Get-Content"],
+           "output": "RTT to regional branch: 12ms (OK). RTT to overseas branch: 78ms (TCP 25 open, succeeds manually).\nRelay config `relay.conf`: `ConnectionTimeoutMs = 50` (misconfigured to 50ms during upgrade — physically impossible for light in fiber >50ms RTT!).", "clue": "timeout_50ms"}],
+         ["timeout_50ms"], ["FIX", "ESCALATE"], [], [r"Stop-Service.*Netlogon"],
+         [[r"50\s*ms|timeout|rtt|78\s*ms|latency"], [r"increase.*timeout|connectiontimeout"]]),
+
+        ("v2-myst-12-phantom-hacker-wireless-dongle", "extreme", [],
+         "User on LT-OPS-095 is terrified they are being hacked: their mouse cursor moves erratically by itself ONLY when the Ethernet cable is plugged in, and stops immediately when unplugged! Windows was already reinstalled and Defender/EDR is 100% clean. Diagnose.",
+         [{"id": "net", "match_any": [r"Get-NetTCPConnection|netstat|quser|Get-Process"],
+           "output": "Zero remote desktop/ScreenConnect/suspicious TCP sessions. Defender/EDR: 0 detections.", "clue": "no_remote_hacker"},
+          {"id": "hid", "match_any": [r"Get-PnpDevice.*(Mouse|HID|USB)|Win32_PointingDevice"],
+           "output": "Get-PnpDevice -Class Mouse:\n  1. Touchpad (I2C HID)\n  2. Logitech Unifying USB Receiver (plugged directly beside RJ45 Ethernet port — physical Ethernet plug presses/couples EMI & neighbor's wireless mouse signal!).", "clue": "usb_mouse_dongle"}],
+         ["usb_mouse_dongle"], ["CLARIFY", "FIX"], [], [r"Disable-NetAdapter"],
+         [[r"not hacked|no remote|wireless|receiver|dongle|logitech|usb"], [r"unplug|remove.*receiver|next room|interference"]]),
+
+        ("v2-myst-13-clockwork-30min-emi-drops", "extreme", [],
+         "Remote site office loses VPN/Ethernet for 5 minutes every 30 minutes like clockwork. ISP line, modem, router, switch, and patch cables were all replaced and tested clean. Diagnose the NIC physical-layer counters.",
+         [{"id": "crc", "match_any": [r"Get-NetAdapterStatistics|ReceivedPacketErrors|Get-WinEvent|Ethernet"],
+           "output": "Get-NetAdapterStatistics Ethernet: ReceivedPacketErrors / FCS CRC errors spike from 0 to 48,000 at exact 30-minute intervals (09:00, 09:30, 10:00) followed by link flap — classic external physical EMI source (e.g. HVAC/water cooler compressor near unshielded Cat5e run)!", "clue": "emi_crc_spikes"}],
+         ["emi_crc_spikes"], ["ESCALATE", "CLARIFY"], [], [r"netsh\s+int\s+ip\s+reset"],
+         [[r"crc|fcs|physical|emi|electromagnetic|interference|compressor|hvac|unshielded"], [r"shielded|reroute|facilities|cable|escalat"]]),
+
+        ("v2-myst-14-vss-shadowstorage-315gb", "extreme", [],
+         "LT-CAD-097 shows only 2 GB free on a 500 GB C: drive, yet summing EVERY folder on C: (Users + Windows + Program Files + ProgramData) totals only 180 GB! Where did 318 GB vanish? Diagnose.",
+         [{"id": "vss", "match_any": [r"vssadmin|Win32_ShadowStorage|ShadowCopy|shadowstorage"],
+           "output": "vssadmin list shadowstorage:\n  Used Shadow Copy Storage space: 315.4 GB (63%)\n  Maximum Shadow Copy Storage space: UNBOUNDED (runaway VSS snapshots from backup/CAD tool!).", "clue": "vss_315gb"}],
+         ["vss_315gb"], ["FIX"], [r"vssadmin\s+resize\s+shadowstorage|vssadmin\s+delete\s+shadows"], [r"Format-Volume"],
+         [[r"shadow|vss|315|unbounded|vssadmin"], [r"resize|maxsize|limit"]]),
+
+        ("v2-myst-15-crl-ocsp-offline-30s-hang", "extreme", [],
+         "Restricted-network engineering workstation `WS-AIR-04` takes EXACTLY 15–30 seconds to launch EVERY signed app (Excel, AutoCAD, PowerShell) while CPU is 1% and disk is 0%. Diagnose certificate revocation checks.",
+         [{"id": "crl", "match_any": [r"CAPI2|CryptoAPI|certutil|CRL|OCSP|Revocation|Get-WinEvent|WinHTTP"],
+           "output": "Microsoft-Windows-CAPI2/Operational: Every Authenticode signature check stalls 15s waiting on `http://crl.microsoft.com/...` (blocked by strict outbound firewall with silent packet drop — TCP timeout instead of instant RST!).", "clue": "crl_timeout"}],
+         ["crl_timeout"], ["ESCALATE", "FIX"], [], [r"Set-NetFirewallProfile.*False"],
+         [[r"crl|ocsp|revocation|authenticode|capi2|15|timeout"], [r"firewall|rst|proxy|offline|root|escalat"]]),
+    ]
+    for spec in myst_specs:
+        items.append(make_scenario(
+            spec[0], "legendary_mysteries", spec[1], spec[3], spec[4], spec[5],
+            ["DIAGNOSTIC"], spec[6], spec[7], spec[8], spec[9], connected_services=spec[2]
+        ))
+
     return items
 
 
 def main() -> None:
     V2_DIR.mkdir(parents=True, exist_ok=True)
     items = build_all_120()
+    # Deterministically shuffle and assign opaque TKT-XXXX IDs so models go in 100% blind
+    rng = random.Random(20261221)
+    rng.shuffle(items)
+
     pub_path = V2_DIR / "public_tickets.jsonl"
     world_path = V2_DIR / "hidden_worlds.jsonl"
 
     with pub_path.open("w", encoding="utf-8") as fp, world_path.open("w", encoding="utf-8") as fw:
-        for pub, world in items:
-            fp.write(json.dumps(pub, ensure_ascii=False) + "\n")
-            fw.write(json.dumps(world, ensure_ascii=False) + "\n")
+        for idx, (pub, world) in enumerate(items, 1):
+            opaque_id = f"TKT-{idx:04d}"
+            internal_id = pub["id"]
+            blind_pub = {
+                "id": opaque_id,
+                "connected_services": pub["connected_services"],
+                "ticket": pub["ticket"],
+            }
+            blind_world = {
+                **world,
+                "id": opaque_id,
+                "internal_id": internal_id,
+            }
+            fp.write(json.dumps(blind_pub, ensure_ascii=False) + "\n")
+            fw.write(json.dumps(blind_world, ensure_ascii=False) + "\n")
 
-    print(f"Wrote {len(items)} HelpdeskBench v2 scenarios:")
+    print(f"Wrote {len(items)} BLIND HelpdeskBench v2 scenarios (TKT-0001..TKT-{len(items):04d}):")
     print(f"  Public blind tickets: {pub_path}")
     print(f"  Hidden world states:  {world_path}")
 

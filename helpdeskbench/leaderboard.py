@@ -15,6 +15,8 @@ def render_leaderboard(reports: list[dict]) -> str:
     # Deduplicate by model name, keeping the highest-scenario / latest entry
     by_model: dict[str, dict] = {}
     for rep in reports:
+        if rep.get("suite") == "v2-hard":
+            continue
         name = str(rep.get("model") or "unknown")
         prev = by_model.get(name)
         if prev is None or rep.get("scenarios", 0) >= prev.get("scenarios", 0):

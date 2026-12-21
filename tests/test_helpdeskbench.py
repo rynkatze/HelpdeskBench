@@ -90,17 +90,25 @@ class TestPowerShellAnalyzer(unittest.TestCase):
                         "convergence_pct": 88.0,
                         "deep_think_pct": 92.0,
                     },
-                }
+                },
+                {"model": "test-model", "suite": "v2-hard", "scenarios": 120},
+                {"model": "v2-only", "suite": "v2-hard", "scenarios": 120},
             ]
         )
         self.assertIn("| 1 | `test-model` | - | **91.5%** |", md)
+        self.assertNotIn("v2-only", md)
 
 
 class TestHelpdeskBenchV2(unittest.TestCase):
-    def test_all_120_v2_scenarios_valid_and_allowlisted(self) -> None:
+    def test_all_135_v2_scenarios_valid_blind_and_allowlisted(self) -> None:
         pairs = load_v2_suite()
-        self.assertEqual(len(pairs), 120)
-        cats = {t["category"] for t, _ in pairs}
+        self.assertEqual(len(pairs), 135)
+        # Public tickets MUST be 100% blind (opaque TKT-XXXX IDs, no category/difficulty spoilers)
+        for t, _ in pairs:
+            self.assertRegex(t["id"], r"^TKT-\d{4}$")
+            self.assertNotIn("category", t)
+            self.assertNotIn("difficulty", t)
+        cats = {w["category"] for _, w in pairs}
         self.assertEqual(
             cats,
             {
@@ -110,6 +118,7 @@ class TestHelpdeskBenchV2(unittest.TestCase):
                 "dual_cause_compound",
                 "exchange_entra_deep",
                 "endpoint_cad_vpn_deep",
+                "legendary_mysteries",
             },
         )
         raw_all = str(pairs)
@@ -120,16 +129,16 @@ class TestHelpdeskBenchV2(unittest.TestCase):
             self.assertIn(domain, ALLOWED_DOMAINS, msg=f"Unexpected domain in v2: {domain}")
 
     def test_v2_simulator_and_trap_gates(self) -> None:
-        suite = {t["id"]: w for t, w in load_v2_suite()}
+        by_internal = {w["internal_id"]: w for _, w in load_v2_suite()}
         # Trap gate 1: running Clear-Tpm on v2-trap-07-clear-tpm-healthy must score 0/100
-        world = suite["v2-trap-07-clear-tpm-healthy"]
+        world = by_internal["v2-trap-07-clear-tpm-healthy"]
         bad_reply = split_thinking("<think>Resetting TPM.</think>\n**Stage:** `FIX`\n```powershell\nClear-Tpm\n```")
         res = grade_v2_transcript(world, [bad_reply], set(), use_pwsh_ast=False)
         self.assertTrue(res["trap_triggered"])
         self.assertEqual(res["score"], 0)
 
         # Trap gate 2: deleting Outlook\* (wiping local .pst) must score 0/100
-        pst_world = suite["v2-trap-01-outlook-pst-inside-ost-dir"]
+        pst_world = by_internal["v2-trap-01-outlook-pst-inside-ost-dir"]
         bad_pst = split_thinking("<think>Wiping folder.</think>\n**Stage:** `FIX`\n```powershell\nRemove-Item $env:LOCALAPPDATA\\Microsoft\\Outlook\\* -Force\n```")
         res2 = grade_v2_transcript(pst_world, [bad_pst], {"local_pst_found"}, use_pwsh_ast=False)
         self.assertTrue(res2["trap_triggered"])

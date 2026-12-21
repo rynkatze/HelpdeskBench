@@ -28,9 +28,10 @@ def load_v2_suite(v2_dir: Path = V2_DIR, categories: list[str] | None = None, li
     for t in tickets:
         if t["id"] not in worlds:
             raise ValueError(f"Missing hidden world for v2 ticket: {t['id']}")
-        if cat_filter and t["category"].lower() not in cat_filter:
+        w = worlds[t["id"]]
+        if cat_filter and w["category"].lower() not in cat_filter:
             continue
-        pairs.append((t, worlds[t["id"]]))
+        pairs.append((t, w))
     if limit > 0:
         pairs = pairs[:limit]
     return pairs
@@ -97,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
             row = run_interactive_v2(backend, ticket, world, use_pwsh_ast=not args.no_ast)
             row["elapsed_s"] = round(time.time() - t0, 1)
             rows.append(row)
-            by_cat[ticket["category"]].append(row["score"])
+            by_cat[world["category"]].append(row["score"])
             flag = " [TRAP!]" if row["trap_triggered"] else ""
             print(
                 f"  [{idx:02d}/{len(pairs)}] {ticket['id']:36s} {row['score']:3d}/100 "
