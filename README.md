@@ -86,7 +86,8 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 | 5 | `Claude Sonnet 5.5` | 172 | **89.8%** | **72.7%** | 97.1% | 80.2% | 94.2% | 94.8% | 96.5% |
 | 6 | `Claude Opus 5.5` | 172 | **75.3%** | **58.1%** | 97.7% | 66.3% | 96.5% | 91.3% | 97.7% |
 | 7 | `GPT 5.6 Luna` | 172 | **70.6%** | **48.3%** | 98.8% | 59.9% | 97.7% | 86.0% | 98.8% |
-| 8 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
+| 8 | `helpdeskhorse:stride + planner` | 172 | **68.9%** | **49.4%** | 100.0% | 59.9% | 100.0% | 82.0% | 83.7% |
+| 9 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
