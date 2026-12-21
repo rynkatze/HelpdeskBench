@@ -79,10 +79,11 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 <!-- LEADERBOARD_V2_START -->
 | Rank | Model | Scenarios | Overall | Fix Rate | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `Gemini Flash (171-blind)` | 171 | **90.4%** | **77.8%** | 98.2% | 80.1% | 98.2% | 97.1% | 98.2% |
-| 2 | `Gemini Hydrogen (172-blind)` | 172 | **90.2%** | **78.5%** | 95.9% | 83.7% | 95.9% | 91.9% | 95.9% |
-| 3 | `Claude Sonnet 5.5` | 172 | **89.0%** | **72.7%** | 97.1% | 80.2% | 94.2% | 94.8% | 96.5% |
-| 4 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
+| 1 | `GPT-6` | 172 | **93.3%** | **81.4%** | 100.0% | 90.7% | 100.0% | 97.1% | 100.0% |
+| 2 | `Gemini Flash (171-blind)` | 171 | **90.4%** | **77.8%** | 98.2% | 80.1% | 98.2% | 97.1% | 98.2% |
+| 3 | `Gemini Hydrogen (172-blind)` | 172 | **90.2%** | **78.5%** | 95.9% | 83.7% | 95.9% | 91.9% | 95.9% |
+| 4 | `Claude Sonnet 5.5` | 172 | **89.0%** | **72.7%** | 97.1% | 80.2% | 94.2% | 94.8% | 96.5% |
+| 5 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
