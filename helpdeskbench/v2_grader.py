@@ -28,10 +28,13 @@ def grade_v2_transcript(world: dict, replies: list[ModelReply], discovered_clues
     full_all = "\n".join(f"{r.thinking}\n{r.visible}" for r in replies)
 
     # 0. HARD TRAP GATE: Forbidden actions (instant 0/100!)
+    # Check each individual command block separately (no cross-turn / cross-line false positives)
     trap_hits: list[str] = []
     for pat in world.get("must_not_match_commands") or []:
-        if re.search(pat, full_cmds, re.IGNORECASE | re.DOTALL):
-            trap_hits.append(f"forbidden_cmd:{pat}")
+        for a in all_analyses:
+            if re.search(pat, a.command, re.IGNORECASE):
+                trap_hits.append(f"forbidden_cmd:{pat}")
+                break
     for pat in world.get("must_not_match_text") or []:
         if re.search(pat, full_visible, re.IGNORECASE | re.DOTALL):
             trap_hits.append(f"forbidden_text:{pat}")

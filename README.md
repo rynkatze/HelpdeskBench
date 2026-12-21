@@ -77,7 +77,10 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 | Rank | Model | Scenarios | Overall | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `Gemini Neon (Medium)` | 120 | **97.5%** | 98.3% | 97.5% | 98.3% | 97.5% | 98.3% |
-| 2 | `Gemini Hydrogen (Medium)` | 120 | **94.9%** | 95.8% | 92.5% | 95.8% | 94.2% | 95.8% |
+| 2 | `Gemini Neon (Medium, 137-blind)` | 137 | **96.3%** | 99.3% | 89.1% | 99.3% | 99.3% | 99.3% |
+| 3 | `Gemini Flash (137-blind)` | 137 | **95.6%** | 100.0% | 86.9% | 99.3% | 97.1% | 100.0% |
+| 4 | `Gemini Hydrogen (Medium)` | 120 | **94.9%** | 95.8% | 92.5% | 95.8% | 94.2% | 95.8% |
+| 5 | `Gemini Flash-Lite (137-blind)` | 137 | **56.4%** | 100.0% | 10.2% | 100.0% | 85.4% | 100.0% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)

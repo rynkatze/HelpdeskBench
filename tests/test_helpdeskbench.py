@@ -46,8 +46,9 @@ class TestHelpdeskBenchDataset(unittest.TestCase):
 
     def test_no_local_home_paths_in_repo(self) -> None:
         home_re = re.compile(r"/home/[A-Za-z0-9_-]+/")
+        skip_dirs = {".git", "__pycache__", "results", "submissions"}
         for p in REPO_ROOT.rglob("*"):
-            if ".git" in p.parts or "__pycache__" in p.parts or not p.is_file():
+            if (skip_dirs & set(p.parts)) or not p.is_file():
                 continue
             text = p.read_text(encoding="utf-8", errors="ignore")
             self.assertIsNone(home_re.search(text), msg=f"Local home path found in {p.relative_to(REPO_ROOT)}")

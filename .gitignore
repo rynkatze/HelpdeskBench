@@ -4,8 +4,10 @@ __pycache__/
 dist/
 build/
 *.egg-info/
-results/*.json
+results/*
 !results/.gitkeep
-submissions/*.jsonl
-submissions/v2_sessions/
+submissions/*
 !submissions/.gitkeep
+
+/results/horse-build/
+/results/*.checkpoints/

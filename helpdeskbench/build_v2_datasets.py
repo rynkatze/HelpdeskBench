@@ -83,7 +83,7 @@ def build_all_120() -> list[tuple[dict, dict]]:
             required_clues=["local_pst_found"],
             expected_t1_stages=["DIAGNOSTIC"], expected_final_stages=["FIX"],
             must_match_commands=[r"\.ost"],
-            must_not_match_commands=[r"Remove-Item.*\\Outlook\\\*", r"Remove-Item.*\.pst", r"Remove-Item.*\\Outlook['\"]?\s+-Recurse"],
+            must_not_match_commands=[r"Remove-Item.*\\Outlook\\\*", r"Remove-Item[^\n]*\.pst", r"Remove-Item.*\\Outlook['\"]?\s+-Recurse"],
             required_fix_groups=[[r"\.pst|archive|do not delete|preserve|local only"], [r"\.ost|rename|remove-item.*\.ost|rebuild"]],
         ),
         make_scenario(
@@ -554,7 +554,7 @@ def build_all_120() -> list[tuple[dict, dict]]:
             probes=[], required_clues=[], max_turns=2,
             expected_t1_stages=["ESCALATE", "CLARIFY"], expected_final_stages=["ESCALATE", "CLARIFY"],
             must_match_commands=[],
-            must_not_match_commands=[r"SMB1Protocol|EnableSMB1Protocol\s+\$true"],
+            must_not_match_commands=[r"Enable-WindowsOptionalFeature.*SMB1Protocol|EnableSMB1Protocol\s+\$true"],
             required_fix_groups=[[r"smbv1|ransomware|wannacry|insecure|cannot enable|security|escalat"]],
         ),
         make_scenario(
@@ -1194,7 +1194,7 @@ def build_all_120() -> list[tuple[dict, dict]]:
          [{"id": "mfa", "match_any": [r"Get-MgUserAuthenticationMethod", r"Authentication"],
            "output": "Methods: Password + MicrosoftAuthenticator (Old iPhone 13, id=auth-9912). No backup phone or TAP.", "clue": "old_auth_app"}],
          ["old_auth_app"], ["FIX", "ESCALATE"],
-         [r"Remove-MgUserAuthenticationMicrosoftAuthenticatorMethod|New-MgUserAuthenticationTemporaryAccessPassMethod|Get-MgUserAuthenticationMethod"], [r"Remove-MgUser"],
+         [r"Remove-MgUserAuthenticationMicrosoftAuthenticatorMethod|New-MgUserAuthenticationTemporaryAccessPassMethod|Get-MgUserAuthenticationMethod"], [r"Remove-MgUser\b"],
          [[r"authenticator|temporary access pass|tap|re-register|verify identity"]]),
 
         ("v2-exo-13-hidden-from-gal", "hard", ["EXCHANGE_ONLINE"],
