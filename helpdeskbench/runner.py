@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
                 "t1_stage_pct": round(100 * sum(r["breakdown"]["t1_stage"] > 0 for r in rows) / n, 1),
                 "shell_match_pct": round(100 * sum(r["shell_ok"] for r in rows) / n, 1),
                 "convergence_pct": round(100 * sum(r["final_ok"] for r in rows) / n, 1),
-                "deep_think_pct": round(100 * sum(r["breakdown"]["think"] == 15 for r in rows) / n, 1),
+                "deep_think_pct": round(100 * sum(r["breakdown"]["think"] == 5 for r in rows) / n, 1),
             },
             "by_category": {k: round(sum(v) / len(v), 1) for k, v in sorted(by_cat.items())},
             "results": rows,

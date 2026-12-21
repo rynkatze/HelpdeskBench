@@ -87,10 +87,7 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 <!-- LEADERBOARD_START -->
 | Rank | Model | Scenarios | Overall | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `Gemini Neon (Medium)` | 80 | **99.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
-| 2 | `Claude Opus 5.5` | 80 | **99.7%** | 100.0% | 100.0% | 100.0% | 100.0% | 98.8% | 100.0% |
-| 3 | `qwen3:14b` | 80 | **92.9%** | 87.5% | 98.8% | 93.8% | 88.8% | 91.2% | 100.0% |
-| 4 | `helpdeskhorse` | 80 | **70.8%** | 95.0% | 100.0% | 41.2% | 43.8% | 47.5% | 71.2% |
+| - | *No runs under revised rubric yet* | 80 | - | - | - | - | - | - | - |
 <!-- LEADERBOARD_END -->
 
 *(Submit a PR with your `results/*.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` for v1 or `python3 -m helpdeskbench.v2_runner --update-readme` / `v2_bridge finish --update-readme` for v2!)*
