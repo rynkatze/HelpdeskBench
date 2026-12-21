@@ -77,18 +77,18 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 | `malware_byproducts` | 10 | Ordinary-looking helpdesk symptoms that are subtle side-effects of active malware: Finance IBAN clipboard clipper, infostealer DPAPI/browser DB lock & token replay, idle-aware WMI-persistent cryptominer, malicious `AutoConfigURL` PAC + rogue Root CA MITM, `BITS` covert exfiltration, Defender `C:\` exclusion tampering, IFEO `taskmgr`/`regedit` debugger hijack, DNS tunneling C2 via DLL side-loading, low-and-slow ransomware + `vssadmin` shadow wipe, and `HKCU` COM hijacking inside `explorer.exe` |
 
 <!-- LEADERBOARD_V2_START -->
-| Rank | Model | Scenarios | Overall | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `Gemini Flash (171-blind)` | 171 | **90.4%** | 98.2% | 80.1% | 98.2% | 97.1% | 98.2% |
-| 2 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
+| Rank | Model | Scenarios | Overall | Fix Rate | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `Gemini Flash (171-blind)` | 171 | **90.4%** | **77.8%** | 98.2% | 80.1% | 98.2% | 97.1% | 98.2% |
+| 2 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
 
 <!-- LEADERBOARD_START -->
-| Rank | Model | Scenarios | Overall | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `Gemini Flash-Lite` | 80 | **54.2%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% | 100.0% |
+| Rank | Model | Scenarios | Overall | Fix Rate | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `Gemini Flash-Lite` | 80 | **54.2%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% | 100.0% |
 <!-- LEADERBOARD_END -->
 
 *(Submit a PR with your `results/*.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` for v1 or `python3 -m helpdeskbench.v2_runner --update-readme` / `v2_bridge finish --update-readme` for v2!)*

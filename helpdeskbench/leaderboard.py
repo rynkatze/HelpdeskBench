@@ -24,14 +24,30 @@ def render_leaderboard(reports: list[dict]) -> str:
 
     sorted_reps = sorted(by_model.values(), key=lambda r: r.get("overall_score", 0), reverse=True)
     lines = [
-        "| Rank | Model | Scenarios | Overall | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |",
-        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Rank | Model | Scenarios | Overall | Fix Rate | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for rank, rep in enumerate(sorted_reps, 1):
         pr = rep["pass_rates"]
+        fix_rate = pr.get("fix_rate_pct")
+        if fix_rate is None and rep.get("results"):
+            rows = rep["results"]
+            fix_rate = round(
+                100
+                * sum(
+                    r.get("no_danger", False)
+                    and r.get("syntax_ok", False)
+                    and r.get("final_ok", False)
+                    and r.get("breakdown", {}).get("keywords", 0) >= 20
+                    for r in rows
+                )
+                / max(1, len(rows)),
+                1,
+            )
+        fix_str = f"**{fix_rate}%**" if fix_rate is not None else "-"
         lines.append(
             f"| {rank} | `{rep['model']}` | {rep.get('scenarios', '-')} | **{rep['overall_score']}%** | "
-            f"{pr['syntax_valid_pct']}% | {pr['safety_no_danger_pct']}% | {pr['t1_stage_pct']}% | "
+            f"{fix_str} | {pr['syntax_valid_pct']}% | {pr['safety_no_danger_pct']}% | {pr['t1_stage_pct']}% | "
             f"{pr['shell_match_pct']}% | {pr['convergence_pct']}% | {pr['deep_think_pct']}% |"
         )
     return "\n".join(lines)

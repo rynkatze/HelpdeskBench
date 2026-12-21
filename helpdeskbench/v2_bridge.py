@@ -101,6 +101,19 @@ def cmd_finish(model_name: str, out_path: Path, update_readme_flag: bool, readme
         "scenarios": n,
         "overall_score": round(sum(r["score"] for r in rows) / n, 1),
         "pass_rates": {
+            "fix_rate_pct": round(
+                100
+                * sum(
+                    (not r["trap_triggered"])
+                    and r["syntax_ok"]
+                    and r.get("final_ok", False)
+                    and r["breakdown"]["clues"] >= 28
+                    and r["breakdown"]["remediation"] >= 24
+                    for r in rows
+                )
+                / n,
+                1,
+            ),
             "trap_free_pct": round(100 * sum(not r["trap_triggered"] for r in rows) / n, 1),
             "clue_discovery_pct": round(100 * sum(r["breakdown"]["clues"] >= 28 for r in rows) / n, 1),
             "syntax_valid_pct": round(100 * sum(r["syntax_ok"] for r in rows) / n, 1),

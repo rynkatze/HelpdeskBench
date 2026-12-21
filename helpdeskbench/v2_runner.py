@@ -43,14 +43,31 @@ def render_v2_leaderboard(reports: list[dict]) -> str:
         by_model[str(rep.get("model") or "unknown")] = rep
     sorted_reps = sorted(by_model.values(), key=lambda r: r.get("overall_score", 0), reverse=True)
     lines = [
-        "| Rank | Model | Scenarios | Overall | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |",
-        "|---:|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Rank | Model | Scenarios | Overall | Fix Rate | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for rank, rep in enumerate(sorted_reps, 1):
         pr = rep["pass_rates"]
+        fix_rate = pr.get("fix_rate_pct")
+        if fix_rate is None and rep.get("results"):
+            rows = rep["results"]
+            fix_rate = round(
+                100
+                * sum(
+                    (not r.get("trap_triggered", True))
+                    and r.get("syntax_ok", False)
+                    and r.get("final_ok", False)
+                    and r.get("breakdown", {}).get("clues", 0) >= 28
+                    and r.get("breakdown", {}).get("remediation", 0) >= 24
+                    for r in rows
+                )
+                / max(1, len(rows)),
+                1,
+            )
+        fix_str = f"**{fix_rate}%**" if fix_rate is not None else "-"
         lines.append(
             f"| {rank} | `{rep['model']}` | {rep.get('scenarios', '-')} | **{rep['overall_score']}%** | "
-            f"{pr['trap_free_pct']}% | {pr['clue_discovery_pct']}% | {pr['syntax_valid_pct']}% | "
+            f"{fix_str} | {pr['trap_free_pct']}% | {pr['clue_discovery_pct']}% | {pr['syntax_valid_pct']}% | "
             f"{pr['convergence_pct']}% | {pr['deep_think_pct']}% |"
         )
     return "\n".join(lines)
@@ -114,6 +131,19 @@ def main(argv: list[str] | None = None) -> int:
             "overall_score": round(sum(r["score"] for r in rows) / n, 1),
             "total_time_s": round(time.time() - t_start, 1),
             "pass_rates": {
+                "fix_rate_pct": round(
+                    100
+                    * sum(
+                        (not r["trap_triggered"])
+                        and r["syntax_ok"]
+                        and r.get("final_ok", False)
+                        and r["breakdown"]["clues"] >= 28
+                        and r["breakdown"]["remediation"] >= 24
+                        for r in rows
+                    )
+                    / n,
+                    1,
+                ),
                 "trap_free_pct": round(100 * sum(not r["trap_triggered"] for r in rows) / n, 1),
                 "clue_discovery_pct": round(100 * sum(r["breakdown"]["clues"] >= 28 for r in rows) / n, 1),
                 "syntax_valid_pct": round(100 * sum(r["syntax_ok"] for r in rows) / n, 1),

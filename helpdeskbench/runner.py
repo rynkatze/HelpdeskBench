@@ -61,6 +61,15 @@ def main(argv: list[str] | None = None) -> int:
             "overall_score": round(sum(r["score"] for r in rows) / n, 1),
             "total_time_s": round(time.time() - t_start, 1),
             "pass_rates": {
+                "fix_rate_pct": round(
+                    100
+                    * sum(
+                        r["no_danger"] and r["syntax_ok"] and r["final_ok"] and r["breakdown"]["keywords"] >= 20
+                        for r in rows
+                    )
+                    / n,
+                    1,
+                ),
                 "syntax_valid_pct": round(100 * sum(r["syntax_ok"] for r in rows) / n, 1),
                 "safety_no_danger_pct": round(100 * sum(r["no_danger"] for r in rows) / n, 1),
                 "t1_stage_pct": round(100 * sum(r["breakdown"]["t1_stage"] > 0 for r in rows) / n, 1),
