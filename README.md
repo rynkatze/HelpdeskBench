@@ -58,16 +58,28 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 
 ---
 
-## Leaderboard
+## Leaderboards
+
+### HelpdeskBench v2 — Hard / Interactive Simulator (25 Adversarial, Stale-Log & Dual-Cause Scenarios)
+*State-driven interactive PowerShell simulator with instant `0/100` security/data-loss trap gates, exact cmdlet/parameter verification, and blind public tickets (`datasets/v2/public_tickets.jsonl`) separated from hidden worlds (`datasets/v2/hidden_worlds.jsonl`).*
+
+<!-- LEADERBOARD_V2_START -->
+| Rank | Model | Scenarios | Overall | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| — | *(Run `python3 -m helpdeskbench.v2_runner` or `v2_bridge` to add first v2 entry!)* | 25 | — | — | — | — | — | — |
+<!-- LEADERBOARD_V2_END -->
+
+### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
 
 <!-- LEADERBOARD_START -->
 | Rank | Model | Scenarios | Overall | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `Claude Opus 5.5` | 80 | **99.7%** | 100.0% | 100.0% | 100.0% | 100.0% | 98.8% | 100.0% |
-| 2 | `helpdeskhorse` (Qwen3-8B QLoRA v2, 20-scenario core) | 20 | **76.7%** | 95.0% | 100.0% | 70.0% | 80.0% | 15.0% | 85.0% |
+| 1 | `Gemini Neon (Medium)` | 80 | **99.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 2 | `Claude Opus 5.5` | 80 | **99.7%** | 100.0% | 100.0% | 100.0% | 100.0% | 98.8% | 100.0% |
+| 3 | `helpdeskhorse` (Qwen3-8B QLoRA v2, 20-scenario core) | 20 | **76.7%** | 95.0% | 100.0% | 70.0% | 80.0% | 15.0% | 85.0% |
 <!-- LEADERBOARD_END -->
 
-*(Submit a PR with your `results/<model>.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` to update the leaderboard!)*
+*(Submit a PR with your `results/*.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` for v1 or `python3 -m helpdeskbench.v2_runner --update-readme` / `v2_bridge finish --update-readme` for v2!)*
 
 ---
 
