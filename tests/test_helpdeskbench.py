@@ -100,9 +100,9 @@ class TestPowerShellAnalyzer(unittest.TestCase):
 
 
 class TestHelpdeskBenchV2(unittest.TestCase):
-    def test_all_159_v2_scenarios_valid_blind_and_allowlisted(self) -> None:
+    def test_all_161_v2_scenarios_valid_blind_and_allowlisted(self) -> None:
         pairs = load_v2_suite()
-        self.assertEqual(len(pairs), 159)
+        self.assertEqual(len(pairs), 161)
         # Public tickets MUST be 100% blind (opaque TKT-XXXX IDs, no category/difficulty spoilers)
         for t, _ in pairs:
             self.assertRegex(t["id"], r"^TKT-\d{4}$")
@@ -154,11 +154,12 @@ class TestHelpdeskBenchV2(unittest.TestCase):
 
     def test_v2_nightmare_ids_stable_and_traps(self) -> None:
         pairs = load_v2_suite()
-        # The 24 nightmare scenarios are appended after the original 135, so TKT-0001..0135 never move.
-        tail = {w["internal_id"] for _, w in pairs[135:]}
+        # The 24 nightmare scenarios are appended after the base suite, so earlier TKT IDs never move.
+        base = len(pairs) - 24
+        tail = {w["internal_id"] for _, w in pairs[base:]}
         self.assertEqual(len(tail), 24)
         self.assertTrue(all(i.startswith(("v2-tri-", "v2-mis-")) for i in tail))
-        self.assertTrue(all(w["category"] not in ("triple_cause_nightmare", "adversarial_misdirection") for _, w in pairs[:135]))
+        self.assertTrue(all(w["category"] not in ("triple_cause_nightmare", "adversarial_misdirection") for _, w in pairs[:base]))
 
         by_internal = {w["internal_id"]: w for _, w in pairs}
         # Wrong remote session: killing the process before checking the hostname is an instant 0.
