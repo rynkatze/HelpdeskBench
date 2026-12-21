@@ -81,7 +81,8 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `Gemini Flash (171-blind)` | 171 | **90.4%** | **77.8%** | 98.2% | 80.1% | 98.2% | 97.1% | 98.2% |
 | 2 | `Gemini Hydrogen (172-blind)` | 172 | **90.2%** | **78.5%** | 95.9% | 83.7% | 95.9% | 91.9% | 95.9% |
-| 3 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
+| 3 | `Claude Sonnet 5.5` | 172 | **89.0%** | **72.7%** | 97.1% | 80.2% | 94.2% | 94.8% | 96.5% |
+| 4 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
