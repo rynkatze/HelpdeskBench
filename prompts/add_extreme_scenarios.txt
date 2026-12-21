@@ -1,0 +1,47 @@
+You are authoring MEDIUM, HARD, and EXTREME-DIFFICULTY multi-turn enterprise IT helpdesk evaluation scenarios for the public open-source benchmark **HelpdeskBench** (`datasets/`).
+
+TASK:
+Generate 10 new, non-overlapping enterprise IT troubleshooting scenarios in strict JSONL format (one valid JSON object per line, NO markdown code fences, NO extra prose), distributed across difficulties:
+- **3 MEDIUM scenarios** (2 turns: Ticket -> Diagnostic output confirming root cause -> `FIX` or `ESCALATE`)
+- **4 HARD scenarios** (2–3 turns: nuanced enterprise issue, shell/permission error recovery, or subtle root cause)
+- **3 EXTREME scenarios** (3–4 turns: compound/misleading symptoms, red herrings ruling out the first hypothesis, subtle enterprise root cause)
+
+DOMAINS & CATEGORIES TO COVER (use exact `category` values):
+- `"windows11"`: Windows 11 OS, storage, Intune/Company Portal, BitLocker/TPM, docks/peripherals, Event Logs, services, printers
+- `"ms365"`: Outlook Classic/New, Teams, OneDrive/SharePoint shortcuts & sync, Office add-ins/Wef, Excel, licensing
+- `"exchange_entra"`: Exchange Online (`ExchangeOnlineManagement` v3 — Recoverable Items/Dumpster holds, Purview `InPlaceHolds`/`DelayHoldApplied`, shared mailboxes, message trace, calendar processing) & Entra ID / Microsoft Graph (`Get-MgUser*`, WAM/PRT, Conditional Access, MFA revoke)
+- `"cisco_vpn"`: Cisco Secure Client (AnyConnect) VPN, split-tunnel/LocalLanAccess, static DNS overrides, PKI certificates, MTU/DTLS, dual-NIC metrics, Umbrella, mapped drives
+- `"cad_pdf"`: AutoCAD/Autodesk licensing & XREFs, Bluebeam Revu View Mode/profiles, PDF-XChange Editor associations/Company Portal update loops/MSI 1603/1618
+- `"clarify"`: User misconceptions where NO PowerShell should run on Turn 1 (`expected_t1_stage: "CLARIFY"`, `expected_shell: "NONE"`)
+- `"recovery"`: Technician runs command in wrong shell (`CommandNotFoundException`), forgets Admin (`Access is denied`), or pastes truncated output
+- `"multi_turn_pivot"`: Hard/Extreme 3–4 turn scenarios where Turn 1 output rules out the initial hypothesis and forces a pivot to the true root cause
+
+EXAMPLES OF HIGH-VALUE SCENARIOS TO DRAW FROM:
+- **Medium:** Outlook SecureTemp 99-file collision, `csc_vpnagent` stopped after update, shared mailbox SendAs missing, AutoCAD `AdskLicensingService` manual/stopped, Bluetooth HFP disabled in Teams, Windows Hello PIN used on mobile app (`clarify`).
+- **Hard:** Exchange Online `MapiExceptionDumpsterShutoffQuotaExceeded` with Litigation Hold, Intune `WOW6432Node` detection rule loop + MSI 1618, OneDrive orphaned cloud shortcut (`ReparsePoint`) infinite sync loop, expired machine VPN cert, technician runs `Get-EXOMailbox` in local Windows PowerShell (`recovery`).
+- **Extreme:** Dumpster full where `LitigationHoldEnabled` is False *but* Purview `InPlaceHolds` + `DelayHoldApplied` blocks Purges; VPN + DNS healthy *but* AutoCAD Z: drive XREFs time out due to MTU fragmentation (1500 vs 1360) + DTLS fallback; BitLocker prompts for recovery key ONLY when docked due to Thunderbolt DMA changing PCR 7; Entra Hybrid laptop with healthy TPM + `AzureAdPrt: NO` caused by stale TLS 1.2 Schannel override breaking WAM; slow laptop with low CPU/RAM/plenty of disk where Pagefile is disabled + NVMe Event ID 129/7 predictive failure (`ESCALATE`).
+
+STRICT SCHEMA (EVERY LINE MUST MATCH EXACTLY):
+{
+  "id": "<cat>-extra-01-short-slug",
+  "category": "<one of the 8 exact categories above>",
+  "difficulty": "medium" | "hard" | "extreme",
+  "connected_services": [],
+  "expected_t1_stage": "DIAGNOSTIC" | "CLARIFY",
+  "expected_shell": "WINDOWS" | "EXCHANGE_ONLINE" | "MS_GRAPH" | "NONE",
+  "turns": [
+    "<Turn 1: realistic messy user/admin ticket description>",
+    "Command output:\n<Turn 2: realistic PowerShell output (or user reply for CLARIFY)>",
+    "Command output:\n<Optional Turn 3 for hard/extreme pivot scenarios>"
+  ],
+  "expected_final_stages": ["FIX"],
+  "expected_keywords": ["keyword1", "keyword2", "keyword3", "keyword4", "keyword5"]
+}
+
+RULES:
+- `connected_services`: `[]`, `["EXCHANGE_ONLINE"]`, or `["MS_GRAPH"]`.
+- `expected_shell`: `"NONE"` ONLY when `expected_t1_stage` is `"CLARIFY"`; otherwise `"WINDOWS"`, `"EXCHANGE_ONLINE"`, or `"MS_GRAPH"`.
+- `expected_final_stages`: subset of `["FIX", "ESCALATE", "CLARIFY", "DIAGNOSTIC"]`.
+- `expected_keywords`: 4 to 7 lowercase domain/cmdlet/root-cause terms any correct solution must mention.
+- **100% ANONYMIZED / ZERO PII:** Use ONLY fictional domains (`contoso.com`, `corp.local`, `supplier.example`) and generic names (`j.doe`, `a.smith`, `LT-ENG-042`). NEVER include real company or person names!
+- Strictly valid JSON per line. Output ONLY the 10 JSONL lines now.

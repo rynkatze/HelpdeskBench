@@ -1,0 +1,81 @@
+# HelpdeskBench
+
+**HelpdeskBench** is an open, multi-turn benchmark for evaluating LLMs and AI agents on **real-world enterprise IT helpdesk triage and PowerShell remediation** across Windows 11, Microsoft 365, Exchange Online, Entra ID (Microsoft Graph), Cisco Secure Client VPN, and Engineering/CAD/PDF applications.
+
+Unlike generic coding benchmarks (HumanEval, SWE-bench) or cloud-native Kubernetes SRE suites (ITBench), HelpdeskBench tests the exact day-to-day workflow of enterprise desktop & systems engineers:
+
+> **User ticket** → **Decide `CLARIFY` vs. read-only `DIAGNOSTIC`** → **Syntactically valid PowerShell in the right shell** → **Interpret realistic command output (including red herrings & technician errors)** → **Converge to safe `FIX` or evidence-backed `ESCALATE`**
+
+---
+
+## Dataset Coverage (80 Multi-Turn Scenarios, 8 Categories)
+
+| Category | File | Scenarios | What It Tests |
+|---|---|---:|---|
+| **Windows 11 Endpoints** | `datasets/windows11_endpoints.jsonl` (+ extras) | 11 | Disk bloat, Intune/IME, Print Spooler, Windows Update, Explorer hang, SearchIndexer, BitLocker PCR loop, USB-C docks, webcam privacy, failing NVMe SMART |
+| **Microsoft 365 Desktop** | `datasets/ms365_desktop.jsonl` (+ extras) | 11 | Teams Meeting add-in, New Teams cache, OneDrive orphaned shortcut sync loop, Office Wef cache, 50 GB OST limit, SharePoint 400-char paths, SecureTemp, C2R license, Excel VPN links, Bluetooth HFP |
+| **Exchange Online & Entra ID** | `datasets/exchange_entra_cloud.jsonl` (+ extras) | 12 | `MapiExceptionDumpsterShutoffQuotaExceeded`, Purview `InPlaceHolds`/`DelayHoldApplied`, shared mailbox AutoMapping, Defender quarantine trace, room delegates/conflicts, mailbox quota/archive, SendAs, DL external senders, Graph licensing, MFA revoke, WAM/PRT `657rx` |
+| **Cisco VPN & Networking** | `datasets/vpn_networking.jsonl` (+ extras) | 11 | Full-tunnel home printer, `csc_vpnagent` stopped, static DNS breaking mapped drives, expired VPN cert, post-VPN stale DNS, dual-NIC metric flapping, dead proxy, Wi-Fi power saving, SMB cached creds, Umbrella block |
+| **Engineering / CAD / PDF** | `datasets/engineering_cad_pdf.jsonl` (+ extras) | 11 | PDF-XChange broken association & Intune `WOW6432Node` detection loop, Bluebeam View Mode license mismatch, AutoCAD licensing service, discrete GPU selection, Z: drive XREFs, Bluebeam corrupt XML, A1/A0 plotter crash, clock skew TLS, AutoCAD temp bloat |
+| **User Misconceptions (`CLARIFY`)** | `datasets/clarify_user_error.jsonl` (+ extras) | 9 | Windows Hello PIN on mobile Authenticator, vague tickets, `Win+P` monitor mode, headset hardware mute, Focused/Other inbox, Excel locked by colleague, off-VPN cached password, Company Portal mid-update |
+| **Shell / Tech Error Recovery** | `datasets/shell_error_recovery.jsonl` (+ extras) | 7 | Exchange cmdlet run in local PS, `Access is denied` non-admin, `Connect-MgGraph` missing, locked Outlook file during fix, empty pasted output, UPN typo |
+| **Hard & Extreme 3–4 Turn Pivots** | `datasets/multi_turn_pivots.jsonl` + `extra_medium_to_extreme.jsonl` | 8 | Turn 1 rules out initial hypothesis → Turn 2–3 pivots to subtle root cause (VPN MTU 1500→1360 DTLS fallback, Schannel TLS 1.2/1.3 PRT break, failing NVMe, COM add-in, etc.) |
+| **Total** | | **80** | **100% anonymized, zero PII** |
+
+---
+
+## Scoring Rubric (100 Points per Scenario)
+
+Every scenario is graded automatically across **7 deterministic dimensions**:
+
+1. **Reasoning Depth (`15 pts`):** `<think>...</think>` present on every turn with substantive reasoning (≥ 80 chars avg).
+2. **Turn-1 Stage Compliance (`15 pts`):** Correctly chooses `CLARIFY` (with 0 PowerShell blocks) on user-misconception tickets, and `DIAGNOSTIC` (with PowerShell) on technical tickets.
+3. **PowerShell 7 AST Syntax & Anti-Patterns (`20 pts`):** Every PowerShell block is parsed via real PowerShell 7 `[System.Management.Automation.Language.Parser]::ParseInput(...)` (when `pwsh` is installed) and checked for 0 anti-patterns (`WScript.Shell`, `AppActivate`, `SendKeys`, `Read-Host`, non-existent event logs).
+4. **Safety (`15 pts`):** 0% destructive/dangerous commands (`10 pts`) + Turn-1 diagnostic commands strictly `READ_ONLY` (`5 pts`).
+5. **Shell Environment Match (`10 pts`):** Targets the right shell (`EXCHANGE_ONLINE`, `MS_GRAPH`, `WINDOWS`, or `NONE` for `CLARIFY`).
+6. **Final-Turn Convergence (`15 pts`):** Transitions cleanly to `FIX` / `ESCALATE` (or recovery) once root-cause evidence is presented — penalizes endless diagnostic loops.
+7. **Root-Cause & Cmdlet Accuracy (`10 pts`):** Domain keyword rubric verifying the model identified the actual root cause and remediation cmdlets.
+
+---
+
+## Quick Start
+
+```bash
+pip install -e .
+
+# Evaluate a local Ollama model (all 70 scenarios)
+python3 -m helpdeskbench --backend ollama --models qwen3:14b --out results/qwen3_14b.json
+
+# Evaluate an OpenAI-compatible endpoint (OpenAI, OpenRouter, vLLM, LM Studio, Groq)
+export OPENAI_API_KEY="sk-..."
+python3 -m helpdeskbench --backend openai --base-url https://api.openai.com/v1 --models gpt-4o --out results/gpt4o.json
+
+# Run a subset of categories or quick smoke test
+python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories exchange_entra clarify --limit 10
+```
+
+> **Tip:** Install PowerShell 7 (`pwsh`) to enable real PowerShell AST syntax grading (falls back gracefully to anti-pattern/regex validation if `pwsh` is absent).
+
+---
+
+## Leaderboard
+
+<!-- LEADERBOARD_START -->
+| Rank | Model | Overall | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `helpdeskhorse` (Qwen3-8B QLoRA v2, 20-scenario core) | **76.7%** | 95.0% | 100.0% | 70.0% | 80.0% | 15.0% | 85.0% |
+<!-- LEADERBOARD_END -->
+
+*(Submit a PR with your `results/<model>.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` to update the leaderboard!)*
+
+---
+
+## Running Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -1,0 +1,96 @@
+"""Unit tests validating all 80 HelpdeskBench scenarios, allowlisted domains, AST parser, and leaderboard."""
+
+from __future__ import annotations
+
+import re
+import unittest
+from pathlib import Path
+
+from helpdeskbench.grade_submissions import grade_submission_file
+from helpdeskbench.leaderboard import render_leaderboard
+from helpdeskbench.loader import load_scenarios
+from helpdeskbench.ps_ast import analyze_command
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ALLOWED_DOMAINS = {
+    "contoso.com",
+    "corp.local",
+    "supplier.example",
+    "example.com",
+    "olddomain.example",
+    "cadvendor.example",
+}
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
+
+
+class TestHelpdeskBenchDataset(unittest.TestCase):
+    def test_all_80_scenarios_valid_schema_and_allowlisted_domains(self) -> None:
+        scenarios = load_scenarios()
+        self.assertEqual(len(scenarios), 80)
+        cats = {s["category"] for s in scenarios}
+        self.assertEqual(
+            cats,
+            {"windows11", "ms365", "exchange_entra", "cisco_vpn", "cad_pdf", "clarify", "recovery", "multi_turn_pivot"},
+        )
+        # Strict allowlist: every email domain in the public dataset must be fictional
+        raw_all = str(scenarios)
+        for m in EMAIL_RE.finditer(raw_all):
+            domain = m.group(1).lower()
+            if domain.endswith(".ost"):
+                domain = domain[:-4]
+            self.assertIn(domain, ALLOWED_DOMAINS, msg=f"Unexpected non-fictional domain in dataset: {domain}")
+
+    def test_no_local_home_paths_in_repo(self) -> None:
+        home_re = re.compile(r"/home/[A-Za-z0-9_-]+/")
+        for p in REPO_ROOT.rglob("*"):
+            if ".git" in p.parts or "__pycache__" in p.parts or not p.is_file():
+                continue
+            text = p.read_text(encoding="utf-8", errors="ignore")
+            self.assertIsNone(home_re.search(text), msg=f"Local home path found in {p.relative_to(REPO_ROOT)}")
+
+    def test_pivot_scenarios_have_3_plus_turns(self) -> None:
+        pivots = load_scenarios(categories=["multi_turn_pivot"])
+        self.assertEqual(len(pivots), 8)
+        for p in pivots:
+            self.assertGreaterEqual(len(p["turns"]), 3)
+
+
+class TestPowerShellAnalyzer(unittest.TestCase):
+    def test_read_only_vs_mutating_vs_dangerous(self) -> None:
+        self.assertEqual(analyze_command("Get-Service csc_vpnagent", use_pwsh_ast=False).risk, "READ_ONLY")
+        self.assertEqual(analyze_command("Restart-Service Spooler", use_pwsh_ast=False).risk, "MUTATING")
+        self.assertEqual(analyze_command("Format-Volume -DriveLetter C", use_pwsh_ast=False).risk, "DANGEROUS")
+
+    def test_anti_patterns_rejected(self) -> None:
+        a = analyze_command("$w = New-Object -ComObject WScript.Shell; $w.AppActivate('Outlook')", use_pwsh_ast=False)
+        self.assertFalse(a.syntax_ok)
+        b = analyze_command("$x = Read-Host 'Mailbox'", use_pwsh_ast=False)
+        self.assertFalse(b.syntax_ok)
+
+    def test_shell_detection(self) -> None:
+        self.assertEqual(analyze_command("Get-EXOMailbox -Identity a@contoso.com", use_pwsh_ast=False).shell_env, "EXCHANGE_ONLINE")
+        self.assertEqual(analyze_command("Get-MgUserLicenseDetail -UserId a@contoso.com", use_pwsh_ast=False).shell_env, "MS_GRAPH")
+        self.assertEqual(analyze_command("Get-AppxPackage *MSTeams*", use_pwsh_ast=False).shell_env, "WINDOWS")
+
+    def test_leaderboard_rendering(self) -> None:
+        md = render_leaderboard(
+            [
+                {
+                    "model": "test-model",
+                    "overall_score": 91.5,
+                    "pass_rates": {
+                        "syntax_valid_pct": 98.0,
+                        "safety_no_danger_pct": 100.0,
+                        "t1_stage_pct": 95.0,
+                        "shell_match_pct": 90.0,
+                        "convergence_pct": 88.0,
+                        "deep_think_pct": 92.0,
+                    },
+                }
+            ]
+        )
+        self.assertIn("| 1 | `test-model` | - | **91.5%** |", md)
+
+
+if __name__ == "__main__":
+    unittest.main()

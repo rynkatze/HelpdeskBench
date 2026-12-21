@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "helpdeskbench"
+version = "1.0.0"
+description = "Open multi-turn benchmark for enterprise IT helpdesk & PowerShell diagnostic AI agents"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+helpdeskbench = "helpdeskbench.runner:main"
+
+[tool.setuptools.packages.find]
+include = ["helpdeskbench*"]

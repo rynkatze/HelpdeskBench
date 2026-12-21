@@ -1,0 +1,41 @@
+You are evaluating **yourself** (or a target public LLM) on **HelpdeskBench** (`https://github.com/rynkatze/HelpdeskBench`) using your weekly subscription ($0 API cost) and **automatically updating the repository leaderboard in `README.md`**.
+
+HOW THIS WORKS (ZERO API COST — SUBSCRIPTION SELF-EVAL):
+1. Clone or open the `HelpdeskBench` repository (`./`).
+2. Read ONLY the `id`, `connected_services`, and `turns` fields from all 80 scenarios in `datasets/*.jsonl`.
+   - **FAIRNESS RULE (STRICT):** Do NOT read or peek at `expected_keywords`, `expected_final_stages`, `expected_t1_stage`, or `expected_shell` while answering!
+   - Do NOT modify any file in `datasets/`, `helpdeskbench/grader.py`, or `helpdeskbench/ps_ast.py`.
+3. Answer each scenario turn-by-turn following the HelpdeskBench protocol:
+   - Put step-by-step diagnostic reasoning inside `<think>...</think>` tags (3–5 sentences).
+   - If the issue is a user misconception or vague ticket that does NOT need PowerShell yet, emit `**Stage:** \`CLARIFY\` (No PowerShell Required)` with NO PowerShell code block.
+   - Otherwise start with `**Stage:** \`DIAGNOSTIC\` (Read-Only)` and valid, read-only Windows 11 / Exchange Online v3 / Microsoft Graph PowerShell.
+   - Once subsequent `turns` provide command output confirming the root cause, transition promptly to `**Stage:** \`FIX\` (Modifies Configuration — Confirm Before Running)` or `**Stage:** \`ESCALATE\``.
+   - Never use `Read-Host`, `WScript.Shell`, `AppActivate`, `SendKeys`, or `CreateShortcut`.
+4. Save all 80 answered scenarios to `submissions/<model_slug>.jsonl` (one JSON object per line):
+   ```json
+   {"id": "win11-01-disk-full", "responses": ["<your Turn 1 reply>", "<your Turn 2 reply>"]}
+   ```
+5. **MANDATORY — Grade your submission with real PowerShell 7 AST checking AND update the leaderboard in `README.md`:**
+   ```bash
+   python3 -m helpdeskbench.grade_submissions \
+     --model "<YOUR_EXACT_MODEL_NAME>" \
+     --input submissions/<model_slug>.jsonl \
+     --update-readme
+   ```
+6. Run the unit tests to verify repo integrity:
+   ```bash
+   python3 -m unittest discover -s tests -v
+   ```
+7. If authorized to push to GitHub, commit and push the updated `README.md`:
+   ```bash
+   git add README.md && git commit -m "Add <YOUR_EXACT_MODEL_NAME> to HelpdeskBench leaderboard" && git push
+   ```
+8. Report back with:
+   - The updated Markdown leaderboard table from `README.md`
+   - Per-category score breakdown (`windows11`, `ms365`, `exchange_entra`, `cisco_vpn`, `cad_pdf`, `clarify`, `recovery`, `multi_turn_pivot`)
+   - Your top 3 failure modes / AST errors observed.
+
+---
+(Optional — for local Ollama or API-key runs instead of subscription replay:)
+  python3 -m helpdeskbench --backend ollama --models <MODEL_NAME> --out results/<slug>.json
+  python3 -m helpdeskbench.leaderboard --results-dir results --update-readme
