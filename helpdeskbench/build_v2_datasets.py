@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds the 120-scenario HelpdeskBench v2 (Hard / Interactive) suite:
+Builds the 161-scenario HelpdeskBench v2 (Hard / Interactive) suite (incl. build_v2_nightmare.py):
   - datasets/v2/public_tickets.jsonl  (blind tickets only — safe for agents to read)
   - datasets/v2/hidden_worlds.jsonl   (hidden simulator probes, trap gates & strict rubrics)
 
@@ -1510,6 +1510,14 @@ def main() -> None:
     # Deterministically shuffle and assign opaque TKT-XXXX IDs so models go in 100% blind
     rng = random.Random(20261221)
     rng.shuffle(items)
+
+    # Nightmare expansion: shuffled with its own seed and appended AFTER the original 135,
+    # so the base suite's TKT IDs are unchanged by this expansion (and any recorded sessions stay valid).
+    from .build_v2_nightmare import build_nightmare_24
+
+    nightmare = build_nightmare_24()
+    random.Random(20261222).shuffle(nightmare)
+    items.extend(nightmare)
 
     pub_path = V2_DIR / "public_tickets.jsonl"
     world_path = V2_DIR / "hidden_worlds.jsonl"
