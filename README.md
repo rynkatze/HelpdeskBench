@@ -80,7 +80,8 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 | Rank | Model | Scenarios | Overall | Fix Rate | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `Gemini Flash (171-blind)` | 171 | **90.4%** | **77.8%** | 98.2% | 80.1% | 98.2% | 97.1% | 98.2% |
-| 2 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
+| 2 | `Gemini Hydrogen (172-blind)` | 172 | **90.2%** | **78.5%** | 95.9% | 83.7% | 95.9% | 91.9% | 95.9% |
+| 3 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
@@ -88,7 +89,8 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 <!-- LEADERBOARD_START -->
 | Rank | Model | Scenarios | Overall | Fix Rate | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `Gemini Flash-Lite` | 80 | **54.2%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% | 100.0% |
+| 1 | `Gemini Hydrogen` | 80 | **99.6%** | **100.0%** | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
+| 2 | `Gemini Flash-Lite` | 80 | **54.2%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% | 100.0% |
 <!-- LEADERBOARD_END -->
 
 *(Submit a PR with your `results/*.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` for v1 or `python3 -m helpdeskbench.v2_runner --update-readme` / `v2_bridge finish --update-readme` for v2!)*
