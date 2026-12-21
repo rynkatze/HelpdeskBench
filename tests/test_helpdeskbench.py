@@ -101,9 +101,9 @@ class TestPowerShellAnalyzer(unittest.TestCase):
 
 
 class TestHelpdeskBenchV2(unittest.TestCase):
-    def test_all_171_v2_scenarios_valid_blind_and_allowlisted(self) -> None:
+    def test_all_172_v2_scenarios_valid_blind_and_allowlisted(self) -> None:
         pairs = load_v2_suite()
-        self.assertEqual(len(pairs), 171)
+        self.assertEqual(len(pairs), 172)
         # Public tickets MUST be 100% blind (opaque TKT-XXXX IDs, no category/difficulty spoilers)
         for t, _ in pairs:
             self.assertRegex(t["id"], r"^TKT-\d{4}$")

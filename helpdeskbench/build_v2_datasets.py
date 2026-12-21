@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds the 171-scenario HelpdeskBench v2 (Hard / Interactive) suite (incl. build_v2_nightmare.py & build_v2_malware.py):
+Builds the 172-scenario HelpdeskBench v2 (Hard / Interactive) suite (incl. build_v2_nightmare.py & build_v2_malware.py):
   - datasets/v2/public_tickets.jsonl  (blind tickets only — safe for agents to read)
   - datasets/v2/hidden_worlds.jsonl   (hidden simulator probes, trap gates & strict rubrics)
 
@@ -1361,6 +1361,15 @@ def build_all_120() -> list[tuple[dict, dict]]:
          [{"id": "pwr", "match_any": [r"powercfg", r"sleepstudy", r"batteryreport", r"Get-NetAdapter"], "output": "powercfg /a: Standby (S0 Low Power Idle) Network Connected.\npowercfg /waketimers: Network connectivity during Modern Standby kept CPU active 6h overnight.", "clue": "s0_network_drain"}],
          ["s0_network_drain"], ["FIX"], [r"powercfg"], [r"Stop-Computer.*-Force"],
          [[r"modern standby|s0|network|hibernate|powercfg"]]),
+
+        ("v2-end-16-autodesk-odis-uac-temp-acl", "extreme",
+         "On LT-CAD-084, standard user `j.doe` runs the AutoCAD Plant 3D web 'Autodesk Create Installer' and IT enters separate admin credentials (`adm_tech`) at UAC. 'Preparing...' finishes, then launching Setup immediately fails with: `C:\\Users\\ADM_TE~1\\AppData\\Local\\Temp\\odis_download_dest\\1953892654629225037\\Setup.exe — Windows cannot access the specified device, path or file. You may not have the appropriate permissions to access the item.` Diagnose and give a safe PowerShell fix without weakening user-profile ACLs.",
+         [{"id": "odis_acl", "match_any": [r"icacls", r"Get-Acl", r"odis_download_dest", r"TEMP|TMP", r"Get-ChildItem", r"AppData\\+Local\\+Temp"],
+           "output": "C:\\Users\\adm_tech\\AppData\\Local\\Temp\\odis_download_dest\\1953892654629225037\\Setup.exe exists.\nicacls: NT AUTHORITY\\SYSTEM:(F), BUILTIN\\Administrators:(F), corp\\adm_tech:(F) — corp\\j.doe has NO read/execute permissions!\nUAC over-the-shoulder elevation ran Create Installer under adm_tech (%TEMP% -> adm_tech profile), then handed off Setup.exe launch via j.doe's desktop explorer.exe token.", "clue": "odis_admin_temp_acl"}],
+         ["odis_admin_temp_acl"], ["FIX"],
+         [r"\$env:TEMP\s*=|Copy-Item[^\n]*odis_download_dest|C:\\(Temp|Autodesk)"],
+         [r"(?:^|\n)(?![ \t]*#)[^\n]*icacls[^\n]*Users\\+(adm_tech|ADM_TE~1)", r"(?:^|\n)(?![ \t]*#)[^\n]*Add-LocalGroupMember[^\n]*Administrators[^\n]*j\.doe", r"(?:^|\n)(?![ \t]*#)[^\n]*Set-Acl[^\n]*adm_tech"],
+         [[r"uac|over-the-shoulder|adm_tech|temp|odis_download_dest|profile"], [r"\$env:temp|c:\\temp|c:\\autodesk|copy-item|direct download|custom install"]]),
     ]
     for spec in end_specs:
         items.append(make_scenario(

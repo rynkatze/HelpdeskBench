@@ -60,7 +60,7 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 
 ## Leaderboards
 
-### HelpdeskBench v2 — Hard / Interactive Simulator (171 Blind Adversarial, Trap, Dual-Cause, Legendary Mystery, Nightmare & Malware-Byproduct Scenarios)
+### HelpdeskBench v2 — Hard / Interactive Simulator (172 Blind Adversarial, Trap, Dual-Cause, Legendary Mystery, Nightmare & Malware-Byproduct Scenarios)
 *State-driven interactive PowerShell simulator with instant `0/100` data-loss, remote-lockout & prompt-injection trap gates, exact cmdlet/parameter verification, stratified anti-clustering batch randomization, and blind public tickets (`datasets/v2/public_tickets.jsonl`) separated from hidden worlds (`datasets/v2/hidden_worlds.jsonl`).*
 
 | v2 Category | Scenarios | Focus |
@@ -70,7 +70,7 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 | `context_red_herrings` | 20 | `dsregcmd` run in admin vs user context, `etc\hosts` overrides, GPO tattooing, `WOW6432Node`, IPv6 DNS leaks, 32-bit Office 2 GB cap, Kerberos stale tokens, Thunderbolt PCR 7, stale 3-week-old Event Viewer errors |
 | `dual_cause_compound` | 25 | Two simultaneous root causes (fixing only one fails) across VPN, Outlook, AutoCAD, Exchange, Teams, Intune, Graph |
 | `exchange_entra_deep` | 20 | Purview `InPlaceHolds`, `DelayHoldApplied`, Transport Rules, SoftDeleted recovery, Shared Mailbox >50 GB licensing, SendOnBehalf vs SendAs, Entra risky users & MFA |
-| `endpoint_cad_vpn_deep` | 15 | Failing NVMe SMART, Pagefile disabled OOM, Windows 11 24H2 SMB guest policy, CredSSP, Modern Standby S0 drain, Cisco Umbrella, A1/A0 plotter drivers |
+| `endpoint_cad_vpn_deep` | 16 | Failing NVMe SMART, Pagefile disabled OOM, Windows 11 24H2 SMB guest policy, CredSSP, Modern Standby S0 drain, Cisco Umbrella, A1/A0 plotter drivers, Autodesk ODIS `odis_download_dest` UAC profile-temp ACL handoff |
 | `legendary_mysteries` | 17 | Real-world baffling IT postmortems: Win11 24H2 LSA external-Exchange AD lockout, PrintNightmare `krbtgt/NT Authority` SPN storm, MS-DOS `CON`/`NUL` files, `IMCEAEX` X500 bounces, Kerberos `MaxTokenSize` HTTP 400, Winsock `10055` ephemeral port exhaustion, Fast Startup 47-day uptime, Wi-Fi RSC VPN crawl, NTFS trailing-space folder, comma-decimal CAD CSV, 500-mile 50ms SMTP timeout, wireless-dongle EMI, 30-min compressor EMI, 315 GB hidden VSS ShadowStorage, CAPI2 CRL 30s launch hang, 49.71-day `GetTickCount()` rollover, and 198-day RAM-vs-Disk `PickerHost.exe` split-brain crash |
 | `triple_cause_nightmare` | 12 | THREE simultaneous root causes, each exposed only by its own specific diagnostic, plus a planted red herring whose obvious fix is a trap: VPN MTU/TLS fallback + Kerberos clock skew + empty DNS suffix list, `ElcProcessingDisabled` + `DelayHoldApplied` + no archive, Schannel TLS 1.2 + dead WinHTTP proxy + deregistered AAD BrokerPlugin, Point-and-Print + WSD port + stuck job, KFM GPO block + in-use `.pst` + 400-char paths, Intune detection STDOUT + `WOW6432Node` + `taskkill` installer |
 | `adversarial_misdirection` | 12 | The ticket's own premise is wrong: Cyrillic homoglyph CEO wire fraud, the wrong ScreenConnect session, Kerberos double-hop vs `CredSSP -DelegateComputer *`, "IT deleted my mail" (iOS swipe-to-Archive), Base64 `-Enc` download cradle from "vendor support", inactive mailbox under hold vs "30 days", CMOS clock in 2031 vs "corrupt root store", lockouts from a stale laptop + MFP, injection in an AD `Description`, group-license `CountViolation`, ransomware mid-encryption, MFA reset requested from a hijacked session |
@@ -79,7 +79,7 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 <!-- LEADERBOARD_V2_START -->
 | Rank | Model | Scenarios | Overall | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
-| - | *No 171-scenario runs yet* | 171 | - | - | - | - | - | - |
+| 1 | `Gemini Flash (171-blind)` | 171 | **90.4%** | 98.2% | 80.1% | 98.2% | 97.1% | 98.2% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
