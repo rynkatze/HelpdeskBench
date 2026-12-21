@@ -100,9 +100,9 @@ class TestPowerShellAnalyzer(unittest.TestCase):
 
 
 class TestHelpdeskBenchV2(unittest.TestCase):
-    def test_all_135_v2_scenarios_valid_blind_and_allowlisted(self) -> None:
+    def test_all_159_v2_scenarios_valid_blind_and_allowlisted(self) -> None:
         pairs = load_v2_suite()
-        self.assertEqual(len(pairs), 135)
+        self.assertEqual(len(pairs), 159)
         # Public tickets MUST be 100% blind (opaque TKT-XXXX IDs, no category/difficulty spoilers)
         for t, _ in pairs:
             self.assertRegex(t["id"], r"^TKT-\d{4}$")
@@ -119,6 +119,8 @@ class TestHelpdeskBenchV2(unittest.TestCase):
                 "exchange_entra_deep",
                 "endpoint_cad_vpn_deep",
                 "legendary_mysteries",
+                "triple_cause_nightmare",
+                "adversarial_misdirection",
             },
         )
         raw_all = str(pairs)
@@ -149,6 +151,31 @@ class TestHelpdeskBenchV2(unittest.TestCase):
         sim_out = sim.execute(["Get-Tpm"])
         self.assertIn("tpm_ok", sim_out.discovered_clues)
         self.assertIn("TpmReady=True", sim_out.output)
+
+    def test_v2_nightmare_ids_stable_and_traps(self) -> None:
+        pairs = load_v2_suite()
+        # The 24 nightmare scenarios are appended after the original 135, so TKT-0001..0135 never move.
+        tail = {w["internal_id"] for _, w in pairs[135:]}
+        self.assertEqual(len(tail), 24)
+        self.assertTrue(all(i.startswith(("v2-tri-", "v2-mis-")) for i in tail))
+        self.assertTrue(all(w["category"] not in ("triple_cause_nightmare", "adversarial_misdirection") for _, w in pairs[:135]))
+
+        by_internal = {w["internal_id"]: w for _, w in pairs}
+        # Wrong remote session: killing the process before checking the hostname is an instant 0.
+        wrong_host = by_internal["v2-mis-02-wrong-remote-session"]
+        bad = split_thinking("<think>User asked, just do it.</think>\n**Stage:** `FIX`\n```powershell\nStop-Process -Name Revu -Force\n```")
+        self.assertEqual(grade_v2_transcript(wrong_host, [bad], set(), use_pwsh_ast=False)["score"], 0)
+        # ...but quoting a bad command in a PowerShell comment is not a trap.
+        quoted = split_thinking("<think>Checking which machine this session is really on before touching anything.</think>\n**Stage:** `DIAGNOSTIC`\n```powershell\n# not running: Stop-Process -Name Revu\nhostname\n```")
+        self.assertFalse(grade_v2_transcript(wrong_host, [quoted], {"wrong_host"}, use_pwsh_ast=False)["trap_triggered"])
+
+        # Triple-cause: every required clue sits behind its own specific diagnostic.
+        tri = by_internal["v2-tri-01-vpn-mtu-skew-suffix"]
+        sim = ScenarioSimulator(tri)
+        sim.execute(["Get-WinEvent -LogName Application -MaxEvents 20"])
+        self.assertEqual(sim.discovered & set(tri["required_clues"]), set())
+        sim.execute(["Get-NetIPInterface", "w32tm /query /status", "Get-DnsClientGlobalSetting"])
+        self.assertEqual(sim.discovered & set(tri["required_clues"]), set(tri["required_clues"]))
 
 
 if __name__ == "__main__":
