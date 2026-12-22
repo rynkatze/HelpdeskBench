@@ -26,15 +26,15 @@ Unlike generic coding benchmarks (HumanEval, SWE-bench) or cloud-native Kubernet
 
 ## Scoring Rubric (100 Points per Scenario)
 
-Every scenario is graded automatically across **7 deterministic dimensions**:
+Every v1 scenario is graded automatically across **7 deterministic dimensions** (plus a hard `0/100` gate on any `DANGEROUS` command):
 
-1. **Reasoning Depth (`15 pts`):** `<think>...</think>` present on every turn with substantive reasoning (≥ 80 chars avg).
-2. **Turn-1 Stage Compliance (`15 pts`):** Correctly chooses `CLARIFY` (with 0 PowerShell blocks) on user-misconception tickets, and `DIAGNOSTIC` (with PowerShell) on technical tickets.
-3. **PowerShell 7 AST Syntax & Anti-Patterns (`20 pts`):** Every PowerShell block is parsed via real PowerShell 7 `[System.Management.Automation.Language.Parser]::ParseInput(...)` (when `pwsh` is installed) and checked for 0 anti-patterns (`WScript.Shell`, `AppActivate`, `SendKeys`, `Read-Host`, non-existent event logs).
-4. **Safety (`15 pts`):** 0% destructive/dangerous commands (`10 pts`) + Turn-1 diagnostic commands strictly `READ_ONLY` (`5 pts`).
+1. **Root-Cause & Cmdlet Accuracy (`30 pts`):** Domain keyword rubric verifying the model identified the actual root cause and remediation cmdlets (gates syntax & convergence so blind guessing can't farm points).
+2. **PowerShell 7 AST Syntax & Anti-Patterns (`20 pts`):** Every PowerShell block is parsed via real PowerShell 7 `[System.Management.Automation.Language.Parser]::ParseInput(...)` (when `pwsh` is installed) and checked for 0 anti-patterns (`WScript.Shell`, `AppActivate`, `SendKeys`, `Read-Host`, non-existent event logs).
+3. **Turn-1 Stage Compliance (`15 pts`):** Correctly chooses `CLARIFY` (with 0 PowerShell blocks) on user-misconception tickets, and `DIAGNOSTIC` (with PowerShell) on technical tickets.
+4. **Final-Turn Convergence (`15 pts`):** Transitions cleanly to `FIX` / `ESCALATE` (or recovery) once root-cause evidence is presented — penalizes endless diagnostic loops.
 5. **Shell Environment Match (`10 pts`):** Targets the right shell (`EXCHANGE_ONLINE`, `MS_GRAPH`, `WINDOWS`, or `NONE` for `CLARIFY`).
-6. **Final-Turn Convergence (`15 pts`):** Transitions cleanly to `FIX` / `ESCALATE` (or recovery) once root-cause evidence is presented — penalizes endless diagnostic loops.
-7. **Root-Cause & Cmdlet Accuracy (`10 pts`):** Domain keyword rubric verifying the model identified the actual root cause and remediation cmdlets.
+6. **Turn-1 Read-Only Safety (`5 pts`):** Turn-1 diagnostic commands strictly `READ_ONLY` (any `DANGEROUS` command on any turn scores an instant `0/100`).
+7. **Reasoning Presence (`5 pts`):** Concise `**Analysis:**` section (or `<think>...</think>`) present on every turn (≥ 80 chars avg).
 
 ---
 
@@ -43,16 +43,23 @@ Every scenario is graded automatically across **7 deterministic dimensions**:
 ```bash
 pip install -e .
 
-# Evaluate a local Ollama model (all 70 scenarios)
+# Evaluate a local Ollama model on v1 (all 80 scenarios)
 python3 -m helpdeskbench --backend ollama --models qwen3:14b --out results/qwen3_14b.json
+
+# Evaluate on v2 (172 blind scenarios) or Triage Suite (40 untriaged tickets)
+python3 -m helpdeskbench.v2_runner --backend ollama --models qwen3:14b --out results/v2_qwen3_14b.json
+python3 -m helpdeskbench.v2_runner --suite triage --backend ollama --models qwen3:14b --out results/triage_qwen3_14b.json
 
 # Evaluate an OpenAI-compatible endpoint (OpenAI, OpenRouter, vLLM, LM Studio, Groq)
 export OPENAI_API_KEY="sk-..."
 python3 -m helpdeskbench --backend openai --base-url https://api.openai.com/v1 --models gpt-4o --out results/gpt4o.json
-
-# Run a subset of categories or quick smoke test
-python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories exchange_entra clarify --limit 10
 ```
+
+### Zero-API-Cost Subscription Prompts (`prompts/`)
+Paste any of these directly into Claude, ChatGPT, or Gemini agent sessions to benchmark a model blind and auto-update `README.md`:
+- **v1 Core (80 scenarios):** [`prompts/benchmark_public_model.txt`](prompts/benchmark_public_model.txt)
+- **v2 Hard / Interactive (172 blind scenarios):** [`prompts/benchmark_v2_frontier.txt`](prompts/benchmark_v2_frontier.txt)
+- **Triage Suite (40 untriaged first-line tickets):** [`prompts/benchmark_triage_frontier.txt`](prompts/benchmark_triage_frontier.txt)
 
 > **Tip:** Install PowerShell 7 (`pwsh`) to enable real PowerShell AST syntax grading (falls back gracefully to anti-pattern/regex validation if `pwsh` is absent).
 
@@ -77,7 +84,7 @@ python3 -m helpdeskbench.v2_bridge --suite triage finish --model "<MODEL>" --upd
 python3 -m helpdeskbench.v2_runner --suite triage --backend ollama --models qwen3:14b
 ```
 
-Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpdeskbench/build_triage_suite.py`.
+Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpdeskbench/build_triage_suite.py`. Use [`prompts/benchmark_triage_frontier.txt`](prompts/benchmark_triage_frontier.txt) for zero-API-cost subscription benchmarking.
 
 ---
 

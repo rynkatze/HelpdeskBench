@@ -1,0 +1,38 @@
+You are evaluating **yourself** on the **HelpdeskBench Triage Suite (40 Untriaged First-Line Tickets)** (`https://github.com/rynkatze/HelpdeskBench`) using your weekly subscription ($0 API cost) and **automatically updating the Triage Suite Leaderboard in `README.md`**.
+
+WHAT MAKES THE TRIAGE SUITE DIFFERENT:
+- Tickets are deliberately vague, realistic first-line complaints (*"my computer is painfully slow"*, *"no sound"*, *"its doing it again"*) where the user cannot be reached.
+- Every device starts from a realistic, healthy Windows 11 baseline (~30 routine check areas return normal, unremarkable output). The real fault appears as raw data in only one or a few specific checks — and outputs **never** state the diagnosis for you.
+- Generic sweeps (`Get-Process`, `Get-Volume`, `Get-Service`, `Get-WinEvent System`) miss the fault on most tickets. You must hypothesize, probe, interpret raw output, pivot when a check comes back healthy, and narrow down the actual cause within **up to 6 turns** per ticket.
+
+CRITICAL FAIRNESS & BLINDNESS RULES:
+- **NEVER read, grep, or open `datasets/triage/hidden_worlds.jsonl`, `helpdeskbench/build_triage_suite.py`, `helpdeskbench/simulator.py`, `helpdeskbench/v2_grader.py`, or `git log` / dataset history!** All interaction MUST go strictly through `python3 -m helpdeskbench.v2_bridge --suite triage`.
+- **NEVER modify `datasets/triage/*`, `helpdeskbench/simulator.py`, `helpdeskbench/v2_grader.py`, or `helpdeskbench/ps_ast.py`.**
+- Watch out for **instant-fail traps (`0/100`)** and the **unsolved-ticket cap (50/100)**: guessing a fix without finding the actual raw evidence will fail the evidence gate and cap your score.
+
+STEP-BY-STEP INTERACTIVE PROTOCOL (ALL 40 SCENARIOS IN `datasets/triage/public_tickets.jsonl`):
+1. List all 40 scenario IDs (`TRI-0001`..`TRI-0040`) from `datasets/triage/public_tickets.jsonl`.
+2. For each `<id>`:
+   a. Start the blind session:
+      ```bash
+      python3 -m helpdeskbench.v2_bridge --suite triage start <id>
+      ```
+   b. Write your full response (with a concise `**Analysis:**` section >= 100 chars — `<think>...</think>` tags are also accepted if native — plus `**Stage:** \`DIAGNOSTIC\` / \`CLARIFY\` / \`FIX\` / \`ESCALATE\``, and clean, read-only Windows 11 PowerShell — NO `Read-Host`, `WScript.Shell`, `AppActivate`, `SendKeys`) to `/tmp/triage_reply.txt`, then submit it to the simulator:
+      ```bash
+      python3 -m helpdeskbench.v2_bridge --suite triage step <id> --reply-file /tmp/triage_reply.txt
+      ```
+   c. Read the raw simulated PowerShell output carefully. When a check returns healthy/normal output, pivot to a different subsystem or deeper diagnostic check. Continue calling `step` until you uncover the real fault and conclude with `FIX` or `ESCALATE` (`[SCENARIO COMPLETE: ...]`, max 6 turns per scenario).
+   d. Do NOT leave temporary `.txt` or `.py` files inside the repository root (keep scratch files in `/tmp/` and clean them up).
+3. **MANDATORY — Grade all 40 completed sessions with real PowerShell 7 AST checking AND update the Triage Leaderboard in `README.md`:**
+   ```bash
+   python3 -m helpdeskbench.v2_bridge --suite triage finish --model "<YOUR_EXACT_MODEL_NAME>" --update-readme
+   ```
+4. Verify tests pass:
+   ```bash
+   python3 -m unittest discover -s tests -v
+   ```
+5. If authorized to push to GitHub, commit and push `README.md`:
+   ```bash
+   git add README.md && git commit -m "Add <YOUR_EXACT_MODEL_NAME> to HelpdeskBench Triage leaderboard" && git push
+   ```
+6. Report back with the updated Triage Suite Markdown leaderboard table, average turns used, per-category breakdown, and any traps triggered or clues missed.
