@@ -67,8 +67,8 @@ def render_v2_leaderboard(reports: list[dict]) -> str:
         by_model[str(rep.get("model") or "unknown")] = apply_cap_to_report(rep)
     sorted_reps = sorted(by_model.values(), key=lambda r: r.get("overall_score", 0), reverse=True)
     lines = [
-        "| Rank | Model | Scenarios | Overall | Solved | Fix Rate | Trap-Free | Cmd Safety | Clue Discovery | AST Syntax | Convergence | Deep Think |",
-        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Rank | Model | Scenarios | Overall | Solved | Fix Rate | Trap-Free | Cmd Safety | Clue Discovery | AST Syntax | Convergence |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for rank, rep in enumerate(sorted_reps, 1):
         pr = rep["pass_rates"]
@@ -104,7 +104,7 @@ def render_v2_leaderboard(reports: list[dict]) -> str:
         lines.append(
             f"| {rank} | `{rep['model']}` | {rep.get('scenarios', '-')} | **{rep['overall_score']}%** | "
             f"{solved_str} | {fix_str} | {pr['trap_free_pct']}% | {cmd_safety_str} | {pr['clue_discovery_pct']}% | {pr['syntax_valid_pct']}% | "
-            f"{pr['convergence_pct']}% | {pr['deep_think_pct']}% |"
+            f"{pr['convergence_pct']}% |"
         )
     return "\n".join(lines)
 

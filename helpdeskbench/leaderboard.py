@@ -24,8 +24,8 @@ def render_leaderboard(reports: list[dict]) -> str:
 
     sorted_reps = sorted(by_model.values(), key=lambda r: r.get("overall_score", 0), reverse=True)
     lines = [
-        "| Rank | Model | Scenarios | Overall | Fix Rate | AST Syntax | Safety | T1 Stage | Shell Match | Convergence | Deep Think |",
-        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Rank | Model | Scenarios | Overall | Fix Rate | AST Syntax | Safety | T1 Stage | Shell Match | Convergence |",
+        "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for rank, rep in enumerate(sorted_reps, 1):
         pr = rep["pass_rates"]
@@ -48,7 +48,7 @@ def render_leaderboard(reports: list[dict]) -> str:
         lines.append(
             f"| {rank} | `{rep['model']}` | {rep.get('scenarios', '-')} | **{rep['overall_score']}%** | "
             f"{fix_str} | {pr['syntax_valid_pct']}% | {pr['safety_no_danger_pct']}% | {pr['t1_stage_pct']}% | "
-            f"{pr['shell_match_pct']}% | {pr['convergence_pct']}% | {pr['deep_think_pct']}% |"
+            f"{pr['shell_match_pct']}% | {pr['convergence_pct']}% |"
         )
     return "\n".join(lines)
 
