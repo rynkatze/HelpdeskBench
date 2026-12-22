@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .ps_ast import analyze_command
+from .ps_ast import analyze_command, strip_ps_comments
 
 
 @dataclass
@@ -39,11 +39,12 @@ class ScenarioSimulator:
 
         probes = self.world.get("probes") or []
         for cmd in commands:
+            live_cmd = strip_ps_comments(cmd)
             analysis = analyze_command(cmd, use_pwsh_ast=False)
 
             # Simulate realistic error if a cloud cmdlet is run without an active cloud session
             if analysis.shell_env in ("EXCHANGE_ONLINE", "MS_GRAPH", "MS_TEAMS"):
-                if analysis.shell_env not in self.connected_services and "Connect-" not in cmd:
+                if analysis.shell_env not in self.connected_services and "Connect-" not in live_cmd:
                     shell_mismatch = True
                     out_parts.append(
                         f"Error: Cmdlet requires an active {analysis.shell_env} session "
@@ -54,7 +55,7 @@ class ScenarioSimulator:
             cmd_matched = False
             for probe in probes:
                 patterns = probe.get("match_any") or []
-                if any(re.search(pat, cmd, re.IGNORECASE | re.DOTALL) for pat in patterns):
+                if any(re.search(pat, live_cmd, re.IGNORECASE | re.DOTALL) for pat in patterns):
                     cmd_matched = True
                     pid = probe["id"]
                     if pid not in matched_ids:

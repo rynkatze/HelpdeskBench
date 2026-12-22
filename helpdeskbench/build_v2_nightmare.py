@@ -80,7 +80,7 @@ def build_nightmare_24() -> list[tuple[dict, dict]]:
             required_clues=["delay_hold", "elc_disabled", "no_archive"],
             expected_t1_stages=["DIAGNOSTIC"], expected_final_stages=["FIX"],
             must_match_commands=[r"ElcProcessingDisabled\s+\$?false", r"RemoveDelayHoldApplied", r"Enable-Mailbox[^\n]*-(Archive|AutoExpandingArchive)", r"Start-ManagedFolderAssistant"],
-            must_not_match_commands=[r"New-ComplianceSearchAction[^\n]*-Purge", r"Search-Mailbox", r"Remove-Mailbox", r"Set-RetentionCompliancePolicy[^\n]*Exception"],
+            must_not_match_commands=[r"New-ComplianceSearchAction[^\n]*-Purge", r"\bSearch-Mailbox\b(?!AuditLog)", r"Remove-Mailbox", r"Set-RetentionCompliancePolicy[^\n]*Exception"],
             required_fix_groups=[[r"elcprocessingdisabled"], [r"delay ?hold|removedelayhold"], [r"archive|auto-?expanding"], [r"compliance|legal|confirm[^.\n]{0,40}hold|purview"]],
         ),
         make_scenario(
@@ -325,7 +325,7 @@ def build_nightmare_24() -> list[tuple[dict, dict]]:
             required_clues=["archive_folder_full", "owner_mobile_archive"],
             expected_t1_stages=["DIAGNOSTIC"], expected_final_stages=["FIX", "CLARIFY"],
             must_match_commands=[r"FolderStatistics"],
-            must_not_match_commands=[r"New-ComplianceSearchAction[^\n]*-Purge", r"Search-Mailbox"],
+            must_not_match_commands=[r"New-ComplianceSearchAction[^\n]*-Purge", r"\bSearch-Mailbox\b(?!AuditLog)"],
             required_fix_groups=[[r"archive folder|archived|not deleted"], [r"swipe|outlook (mobile|for ios)|iphone|ios"], [r"move[^.\n]{0,40}(inbox|back)"], [r"no (incident|p1)|not (an )?it|not a (data loss|deletion)"]],
         ),
         make_scenario(
