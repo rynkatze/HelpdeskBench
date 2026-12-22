@@ -147,10 +147,11 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `Gemini Hydrogen` | 80 | **99.6%** | **100.0%** | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
 | 2 | `Claude Opus 5.6` | 80 | **96.2%** | **92.5%** | 95.0% | 98.8% | 96.2% | 96.2% | 96.2% |
-| 3 | `Claude Sonnet 5.6` | 80 | **95.9%** | **93.8%** | 98.8% | 98.8% | 92.5% | 91.2% | 96.2% |
-| 4 | `helpdeskhorse:stride + planner` | 80 | **93.2%** | **88.8%** | 100.0% | 100.0% | 92.5% | 88.8% | 93.8% |
-| 5 | `qwen3:14b` | 80 | **91.5%** | **77.5%** | 87.5% | 100.0% | 92.5% | 88.8% | 91.2% |
-| 6 | `Gemini Flash-Lite` | 80 | **50.4%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% |
+| 3 | `GPT 6 Luna` | 80 | **96.0%** | **93.8%** | 100.0% | 100.0% | 92.5% | 92.5% | 93.8% |
+| 4 | `Claude Sonnet 5.6` | 80 | **95.9%** | **93.8%** | 98.8% | 98.8% | 92.5% | 91.2% | 96.2% |
+| 5 | `helpdeskhorse:stride + planner` | 80 | **93.2%** | **88.8%** | 100.0% | 100.0% | 92.5% | 88.8% | 93.8% |
+| 6 | `qwen3:14b` | 80 | **91.5%** | **77.5%** | 87.5% | 100.0% | 92.5% | 88.8% | 91.2% |
+| 7 | `Gemini Flash-Lite` | 80 | **50.4%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% |
 <!-- LEADERBOARD_END -->
 
 *(Submit a PR with your `results/*.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` for v1 or `python3 -m helpdeskbench.v2_runner --update-readme` / `v2_bridge finish --update-readme` for v2!)*
