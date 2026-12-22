@@ -11,8 +11,9 @@ from helpdeskbench.leaderboard import render_leaderboard
 from helpdeskbench.loader import load_scenarios
 from helpdeskbench.ps_ast import analyze_command
 from helpdeskbench.simulator import ScenarioSimulator
-from helpdeskbench.v2_grader import grade_v2_transcript
-from helpdeskbench.v2_runner import load_v2_suite
+from helpdeskbench.build_triage_suite import build as build_triage
+from helpdeskbench.v2_grader import UNSOLVED_CAP, apply_cap_to_report, apply_unsolved_cap, grade_v2_transcript
+from helpdeskbench.v2_runner import SUITES, load_v2_suite
 from helpdeskbench.backends import split_thinking
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -225,6 +226,59 @@ class TestHelpdeskBenchV2(unittest.TestCase):
         )
         self.assertEqual(esc_res["breakdown"]["cmd_params"], 20)
         self.assertEqual(esc_res["score"], 100)
+
+
+
+class TestUnsolvedCap(unittest.TestCase):
+    ROW = {"score": 94, "trap_triggered": False, "final_ok": True, "breakdown": {"clues": 35, "remediation": 15}}
+
+    def test_cap_applies_only_to_unsolved_and_is_idempotent(self) -> None:
+        capped = apply_unsolved_cap(self.ROW)
+        self.assertEqual((capped["score"], capped["raw_score"], capped["solved"]), (UNSOLVED_CAP, 94, False))
+        self.assertEqual(apply_unsolved_cap(capped), capped)
+        solved = apply_unsolved_cap({**self.ROW, "breakdown": {"clues": 35, "remediation": 30}})
+        self.assertEqual((solved["score"], solved["solved"]), (94, True))
+        self.assertEqual(apply_unsolved_cap({**self.ROW, "score": 12})["score"], 12)
+
+    def test_old_reports_are_capped_when_loaded(self) -> None:
+        rep = {"model": "m", "overall_score": 94.0, "pass_rates": {}, "results": [self.ROW]}
+        out = apply_cap_to_report(rep)
+        self.assertEqual((out["overall_score"], out["pass_rates"]["solved_pct"]), (50.0, 0.0))
+        self.assertEqual(rep["overall_score"], 94.0)
+
+
+class TestTriageSuite(unittest.TestCase):
+    def setUp(self) -> None:
+        self.pairs = load_v2_suite(SUITES["triage"]["dir"])
+
+    def test_40_blind_tickets_in_sync_with_builder(self) -> None:
+        self.assertEqual(len(self.pairs), 40)
+        tickets, worlds = build_triage()
+        self.assertEqual([t for t, _ in self.pairs], tickets)
+        self.assertEqual([w for _, w in self.pairs], worlds)
+        for t, _ in self.pairs:
+            self.assertEqual(set(t), {"id", "connected_services", "ticket"})
+            self.assertRegex(t["id"], r"^TRI-\d{4}$")
+        for m in EMAIL_RE.finditer(str(self.pairs)):
+            self.assertIn(m.group(1).lower(), ALLOWED_DOMAINS)
+
+    def test_every_clue_is_reachable_and_not_given_away(self) -> None:
+        for t, w in self.pairs:
+            clues = {p["clue"] for p in w["probes"] if p["clue"]}
+            self.assertLessEqual(set(w["required_clues"]), clues, msg=w["internal_id"])
+            self.assertTrue(w["required_clues"] and w["required_fix_groups"])
+            # The ticket text alone must never satisfy the whole fix rubric
+            hits = [any(re.search(p, t["ticket"], re.I) for p in g) for g in w["required_fix_groups"]]
+            self.assertFalse(all(hits), msg=w["internal_id"])
+
+    def test_healthy_checks_reveal_nothing(self) -> None:
+        world = next(w for _, w in self.pairs if w["internal_id"] == "triage-power-plan-cap")
+        sim = ScenarioSimulator(world)
+        out = sim.execute(["Get-PhysicalDisk", "Get-Volume"])
+        self.assertIn("Healthy", out.output)
+        self.assertEqual(sim.discovered, set())
+        sim.execute(["powercfg /query SCHEME_CURRENT SUB_PROCESSOR"])
+        self.assertIn("max_state", sim.discovered)
 
 
 if __name__ == "__main__":

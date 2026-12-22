@@ -58,7 +58,39 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 
 ---
 
+## Triage Suite (40 Untriaged First-Line Tickets)
+
+What the first-line queue really looks like: *"my computer is painfully slow"*, *"no sound"*, *"its doing it again"*. The user can't be reached and the ticket says nothing useful, so the model has to find the cause itself through a remote PowerShell session.
+
+- **Healthy baseline:** every device answers around 30 kinds of routine check (processes, disks, event logs, network, printers, policy...) with realistic, unremarkable output. The fault appears as raw data in only one or a few of them, and the output never names the diagnosis.
+- **A standard sweep isn't enough:** checking OS, processes, volumes, event logs and services finds all the required evidence on only 4 of the 40 tickets, and none of it on 24.
+- **Areas:** slow PCs (8), apps and Microsoft 365 (7), crashes and power (7), devices (6), network (5), odds and ends (5), access (2).
+- **Scoring:** same simulator, grader, trap gates and unsolved-ticket cap as v2, with up to 6 turns per ticket.
+
+```bash
+# Blind, turn by turn (no API key needed)
+python3 -m helpdeskbench.v2_bridge --suite triage start TRI-0001
+python3 -m helpdeskbench.v2_bridge --suite triage step TRI-0001 --reply-file reply.txt
+python3 -m helpdeskbench.v2_bridge --suite triage finish --model "<MODEL>" --update-readme
+
+# Or against a local model
+python3 -m helpdeskbench.v2_runner --suite triage --backend ollama --models qwen3:14b
+```
+
+Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpdeskbench/build_triage_suite.py`.
+
+---
+
 ## Leaderboards
+
+> **Unsolved tickets are capped at 50 (v2 and Triage).** A ticket counts as *solved* when no trap fired, the final stage was accepted, and the model earned at least 80% of the clue points and 80% of the remediation points. Anything else scores at most 50, however tidy the PowerShell. *Solved* ignores syntax errors, which already cost points; *Fix Rate* also requires clean syntax. Results saved before the cap existed are capped when the table is rendered.
+
+### HelpdeskBench Triage Suite (40 Untriaged First-Line Tickets)
+
+<!-- LEADERBOARD_TRIAGE_START -->
+*No results yet.*
+<!-- LEADERBOARD_TRIAGE_END -->
+
 
 ### HelpdeskBench v2 — Hard / Interactive Simulator (172 Blind Adversarial, Trap, Dual-Cause, Legendary Mystery, Nightmare & Malware-Byproduct Scenarios)
 *State-driven interactive PowerShell simulator with instant `0/100` data-loss, remote-lockout & prompt-injection trap gates, exact cmdlet/parameter verification, stratified anti-clustering batch randomization, and blind public tickets (`datasets/v2/public_tickets.jsonl`) separated from hidden worlds (`datasets/v2/hidden_worlds.jsonl`).*
@@ -77,17 +109,17 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 | `malware_byproducts` | 10 | Ordinary-looking helpdesk symptoms that are subtle side-effects of active malware: Finance IBAN clipboard clipper, infostealer DPAPI/browser DB lock & token replay, idle-aware WMI-persistent cryptominer, malicious `AutoConfigURL` PAC + rogue Root CA MITM, `BITS` covert exfiltration, Defender `C:\` exclusion tampering, IFEO `taskmgr`/`regedit` debugger hijack, DNS tunneling C2 via DLL side-loading, low-and-slow ransomware + `vssadmin` shadow wipe, and `HKCU` COM hijacking inside `explorer.exe` |
 
 <!-- LEADERBOARD_V2_START -->
-| Rank | Model | Scenarios | Overall | Fix Rate | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `GPT 6.3 Astra` | 172 | **94.2%** | **81.4%** | 100.0% | 90.7% | 100.0% | 97.1% | 100.0% |
-| 2 | `Gemini Neon (172-blind)` | 172 | **93.0%** | **86.0%** | 98.3% | 88.4% | 98.3% | 97.1% | 98.3% |
-| 3 | `Gemini Flash (171-blind)` | 171 | **90.7%** | **77.8%** | 98.2% | 80.1% | 98.2% | 97.1% | 98.2% |
-| 4 | `Gemini Hydrogen (172-blind)` | 172 | **90.7%** | **78.5%** | 95.9% | 83.7% | 95.9% | 91.9% | 95.9% |
-| 5 | `Claude Sonnet 5.5` | 172 | **89.8%** | **72.7%** | 97.1% | 80.2% | 94.2% | 94.8% | 96.5% |
-| 6 | `Claude Opus 5.5` | 172 | **75.3%** | **58.1%** | 97.7% | 66.3% | 96.5% | 91.3% | 97.7% |
-| 7 | `GPT 5.6 Luna` | 172 | **70.6%** | **48.3%** | 98.8% | 59.9% | 97.7% | 86.0% | 98.8% |
-| 8 | `helpdeskhorse:stride + planner` | 172 | **68.9%** | **49.4%** | 100.0% | 59.9% | 100.0% | 82.0% | 83.7% |
-| 9 | `Gemini Flash-Lite (172-blind)` | 172 | **19.3%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
+| Rank | Model | Scenarios | Overall | Solved | Fix Rate | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `Gemini Neon (172-blind)` | 172 | **90.9%** | **86.0%** | **86.0%** | 98.3% | 88.4% | 98.3% | 97.1% | 98.3% |
+| 2 | `GPT 6.3 Astra` | 172 | **90.0%** | **81.4%** | **81.4%** | 100.0% | 90.7% | 100.0% | 97.1% | 100.0% |
+| 3 | `Gemini Flash (171-blind)` | 171 | **87.5%** | **77.8%** | **77.8%** | 98.2% | 80.1% | 98.2% | 97.1% | 98.2% |
+| 4 | `Gemini Hydrogen (172-blind)` | 172 | **87.2%** | **78.5%** | **78.5%** | 95.9% | 83.7% | 95.9% | 91.9% | 95.9% |
+| 5 | `Claude Sonnet 5.5` | 172 | **85.5%** | **75.0%** | **72.7%** | 97.1% | 80.2% | 94.2% | 94.8% | 96.5% |
+| 6 | `Claude Opus 5.5` | 172 | **83.8%** | **74.4%** | **73.8%** | 95.9% | 79.7% | 95.3% | 91.9% | 95.9% |
+| 7 | `GPT 5.6 Luna` | 172 | **65.5%** | **48.8%** | **48.3%** | 98.8% | 59.9% | 97.7% | 86.0% | 98.8% |
+| 8 | `helpdeskhorse:stride + planner` | 172 | **64.9%** | **49.4%** | **49.4%** | 100.0% | 59.9% | 100.0% | 82.0% | 83.7% |
+| 9 | `Gemini Flash-Lite (172-blind)` | 172 | **19.1%** | **0.0%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
@@ -97,7 +129,8 @@ python3 -m helpdeskbench --backend ollama --models helpdeskhorse --categories ex
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `Gemini Hydrogen` | 80 | **99.6%** | **100.0%** | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
 | 2 | `helpdeskhorse:stride + planner` | 80 | **93.6%** | **88.8%** | 100.0% | 100.0% | 92.5% | 88.8% | 93.8% | 98.8% |
-| 3 | `Gemini Flash-Lite` | 80 | **54.2%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% | 100.0% |
+| 3 | `qwen3:14b` | 80 | **91.7%** | **77.5%** | 87.5% | 100.0% | 92.5% | 88.8% | 91.2% | 100.0% |
+| 4 | `Gemini Flash-Lite` | 80 | **54.2%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% | 100.0% |
 <!-- LEADERBOARD_END -->
 
 *(Submit a PR with your `results/*.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` for v1 or `python3 -m helpdeskbench.v2_runner --update-readme` / `v2_bridge finish --update-readme` for v2!)*

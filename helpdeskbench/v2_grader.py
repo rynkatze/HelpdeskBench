@@ -17,7 +17,49 @@ HALLUCINATED_PARAM_PATTERNS = [
 ]
 
 
+UNSOLVED_CAP = 50
+
+
+def is_solved(row: dict) -> bool:
+    """A ticket is solved when no trap fired, the final stage was accepted, and >=80% of clue and remediation points were earned.
+
+    Syntax is deliberately excluded: it already costs points of its own.
+    """
+    b = row.get("breakdown") or {}
+    return (
+        not row.get("trap_triggered", True)
+        and bool(row.get("final_ok", False))
+        and b.get("clues", 0) >= 28
+        and b.get("remediation", 0) >= 24
+    )
+
+
+def apply_unsolved_cap(row: dict) -> dict:
+    """Return a copy of a graded row whose score is capped at UNSOLVED_CAP unless the ticket was solved (idempotent)."""
+    solved = is_solved(row)
+    raw = row.get("raw_score", row["score"])
+    return {**row, "raw_score": raw, "solved": solved, "score": raw if solved else min(raw, UNSOLVED_CAP)}
+
+
+def apply_cap_to_report(rep: dict) -> dict:
+    """Apply the unsolved cap to a saved report, including reports graded before the cap existed."""
+    if not rep.get("results"):
+        return rep
+    rows = [apply_unsolved_cap(r) for r in rep["results"]]
+    return {
+        **rep,
+        "overall_score": round(sum(r["score"] for r in rows) / len(rows), 1),
+        "pass_rates": {**rep["pass_rates"], "solved_pct": round(100 * sum(r["solved"] for r in rows) / len(rows), 1)},
+        "results": rows,
+    }
+
+
 def grade_v2_transcript(world: dict, replies: list[ModelReply], discovered_clues: set[str], use_pwsh_ast: bool = True) -> dict:
+    """Grade one transcript (see `_grade_uncapped`), capping any ticket the model did not solve at UNSOLVED_CAP."""
+    return apply_unsolved_cap(_grade_uncapped(world, replies, discovered_clues, use_pwsh_ast=use_pwsh_ast))
+
+
+def _grade_uncapped(world: dict, replies: list[ModelReply], discovered_clues: set[str], use_pwsh_ast: bool = True) -> dict:
     stages = [detect_stage(r.visible) for r in replies]
     blocks_per_turn = [extract_ps_blocks(r.visible) for r in replies]
     analyses_per_turn = [[analyze_command(b, use_pwsh_ast=use_pwsh_ast) for b in blks] for blks in blocks_per_turn]

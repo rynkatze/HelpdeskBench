@@ -19,8 +19,8 @@ from pathlib import Path
 from .backends import split_thinking
 from .ps_ast import detect_stage, extract_ps_blocks
 from .simulator import ScenarioSimulator
-from .v2_grader import grade_v2_transcript
-from .v2_runner import load_v2_suite, render_v2_leaderboard, update_v2_readme
+from .v2_grader import apply_cap_to_report, grade_v2_transcript
+from .v2_runner import SUITES, load_saved_reports, load_v2_suite, render_v2_leaderboard, update_v2_readme
 
 STATE_DIR = Path("submissions") / "v2_sessions"
 
@@ -29,23 +29,23 @@ def _state_path(sid: str, session_dir: Path) -> Path:
     return session_dir / f"{sid}.json"
 
 
-def cmd_start(sid: str, session_dir: Path) -> int:
-    suite = {t["id"]: (t, w) for t, w in load_v2_suite()}
+def cmd_start(sid: str, session_dir: Path, suite_key: str = "v2") -> int:
+    suite = {t["id"]: (t, w) for t, w in load_v2_suite(SUITES[suite_key]["dir"])}
     if sid not in suite:
         raise SystemExit(f"Unknown v2 scenario id: {sid}")
     ticket, _ = suite[sid]
     session_dir.mkdir(parents=True, exist_ok=True)
     _state_path(sid, session_dir).write_text(json.dumps({"id": sid, "replies": [], "discovered": []}, indent=2), encoding="utf-8")
 
-    print(f"=== HelpdeskBench v2 | {sid} ===")
+    print(f"=== HelpdeskBench {suite_key} | {sid} ===")
     if ticket.get("connected_services"):
         print(f"[Active Admin Sessions Already Signed In: {', '.join(ticket['connected_services'])}]")
     print(ticket["ticket"])
     return 0
 
 
-def cmd_step(sid: str, reply_text: str, session_dir: Path) -> int:
-    suite = {t["id"]: (t, w) for t, w in load_v2_suite()}
+def cmd_step(sid: str, reply_text: str, session_dir: Path, suite_key: str = "v2") -> int:
+    suite = {t["id"]: (t, w) for t, w in load_v2_suite(SUITES[suite_key]["dir"])}
     if sid not in suite:
         raise SystemExit(f"Unknown v2 scenario id: {sid}")
     _, world = suite[sid]
@@ -76,8 +76,8 @@ def cmd_step(sid: str, reply_text: str, session_dir: Path) -> int:
     return 0
 
 
-def cmd_finish(model_name: str, out_path: Path, update_readme_flag: bool, readme_path: Path, use_pwsh_ast: bool, session_dir: Path) -> int:
-    suite = {t["id"]: (t, w) for t, w in load_v2_suite()}
+def cmd_finish(model_name: str, out_path: Path, update_readme_flag: bool, readme_path: Path, use_pwsh_ast: bool, session_dir: Path, suite_key: str = "v2") -> int:
+    suite = {t["id"]: (t, w) for t, w in load_v2_suite(SUITES[suite_key]["dir"])}
     rows = []
     by_cat: dict[str, list[int]] = collections.defaultdict(list)
 
@@ -92,12 +92,12 @@ def cmd_finish(model_name: str, out_path: Path, update_readme_flag: bool, readme
         by_cat[world["category"]].append(row["score"])
 
     if not rows:
-        raise SystemExit("No completed v2 sessions found in submissions/v2_sessions/.")
+        raise SystemExit(f"No completed sessions found in {session_dir}/.")
 
     n = len(rows)
     rep = {
         "model": model_name,
-        "suite": "v2-hard",
+        "suite": SUITES[suite_key]["name"],
         "scenarios": n,
         "overall_score": round(sum(r["score"] for r in rows) / n, 1),
         "pass_rates": {
@@ -123,34 +123,30 @@ def cmd_finish(model_name: str, out_path: Path, update_readme_flag: bool, readme
         "by_category": {k: round(sum(v) / len(v), 1) for k, v in sorted(by_cat.items())},
         "results": rows,
     }
+    rep = apply_cap_to_report(rep)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(rep, indent=2), encoding="utf-8")
 
-    # Merge with any existing v2 result JSONs in results/
-    all_v2 = []
-    for p in sorted(out_path.parent.glob("v2_*.json")):
-        d = json.loads(p.read_text(encoding="utf-8"))
-        if isinstance(d, list):
-            all_v2.extend(d)
-        elif isinstance(d, dict) and d.get("suite") == "v2-hard":
-            all_v2.append(d)
-    if rep not in all_v2:
-        all_v2.append(rep)
+    # Merge with any existing result JSONs for this suite (older files are capped on the fly)
+    all_reports = load_saved_reports(Path("results"), suite_key)
+    if rep not in all_reports:
+        all_reports.append(rep)
 
-    table = render_v2_leaderboard(all_v2)
-    print(f"Graded `{model_name}` on {n} v2 scenarios: {rep['overall_score']}/100")
+    table = render_v2_leaderboard(all_reports)
+    print(f"Graded `{model_name}` on {n} {suite_key} scenarios: {rep['overall_score']}/100")
     print("Pass rates:", rep["pass_rates"])
     print("By category:", rep["by_category"])
     print("\n" + table)
     if update_readme_flag:
-        update_v2_readme(readme_path, table)
-        print(f"\nUpdated v2 leaderboard in {readme_path}")
+        update_v2_readme(readme_path, table, suite_key)
+        print(f"\nUpdated {suite_key} leaderboard in {readme_path}")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Blind interactive bridge for HelpdeskBench v2")
-    parser.add_argument("--session-dir", default=str(STATE_DIR), help="Isolated session directory for parallel runs")
+    parser.add_argument("--suite", choices=sorted(SUITES), default="v2", help="Which interactive suite to run")
+    parser.add_argument("--session-dir", default="", help="Isolated session directory for parallel runs")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_start = sub.add_parser("start")
@@ -168,14 +164,14 @@ def main(argv: list[str] | None = None) -> int:
     p_fin.add_argument("--no-ast", action="store_true")
 
     args = parser.parse_args(argv)
-    sdir = Path(args.session_dir)
+    sdir = Path(args.session_dir) if args.session_dir else STATE_DIR.parent / f"{args.suite}_sessions"
     if args.cmd == "start":
-        return cmd_start(args.scenario_id, sdir)
+        return cmd_start(args.scenario_id, sdir, args.suite)
     if args.cmd == "step":
-        return cmd_step(args.scenario_id, Path(args.reply_file).read_text(encoding="utf-8"), sdir)
+        return cmd_step(args.scenario_id, Path(args.reply_file).read_text(encoding="utf-8"), sdir, args.suite)
     slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in args.model.lower()).strip("_")
-    out = Path(args.out) if args.out else Path("results") / f"v2_{slug}.json"
-    return cmd_finish(args.model, out, args.update_readme, Path(args.readme), not args.no_ast, sdir)
+    out = Path(args.out) if args.out else Path("results") / SUITES[args.suite]["out"].format(slug=slug)
+    return cmd_finish(args.model, out, args.update_readme, Path(args.readme), not args.no_ast, sdir, args.suite)
 
 
 if __name__ == "__main__":
