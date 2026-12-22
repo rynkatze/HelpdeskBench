@@ -95,7 +95,13 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 ### HelpdeskBench Triage Suite (40 Untriaged First-Line Tickets)
 
 <!-- LEADERBOARD_TRIAGE_START -->
-*No results yet.*
+| Rank | Model | Scenarios | Overall | Solved | Fix Rate | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `Gemini Flash (Triage)` | 40 | **94.8%** | **95.0%** | **95.0%** | 95.0% | 95.0% | 95.0% | 95.0% | 95.0% |
+| 2 | `Gemini Hydrogen (Triage)` | 40 | **93.8%** | **92.5%** | **92.5%** | 95.0% | 95.0% | 95.0% | 92.5% | 95.0% |
+| 3 | `Claude Sonnet 5.6` | 40 | **91.5%** | **90.0%** | **90.0%** | 95.0% | 92.5% | 95.0% | 95.0% | 95.0% |
+| 4 | `Gemini Neon (Triage)` | 40 | **82.5%** | **82.5%** | **82.5%** | 82.5% | 82.5% | 82.5% | 82.5% | 82.5% |
+| 5 | `Gemini Flash-Lite (Triage)` | 40 | **13.1%** | **0.0%** | **0.0%** | 100.0% | 10.0% | 100.0% | 100.0% | 100.0% |
 <!-- LEADERBOARD_TRIAGE_END -->
 
 
