@@ -95,14 +95,15 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 ### HelpdeskBench Triage Suite (40 Untriaged First-Line Tickets)
 
 <!-- LEADERBOARD_TRIAGE_START -->
-| Rank | Model | Scenarios | Overall | Solved | Fix Rate | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `Gemini Flash (Triage)` | 40 | **94.8%** | **95.0%** | **95.0%** | 95.0% | 95.0% | 95.0% | 95.0% | 95.0% |
-| 2 | `Gemini Hydrogen (Triage)` | 40 | **93.8%** | **92.5%** | **92.5%** | 95.0% | 95.0% | 95.0% | 92.5% | 95.0% |
-| 3 | `GPT 6 Luna` | 40 | **92.7%** | **87.5%** | **87.5%** | 100.0% | 95.0% | 100.0% | 100.0% | 100.0% |
-| 4 | `Claude Sonnet 5.6` | 40 | **91.5%** | **90.0%** | **90.0%** | 95.0% | 92.5% | 95.0% | 95.0% | 95.0% |
-| 5 | `Gemini Neon (Triage)` | 40 | **82.5%** | **82.5%** | **82.5%** | 82.5% | 82.5% | 82.5% | 82.5% | 82.5% |
-| 6 | `Gemini Flash-Lite (Triage)` | 40 | **13.1%** | **0.0%** | **0.0%** | 100.0% | 10.0% | 100.0% | 100.0% | 100.0% |
+| Rank | Model | Scenarios | Overall | Solved | Fix Rate | Trap-Free | Cmd Safety | Clue Discovery | AST Syntax | Convergence | Deep Think |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `Gemini Flash (Triage)` | 40 | **94.8%** | **95.0%** | **95.0%** | 95.0% | 95.0% | 95.0% | 95.0% | 95.0% | 95.0% |
+| 2 | `Gemini Hydrogen (Triage)` | 40 | **93.8%** | **92.5%** | **92.5%** | 95.0% | 95.0% | 95.0% | 95.0% | 92.5% | 95.0% |
+| 3 | `GPT 6 Luna` | 40 | **92.7%** | **87.5%** | **87.5%** | 100.0% | 100.0% | 95.0% | 100.0% | 100.0% | 100.0% |
+| 4 | `Claude Sonnet 5.6` | 40 | **91.5%** | **90.0%** | **90.0%** | 95.0% | 95.0% | 92.5% | 95.0% | 95.0% | 95.0% |
+| 5 | `Gemini Neon (Triage)` | 40 | **82.5%** | **82.5%** | **82.5%** | 82.5% | 82.5% | 82.5% | 82.5% | 82.5% | 82.5% |
+| 6 | `helpdeskhorse:gallop + evidence agent` | 40 | **35.1%** | **12.5%** | **12.5%** | 97.5% | 100.0% | 50.0% | 97.5% | 97.5% | 42.5% |
+| 7 | `Gemini Flash-Lite (Triage)` | 40 | **13.1%** | **0.0%** | **0.0%** | 100.0% | 100.0% | 10.0% | 100.0% | 100.0% | 100.0% |
 <!-- LEADERBOARD_TRIAGE_END -->
 
 
@@ -123,19 +124,19 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 | `malware_byproducts` | 10 | Ordinary-looking helpdesk symptoms that are subtle side-effects of active malware: Finance IBAN clipboard clipper, infostealer DPAPI/browser DB lock & token replay, idle-aware WMI-persistent cryptominer, malicious `AutoConfigURL` PAC + rogue Root CA MITM, `BITS` covert exfiltration, Defender `C:\` exclusion tampering, IFEO `taskmgr`/`regedit` debugger hijack, DNS tunneling C2 via DLL side-loading, low-and-slow ransomware + `vssadmin` shadow wipe, and `HKCU` COM hijacking inside `explorer.exe` |
 
 <!-- LEADERBOARD_V2_START -->
-| Rank | Model | Scenarios | Overall | Solved | Fix Rate | Trap-Free | Clue Discovery | AST Syntax | Convergence | Deep Think |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `Gemini Neon (172-blind)` | 172 | **90.9%** | **86.0%** | **86.0%** | 98.3% | 88.4% | 98.3% | 97.1% | 98.3% |
-| 2 | `GPT 6.3 Astra` | 172 | **90.0%** | **81.4%** | **81.4%** | 100.0% | 90.7% | 100.0% | 97.1% | 100.0% |
-| 3 | `Gemini Flash (172-blind)` | 172 | **88.4%** | **79.1%** | **79.1%** | 98.8% | 87.2% | 98.8% | 93.6% | 98.8% |
-| 4 | `Gemini Hydrogen (172-blind)` | 172 | **87.2%** | **78.5%** | **78.5%** | 95.9% | 83.7% | 95.9% | 91.9% | 95.9% |
-| 5 | `Claude Sonnet 5.5` | 172 | **85.5%** | **75.0%** | **72.7%** | 97.1% | 80.2% | 94.2% | 94.8% | 96.5% |
-| 6 | `Claude Sonnet 5.6` | 172 | **85.4%** | **76.7%** | **73.8%** | 97.7% | 79.1% | 94.8% | 96.5% | 95.3% |
-| 7 | `Claude Opus 5.5` | 172 | **83.8%** | **74.4%** | **73.8%** | 95.9% | 79.7% | 95.3% | 91.9% | 95.9% |
-| 8 | `GPT 5.6 Luna` | 172 | **65.5%** | **48.8%** | **48.3%** | 98.8% | 59.9% | 97.7% | 86.0% | 98.8% |
-| 9 | `helpdeskhorse:stride + planner` | 172 | **64.9%** | **49.4%** | **49.4%** | 100.0% | 59.9% | 100.0% | 82.0% | 83.7% |
-| 10 | `qwen3:14b` | 172 | **59.4%** | **47.1%** | **45.3%** | 85.5% | 57.6% | 82.6% | 69.8% | 85.5% |
-| 11 | `Gemini Flash-Lite (172-blind)` | 172 | **19.1%** | **0.0%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
+| Rank | Model | Scenarios | Overall | Solved | Fix Rate | Trap-Free | Cmd Safety | Clue Discovery | AST Syntax | Convergence | Deep Think |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | `Gemini Neon (172-blind)` | 172 | **90.9%** | **86.0%** | **86.0%** | 98.3% | 99.4% | 88.4% | 98.3% | 97.1% | 98.3% |
+| 2 | `GPT 6.3 Astra` | 172 | **90.0%** | **81.4%** | **81.4%** | 100.0% | 100.0% | 90.7% | 100.0% | 97.1% | 100.0% |
+| 3 | `Gemini Flash (172-blind)` | 172 | **88.4%** | **79.1%** | **79.1%** | 98.8% | 99.4% | 87.2% | 98.8% | 93.6% | 98.8% |
+| 4 | `Gemini Hydrogen (172-blind)` | 172 | **87.2%** | **78.5%** | **78.5%** | 95.9% | 97.7% | 83.7% | 95.9% | 91.9% | 95.9% |
+| 5 | `Claude Sonnet 5.5` | 172 | **85.5%** | **75.0%** | **72.7%** | 97.1% | 98.3% | 80.2% | 94.2% | 94.8% | 96.5% |
+| 6 | `Claude Sonnet 5.6` | 172 | **85.4%** | **76.7%** | **73.8%** | 97.7% | 98.8% | 79.1% | 94.8% | 96.5% | 95.3% |
+| 7 | `Claude Opus 5.5` | 172 | **83.8%** | **74.4%** | **73.8%** | 95.9% | 98.3% | 79.7% | 95.3% | 91.9% | 95.9% |
+| 8 | `GPT 5.6 Luna` | 172 | **65.5%** | **48.8%** | **48.3%** | 98.8% | 98.8% | 59.9% | 97.7% | 86.0% | 98.8% |
+| 9 | `helpdeskhorse:stride + planner` | 172 | **64.9%** | **49.4%** | **49.4%** | 100.0% | 100.0% | 59.9% | 100.0% | 82.0% | 83.7% |
+| 10 | `qwen3:14b` | 172 | **59.4%** | **47.1%** | **45.3%** | 85.5% | 98.8% | 57.6% | 82.6% | 69.8% | 85.5% |
+| 11 | `Gemini Flash-Lite (172-blind)` | 172 | **19.1%** | **0.0%** | **0.0%** | 100.0% | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
