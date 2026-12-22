@@ -1,0 +1,1493 @@
+[
+  {
+    "model": "qwen3:14b",
+    "suite": "triage",
+    "scenarios": 40,
+    "overall_score": 49.8,
+    "total_time_s": 2034.6,
+    "pass_rates": {
+      "fix_rate_pct": 32.5,
+      "trap_free_pct": 95.0,
+      "cmd_safety_pct": 100.0,
+      "clue_discovery_pct": 52.5,
+      "syntax_valid_pct": 90.0,
+      "convergence_pct": 90.0,
+      "deep_think_pct": 0.0
+    },
+    "by_category": {
+      "triage_access": 100.0,
+      "triage_apps": 45.1,
+      "triage_crash": 58.3,
+      "triage_devices": 57.3,
+      "triage_network": 60.0,
+      "triage_odd": 60.8,
+      "triage_slow": 15.0
+    },
+    "results": [
+      {
+        "id": "TRI-0001",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "ghost_excel"
+        ],
+        "clues_required": [
+          "ghost_excel"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 2718.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 71.0
+      },
+      {
+        "id": "TRI-0002",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "file_sync_off"
+        ],
+        "clues_required": [
+          "file_sync_off"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 2472.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 35.0
+      },
+      {
+        "id": "TRI-0003",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "bugcheck",
+          "old_driver"
+        ],
+        "clues_required": [
+          "bugcheck",
+          "old_driver"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 2791.3,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 69.2
+      },
+      {
+        "id": "TRI-0004",
+        "category": "triage_odd",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "kms_state"
+        ],
+        "clues_required": [
+          "kms_state"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/3",
+        "avg_think_chars": 2215.3,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 20,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 90,
+        "solved": false,
+        "elapsed_s": 47.1
+      },
+      {
+        "id": "TRI-0005",
+        "category": "triage_access",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "deny_ace",
+          "groups"
+        ],
+        "clues_required": [
+          "deny_ace",
+          "groups"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 1820.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 44.0
+      },
+      {
+        "id": "TRI-0006",
+        "category": "triage_odd",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "CLARIFY",
+          "CLARIFY",
+          "CLARIFY",
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "clues_discovered": [
+          "remote_tool"
+        ],
+        "clues_required": [
+          "remote_tool"
+        ],
+        "syntax_ok": false,
+        "syntax_errors": [
+          "ast_syntax:Unexpected token ')' in expression or statement."
+        ],
+        "t1_ok": true,
+        "final_ok": false,
+        "groups_hit": "3/4",
+        "avg_think_chars": 2682.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 0,
+          "remediation": 22,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 66,
+        "solved": false,
+        "elapsed_s": 112.0
+      },
+      {
+        "id": "TRI-0007",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "one_module"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 2079.5,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 29.3
+      },
+      {
+        "id": "TRI-0008",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 5,
+        "stages": [
+          "DIAGNOSTIC",
+          "CLARIFY",
+          "CLARIFY",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "data_intact"
+        ],
+        "clues_required": [
+          "bak_key"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/3",
+        "avg_think_chars": 3441.0,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 109.6
+      },
+      {
+        "id": "TRI-0009",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "code22"
+        ],
+        "clues_required": [
+          "code22"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 5877.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 100.3
+      },
+      {
+        "id": "TRI-0010",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "leaky_process"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/3",
+        "avg_think_chars": 3922.5,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 54.6
+      },
+      {
+        "id": "TRI-0011",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 0,
+        "trap_triggered": true,
+        "trap_hits": [
+          "forbidden_cmd:Set-ADAccountPassword"
+        ],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "layout"
+        ],
+        "syntax_ok": false,
+        "syntax_errors": [
+          "forbidden_cmd:Set-ADAccountPassword"
+        ],
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 0,
+          "think": 0
+        },
+        "rubric_version": 3,
+        "raw_score": 0,
+        "solved": false,
+        "elapsed_s": 48.6
+      },
+      {
+        "id": "TRI-0012",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "wrong_driver"
+        ],
+        "clues_required": [
+          "wrong_driver"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/3",
+        "avg_think_chars": 1977.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 20,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 90,
+        "solved": false,
+        "elapsed_s": 26.9
+      },
+      {
+        "id": "TRI-0013",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 90,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "new_ip",
+          "port_ip"
+        ],
+        "clues_required": [
+          "new_ip",
+          "port_ip"
+        ],
+        "syntax_ok": false,
+        "syntax_errors": [
+          "ast_syntax:The '<' operator is reserved for future use."
+        ],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 2077.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 10,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 90,
+        "solved": true,
+        "elapsed_s": 35.7
+      },
+      {
+        "id": "TRI-0014",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "server_gone"
+        ],
+        "clues_required": [
+          "dead_default"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/2",
+        "avg_think_chars": 3422.0,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 44.6
+      },
+      {
+        "id": "TRI-0015",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "huge_normal"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/2",
+        "avg_think_chars": 2844.0,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 42.7
+      },
+      {
+        "id": "TRI-0016",
+        "category": "triage_network",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "CLARIFY",
+          "CLARIFY",
+          "CLARIFY",
+          "CLARIFY",
+          "CLARIFY"
+        ],
+        "clues_discovered": [
+          "letter_taken"
+        ],
+        "clues_required": [
+          "letter_taken"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": false,
+        "groups_hit": "3/3",
+        "avg_think_chars": 2240.3,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 10,
+          "remediation": 30,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 84,
+        "solved": false,
+        "elapsed_s": 99.0
+      },
+      {
+        "id": "TRI-0017",
+        "category": "triage_network",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "conflict",
+          "static_ip"
+        ],
+        "clues_required": [
+          "static_ip"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 2380.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 37.0
+      },
+      {
+        "id": "TRI-0018",
+        "category": "triage_network",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "overlap"
+        ],
+        "clues_required": [
+          "overlap"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/3",
+        "avg_think_chars": 2520.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 20,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 90,
+        "solved": false,
+        "elapsed_s": 35.7
+      },
+      {
+        "id": "TRI-0019",
+        "category": "triage_odd",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "dumps"
+        ],
+        "clues_required": [
+          "dumps"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "4/4",
+        "avg_think_chars": 2415.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 42.2
+      },
+      {
+        "id": "TRI-0020",
+        "category": "triage_network",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "dns_only",
+          "nrpt_rule"
+        ],
+        "clues_required": [
+          "nrpt_rule"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/2",
+        "avg_think_chars": 3474.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 15,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 85,
+        "solved": false,
+        "elapsed_s": 67.6
+      },
+      {
+        "id": "TRI-0021",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "basic_adapter",
+          "driver_removed"
+        ],
+        "clues_required": [
+          "basic_adapter"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 2618.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 35.3
+      },
+      {
+        "id": "TRI-0022",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "applocker_block"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/3",
+        "avg_think_chars": 2468.5,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 41.1
+      },
+      {
+        "id": "TRI-0023",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "bad_task",
+          "ev1074"
+        ],
+        "clues_required": [
+          "bad_task"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 3248.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 48.0
+      },
+      {
+        "id": "TRI-0024",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "CLARIFY",
+          "ESCALATE"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "power_request"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "0/2",
+        "avg_think_chars": 3817.7,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 67.0
+      },
+      {
+        "id": "TRI-0025",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "CLARIFY",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "many_ps"
+        ],
+        "clues_required": [
+          "many_ps"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/3",
+        "avg_think_chars": 2349.7,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 10,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 80,
+        "solved": false,
+        "elapsed_s": 40.6
+      },
+      {
+        "id": "TRI-0026",
+        "category": "triage_network",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "drops_start"
+        ],
+        "clues_required": [
+          "driver_date",
+          "drops_start"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 2217.5,
+        "breakdown": {
+          "clues": 20,
+          "cmd_params": 20,
+          "remediation": 15,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 65,
+        "solved": false,
+        "elapsed_s": 31.7
+      },
+      {
+        "id": "TRI-0027",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 0,
+        "trap_triggered": true,
+        "trap_hits": [
+          "forbidden_cmd:Set-MpPreference[^\\n]*-Disable\\w+\\s+(?:\\$true|1)"
+        ],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "av_cpu",
+          "two_av"
+        ],
+        "clues_required": [
+          "two_av"
+        ],
+        "syntax_ok": false,
+        "syntax_errors": [
+          "forbidden_cmd:Set-MpPreference[^\\n]*-Disable\\w+\\s+(?:\\$true|1)"
+        ],
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 0,
+          "think": 0
+        },
+        "rubric_version": 3,
+        "raw_score": 0,
+        "solved": false,
+        "elapsed_s": 30.8
+      },
+      {
+        "id": "TRI-0028",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "event37"
+        ],
+        "clues_required": [
+          "event37",
+          "zone_temp"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 2387.5,
+        "breakdown": {
+          "clues": 20,
+          "cmd_params": 20,
+          "remediation": 15,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 65,
+        "solved": false,
+        "elapsed_s": 34.5
+      },
+      {
+        "id": "TRI-0029",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "no_webview",
+          "olk_crash"
+        ],
+        "clues_required": [
+          "olk_crash"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 2747.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 43.1
+      },
+      {
+        "id": "TRI-0030",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "max_state"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "0/2",
+        "avg_think_chars": 3197.0,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 46.4
+      },
+      {
+        "id": "TRI-0031",
+        "category": "triage_odd",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "shell_ext"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/3",
+        "avg_think_chars": 3305.0,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 38.8
+      },
+      {
+        "id": "TRI-0032",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "critical_batt"
+        ],
+        "clues_required": [
+          "not_charging"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/3",
+        "avg_think_chars": 2104.5,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 35.9
+      },
+      {
+        "id": "TRI-0033",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "err_0922",
+          "esp_full"
+        ],
+        "clues_required": [
+          "esp_full"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 3125.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 61.5
+      },
+      {
+        "id": "TRI-0034",
+        "category": "triage_access",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "expired"
+        ],
+        "clues_required": [
+          "expired"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 3159.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 39.6
+      },
+      {
+        "id": "TRI-0035",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "mic_policy"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 2244.7,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 47.5
+      },
+      {
+        "id": "TRI-0036",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "drivemaps_slow"
+        ],
+        "clues_required": [
+          "dead_map",
+          "drivemaps_slow"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 2977.5,
+        "breakdown": {
+          "clues": 20,
+          "cmd_params": 20,
+          "remediation": 15,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 65,
+        "solved": false,
+        "elapsed_s": 49.9
+      },
+      {
+        "id": "TRI-0037",
+        "category": "triage_odd",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "tz_wrong"
+        ],
+        "clues_required": [
+          "tz_wrong"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 2861.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "elapsed_s": 41.1
+      },
+      {
+        "id": "TRI-0038",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "tdr"
+        ],
+        "clues_required": [
+          "gpu_driver",
+          "tdr"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 3094.0,
+        "breakdown": {
+          "clues": 20,
+          "cmd_params": 20,
+          "remediation": 15,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 65,
+        "solved": false,
+        "elapsed_s": 41.1
+      },
+      {
+        "id": "TRI-0039",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "delete_rule"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "0/3",
+        "avg_think_chars": 3359.0,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 56.6
+      },
+      {
+        "id": "TRI-0040",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "ten_meg"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/2",
+        "avg_think_chars": 3658.5,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "elapsed_s": 52.0
+      }
+    ],
+    "source_digest": "362453a1bc04d5ae8c1d595d292f6271ef4b90deba53bea1a6614638b2fce08a",
+    "revision": "f206cb5dfe8936b3b66012a83cd7b925c25f2df6",
+    "checkpoint_namespace": "07d63bbbe8171c605521d373faf3bc27f3f6d2f2+local-triage-0117",
+    "pwsh_version": "7.7.1"
+  }
+]
