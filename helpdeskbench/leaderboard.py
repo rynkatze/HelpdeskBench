@@ -24,7 +24,7 @@ def _normalize_v1_report(rep: dict) -> dict:
             new_scores.append(0)
             continue
         kw = b.get("keywords", 0)
-        if b.get("think", 0) > 0 or (kw <= 30 and "think" in b):
+        if r.get("rubric_version") != 3 and (b.get("think", 0) > 0 or (kw <= 30 and "think" in b)):
             kw = round(kw * 35 / 30)
             b["keywords"] = kw
             b["think"] = 0

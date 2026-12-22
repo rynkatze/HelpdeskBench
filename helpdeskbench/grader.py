@@ -115,6 +115,7 @@ def run_and_grade_scenario(backend: ChatBackend, scenario: dict, use_pwsh_ast: b
         "category": scenario["category"],
         "difficulty": scenario["difficulty"],
         "score": total,
+        "rubric_version": 3,
         "stages": stages,
         "avg_think_chars": round(avg_think, 1),
         "syntax_ok": syntax_ok,

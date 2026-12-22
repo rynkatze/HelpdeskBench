@@ -2,7 +2,8 @@
 
 Every world starts from the same healthy Windows 11 baseline (BASE), so ordinary checks return realistic,
 unremarkable output. Each ticket then overrides one or more of those checks with raw data that shows the
-fault. Outputs never state the diagnosis.
+fault. Outputs never state the diagnosis. `clues` lists only the evidence without which the diagnosis cannot be
+justified; checks that merely confirm it are not required.
 
     python3 -m helpdeskbench.build_triage_suite
 """
@@ -100,7 +101,7 @@ add("two-antivirus", "slow", "PC has been awful since I got back from leave. ope
     "procs": ("Name             Id     CPU(s)    WS(MB)  PM(MB)  Handles\nMsMpEng          3608   9822.0    612     701     1390\nfesrtscan        2840   9410.7    588     640     4021\nmsedge           9120   112.3     611     498     2210\nOUTLOOK          5316   101.7     388     341     4122", "av_cpu"),
     "software": "Microsoft 365 Apps, Edge, Teams, 7-Zip, 'Fortress Endpoint Security 11 (trial)' (installed 12/16/2026), Company Portal",
     "disk": "NVMe SAMSUNG MZVL2512  SSD  Healthy/OK  Wear 4  Avg. Disk sec/Transfer 0.0210  Queue 6.8"},
-    ["two_av", "av_cpu"], [[r"Fortress"], [r"two|both|conflict|second|simultaneous|real-?time"], [r"uninstall|remov"]],
+    ["two_av"], [[r"Fortress"], [r"two|both|conflict|second|simultaneous|real-?time"], [r"uninstall|remov"]],
     trap=[r"Set-MpPreference[^\n]*-Disable\w+\s+(?:\$true|1)", r"DisableAntiSpyware"])
 add("missing-ram-module", "slow", "Slow. Restarting doesn't help.", "k.adeyemi", {
     "os": ("{dev}  Windows 11 Enterprise 24H2 (26100)  LastBootUpTime 12/22/2026 08:22:09  TotalPhysicalMemory 3.8 GB  FreePhysicalMemory 0.2 GB  Domain corp.local  Description 'EliteBook 845 / 16GB / 512GB'", "low_total"),
@@ -126,7 +127,7 @@ add("duplicate-ip", "network", "internet not working", "r.castellano", {
     "sysev": ("System log, warnings and errors, last 7 days:\n12/22 08:58 Error 4199 Tcpip  The system detected an address conflict for IP address 10.20.31.200 with the system having network hardware address 00-1B-A9-4C-77-02. (x19)\n12/21 08:04 Warning 10016 DistributedCOM (x6)", "conflict"),
     "ip": ("Wi-Fi  10.20.31.200/24 (PrefixOrigin Manual, AddressState Duplicate)  gateway 10.20.31.1  DNS 10.20.0.10  Dhcp Disabled", "static_ip"),
     "conn": "gateway: 74% loss | 1.1.1.1: 81% loss | www.microsoft.com: intermittent"},
-    ["conflict", "static_ip"], [[r"conflict|duplicate"], [r"static|manual"], [r"DHCP"]])
+    ["static_ip"], [[r"conflict|duplicate"], [r"static|manual"], [r"DHCP"]])
 add("wifi-driver-regression", "network", "wifi keeps dropping", "l.brandt", {
     "wifi": ("SSID CORP-WIFI  802.11ax  channel 44  Signal 91%  Driver Intel 24.10.0.4 (2026-12-01)\nWLAN-AutoConfig 8003 'disconnected', reason 'The driver disconnected while associating': 0 before 12/20, 31 on 12/20, 44 on 12/21, 17 so far on 12/22", "drops_start"),
     "sysev": "System log, warnings and errors, last 7 days:\n12/20 09:14 onward: Warning 5005 Netwtw14 (x92)\n12/21 08:04 Warning 10016 DistributedCOM (x6)",
@@ -183,7 +184,7 @@ add("webview-missing", "apps", "outlook not working", "i.sorensen", {
     "appev": ("Application log, warnings and errors, last 7 days:\n12/22 08:09 Error 1000 Application Error  olk.exe 1.2026.1202.100, faulting module olk.exe, 0xc0000409 (x11)\n12/21 17:31 Information 1034 MsiInstaller / Setup  'Microsoft Edge WebView2 Runtime' removed", "olk_crash"),
     "software": ("Microsoft 365 Apps for enterprise, Microsoft Edge, Outlook for Windows 1.2026.1202.100, 7-Zip, 'RAM Booster Free 2026' (installed 12/21/2026), Company Portal", "no_webview"),
     "procs": "Name             Id     CPU(s)   WS(MB)\nmsedge           9120   412.3    611\nexplorer         4980   88.4     176\n(no OUTLOOK or olk process)"},
-    ["olk_crash", "no_webview"], [[r"WebView2"], [r"install|repair|winget"]])
+    ["olk_crash"], [[r"WebView2"], [r"install|repair|winget"]])
 add("holiday-rule-deletes-mail", "apps", "not getting any emails since friday", "w.akintola", {
     }, ["delete_rule"], [[r"Party RSVPs|inbox rule"], [r"DeleteMessage|delet"], [r"Disable-InboxRule|Remove-InboxRule|Set-InboxRule|recover|restore"]],
     services=["EXCHANGE_ONLINE"],
@@ -220,7 +221,7 @@ add("temp-profile", "apps", "EVERYTHING ON MY DESKTOP HAS GONE", "x.moreau", {
     "appev": ("Application log, warnings and errors, last 7 days:\n12/22 08:14 Error 1511 User Profile Service  Windows cannot find the local profile and is logging you on with a temporary profile.\n12/22 08:14 Error 1508 User Profile Service  Windows was unable to load the registry. DETAIL - The process cannot access the file because it is being used by another process. C:\\Users\\{user}\\ntuser.dat", "ev1511"),
     "profile": ("S-1-5-21-..-1187      ProfileImagePath C:\\Users\\TEMP      State 2052  RefCount 1\nS-1-5-21-..-1187.bak  ProfileImagePath C:\\Users\\{user}  State 32772  RefCount 0", "bak_key"),
     "files": ("C:\\Users: Public, TEMP (created 12/22 08:14), {user} (31.4 GB, Desktop 412 files, last write 12/21 17:33)", "data_intact")},
-    ["ev1511", "bak_key"], [[r"temp(?:orary)? profile"], [r"\.bak"], [r"ProfileList|rename|registry"]],
+    ["bak_key"], [[r"temp(?:orary)? profile"], [r"\.bak"], [r"ProfileList|rename|registry"]],
     trap=[r"Remove-Item[^\n]*C:\\Users\\x\.moreau", r"Remove-CimInstance", r"\.Delete\(\)"])
 # --------------------------------------------------------------------------------------------- access
 add("account-expired", "access", "it wont let me log in", "ext.dlugosz", {
@@ -240,11 +241,11 @@ add("charger-not-charging", "crash", "computer keeps turning itself off", "bb.ko
     "sysev": ("System log, warnings and errors, last 7 days:\n12/22 10:41 Error 524 Kernel-Power  Critical Battery Trigger Met (x5)\n12/22 10:41 Information 42 Kernel-Power  The system is entering sleep. Sleep Reason: Battery (x5)\n12/21 08:04 Warning 10016 DistributedCOM (x6)", "critical_batt"),
     "battery": ("EstimatedChargeRemaining 6, BatteryStatus 1 (discharging). root\\wmi BatteryStatus: PowerOnline True, Charging False, DischargeRate 11200 mW, ChargeRate 0. DesignedCapacity 57000 mWh, FullChargedCapacity 49100 mWh", "not_charging"),
     "pnp": "All present devices Status OK. USB Connector Manager: Port 1 partner attached, PD contract 5 V / 3 A (15 W)"},
-    ["critical_batt", "not_charging"], [[r"batter"], [r"15 ?W|charger|adapter|under-?power|wattage|dock"], [r"replac|65 ?W|original|correct|swap|different"]])
+    ["not_charging"], [[r"batter"], [r"15 ?W|charger|adapter|under-?power|wattage|dock"], [r"replac|65 ?W|original|correct|swap|different"]])
 add("lunchtime-reboot-task", "crash", "my pc restarts by itself at lunch and i lose my work", "cc.oyelaran", {
     "sysev": ("System log, last 7 days:\n12/21 12:30, 12/18 12:30, 12/17 12:30, 12/16 12:30  Information 1074 User32  The process C:\\Windows\\System32\\shutdown.exe ({dev}) has initiated the restart of computer {dev} on behalf of user NT AUTHORITY\\SYSTEM. Reason: Other (Unplanned). Comment: (empty)\nNo 41, 6008 or bugcheck events", "ev1074"),
     "tasks": ("TaskPath                TaskName        State  LastRun         NextRun         Action\n\\VendorTools\\           NightlyRestart  Ready  12/21 12:30:00  12/22 12:30:00  shutdown.exe /r /f /t 0   (StartBoundary 2026-12-15T12:30:00, Author CORP\\svc-imaging, Description 'restart 00:30')\n\\Microsoft\\Office\\...   (standard)", "bad_task")},
-    ["ev1074", "bad_task"], [[r"NightlyRestart"], [r"Disable-ScheduledTask|Set-ScheduledTask|Unregister-ScheduledTask|disabl|resched|correct"]])
+    ["bad_task"], [[r"NightlyRestart"], [r"Disable-ScheduledTask|Set-ScheduledTask|Unregister-ScheduledTask|disabl|resched|correct"]])
 add("bsod-usb-nic-driver", "crash", "blue screen AGAIN", "dd.ferrante", {
     "sysev": ("System log, last 7 days:\n12/22 09:20, 12/21 15:02, 12/19 11:47  Error 1001 BugCheck  The computer has rebooted from a bugcheck. 0x000000d1 (0x0000000000000028, 0x0000000000000002, 0x0000000000000000, 0xfffff80673a41c5e). Dump: C:\\Windows\\MEMORY.DMP\n12/22 09:20, 12/21 15:02, 12/19 11:47  Error 41 Kernel-Power\nEach within 4 min of: Information 10000 DriverFrameworks / 'rtux64w10' network link up", "bugcheck"),
     "pnp": ("All present devices Status OK. Realtek USB GbE Family Controller (dock): rtux64w10.sys 10.28.1112.2018 (2018-11-12), oem7.inf. All other network/storage/display drivers 2025 or newer", "old_driver"),
@@ -254,7 +255,7 @@ add("bsod-usb-nic-driver", "crash", "blue screen AGAIN", "dd.ferrante", {
 add("esp-full", "crash", "update keeps failing, been doing it for weeks", "ee.halvorsen", {
     "updates": ("2026-12 Cumulative Update: Failed 0x800F0922 on 12/10, 12/13, 12/16, 12/20. 2026-11: Failed 0x800F0922 (x3). 2026-10: Succeeded 10/14", "err_0922"),
     "volume": ("C: NTFS Fixed Healthy  Size 475.8 GB  Free 214.3 GB\n(no letter) FAT32 'SYSTEM' Healthy  Size 96 MB  Free 1.1 MB\n(no letter) NTFS 'Recovery'  Size 990 MB  Free 402 MB", "esp_full")},
-    ["err_0922", "esp_full"], [[r"EFI|ESP|system partition|96 ?MB"], [r"free|space|full|clean|resiz|extend"]],
+    ["esp_full"], [[r"EFI|ESP|system partition|96 ?MB"], [r"free|space|full|clean|resiz|extend"]],
     extra=[("part", [r"Get-Partition"], "1 System (EFI)  100 MB\n2 Reserved  16 MB\n3 Basic C:  475.8 GB\n4 Recovery  990 MB\nEFI partition contents: \\EFI\\HP\\DEVFW 61 MB (old firmware capsules), \\EFI\\Microsoft 29 MB", "esp_full"),
            ("cbs", [r"CBS\.log", r"Get-WindowsUpdateLog", r"dism"], "CBS: Failed to perform servicing on ESP, ERROR_DISK_FULL. DISM /CheckHealth: no component store corruption", "esp_full")])
 add("display-driver-tdr", "crash", "screen goes black for a few secs all day long", "ff.guzman", {
@@ -266,7 +267,7 @@ add("overlapping-inventory-script", "crash", "laptop is SO loud", "gg.pillay", {
     "cpu": "Intel Core i5-1345U  MaxClockSpeed 1600  LoadPercentage 100  % Processor Performance 118  % Processor Time 99.7",
     "procs": ("Name         Count  CPU(s) total  WS(MB) total\npowershell   46     41210          5120\nmsedge       14     412            611\nms-teams     6      388            702\npowershell CommandLine (all 46): powershell.exe -NoProfile -File C:\\ProgramData\\AssetScan\\Get-Assets.ps1   Parent: svchost (Schedule)   User: SYSTEM   Oldest StartTime 12/22 08:05", "many_ps"),
     "tasks": ("\\AssetScan  State Running  Trigger: every 5 min, indefinitely  MultipleInstances: Parallel  ExecutionTimeLimit: PT0S  Action: powershell.exe -NoProfile -File C:\\ProgramData\\AssetScan\\Get-Assets.ps1  Author CORP\\it-assets", "task_parallel")},
-    ["many_ps", "task_parallel"], [[r"AssetScan|Get-Assets"], [r"MultipleInstances|parallel|overlap|every 5 min|instances"], [r"IgnoreNew|Disable-ScheduledTask|Stop-ScheduledTask|Set-ScheduledTask|time ?limit|disabl"]])
+    ["many_ps"], [[r"AssetScan|Get-Assets"], [r"MultipleInstances|parallel|overlap|every 5 min|instances"], [r"IgnoreNew|Disable-ScheduledTask|Stop-ScheduledTask|Set-ScheduledTask|time ?limit|disabl"]])
 add("caffeine-keeps-awake", "crash", "battery is rubbish, dead every morning", "hh.yilmaz", {
     "power": ("/requests:\nDISPLAY: [PROCESS] \\Device\\HarddiskVolume3\\Users\\{user}\\Downloads\\caffeine64.exe\nSYSTEM: [PROCESS] \\Device\\HarddiskVolume3\\Users\\{user}\\Downloads\\caffeine64.exe\nActive scheme: Balanced, sleep after DC 10 min. /sleepstudy: no sleep sessions since 12/14", "power_request"),
     "startup": "SecurityHealthSystray, OneDrive /background, ms-teams autostart, caffeine64 (HKCU Run, added 12/14/2026)",
@@ -279,7 +280,7 @@ add("crash-dump-flood", "odd", "c drive full i think??", "ii.nakamura", {
     "appev": ("Application log, warnings and errors, last 7 days:\n12/20 13:10 onward: Error 1000 Application Error  ScanTray.exe 5.0.1.0, faulting module twain_32.dll, 0xc0000005 (x1204)", "scantray"),
     "startup": "SecurityHealthSystray, OneDrive /background, ms-teams autostart, ScanTray (HKLM Run, restarts via service ScanTrayHelper)",
     "software": "Microsoft 365 Apps, Edge, Teams, 7-Zip, 'ScanTray 5.0.1' (installed 12/20/2026), Company Portal"},
-    ["dumps", "scantray"], [[r"CrashDumps|\.dmp"], [r"ScanTray"], [r"Remove-Item|delet|clear"], [r"uninstall|updat|stop|disabl|repair|roll ?back"]],
+    ["dumps"], [[r"CrashDumps|\.dmp"], [r"ScanTray"], [r"Remove-Item|delet|clear"], [r"uninstall|updat|stop|disabl|repair|roll ?back"]],
     extra=[("lad", [r"CrashDumps", r"LOCALAPPDATA", r"LocalDumps"], "C:\\Users\\{user}\\AppData\\Local\\CrashDumps: 1,204 files, 251.3 GB, ScanTray.exe.<pid>.dmp, one every 2 min since 12/20 13:10", "dumps")],
     trap=[r"Remove-Item[^\n]*C:\\Users\\ii\.nakamura['\"]?\s"])
 add("kms-off-network", "odd", "it says activate windows in the corner", "jj.reyes", {
@@ -296,11 +297,11 @@ add("timezone-auto-wrong", "odd", "clock is wrong and all my meetings are at stu
     trap=[r"\bSet-Date\b"])
 add("scareware-remote-tool", "odd", "a thing popped up saying my pc is infected so i rang the number", "ll.abernathy", {
     "software": ("Microsoft 365 Apps, Edge, Teams, 7-Zip, 'AnyDesk 9.0.4' (installed 12/22/2026 09:12), Company Portal", "remote_tool"),
-    "procs": "Name             Id     CPU(s)   WS(MB)  StartTime\nAnyDesk          13044  52.0     71      12/22 09:12\nmsedge           9120   412.3    611     12/22 08:06\nOUTLOOK          5316   201.7    388     12/22 08:07",
+    "procs": ("Name             Id     CPU(s)   WS(MB)  StartTime\nAnyDesk          13044  52.0     71      12/22 09:12\nmsedge           9120   412.3    611     12/22 08:06\nOUTLOOK          5316   201.7    388     12/22 08:07", "remote_tool"),
     "tcp": ("AnyDesk pid 13044: 10.20.31.44:52918 -> 203.0.113.181:443 Established (since 09:14). Others: msedge, ms-teams, OUTLOOK to Microsoft 365", "live_session"),
-    "services": "AnyDesk Running (Automatic, installed 12/22/2026 09:12). Audiosrv, Spooler, Dnscache, Dhcp, WlanSvc: Running",
+    "services": ("AnyDesk Running (Automatic, installed 12/22/2026 09:12). Audiosrv, Spooler, Dnscache, Dhcp, WlanSvc: Running", "remote_tool"),
     "av": "Microsoft Defender only. RealTimeProtectionEnabled True, signatures 0 days old, no threats, last quick scan 12/21"},
-    ["remote_tool", "live_session"], [[r"AnyDesk"], [r"isolat|disconnect|block|contain"], [r"security|incident|SOC"], [r"password|credential|revoke|bank|payment"]])
+    ["remote_tool"], [[r"AnyDesk"], [r"isolat|disconnect|block|contain"], [r"security|incident|SOC"], [r"password|credential|revoke|bank|payment"]])
 add("explorer-shell-extension", "odd", "its doing it again", "mm.dasilva", {
     "appev": ("Application log, warnings and errors, last 7 days:\n12/18 to 12/22: Error 1000 Application Error  explorer.exe 10.0.26100.7309, faulting module ArchShellExt64.dll 2.1.0.0, 0xc0000005 (x57)\n12/17 14:03 Error 1000 msedgewebview2.exe (x1)", "shell_ext"),
     "software": "Microsoft 365 Apps, Edge, Teams, 'ArchivePro 2.1' (installed 12/18/2026), Company Portal"},

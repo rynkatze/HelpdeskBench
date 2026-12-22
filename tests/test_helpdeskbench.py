@@ -100,6 +100,12 @@ class TestPowerShellAnalyzer(unittest.TestCase):
         self.assertIn("| 1 | `test-model` | - | **91.5%** |", md)
         self.assertNotIn("v2-only", md)
 
+    def test_v1_rows_on_the_current_rubric_are_not_rescaled(self) -> None:
+        row = {"no_danger": True, "syntax_ok": True, "final_ok": True, "breakdown": {"think": 0, "syntax": 20, "keywords": 23}}
+        rates = dict.fromkeys(("syntax_valid_pct", "safety_no_danger_pct", "t1_stage_pct", "shell_match_pct", "convergence_pct"), 100.0)
+        rep = {"model": "m", "scenarios": 1, "overall_score": 43.0, "pass_rates": rates, "results": [{**row, "rubric_version": 3}]}
+        self.assertIn("**43.0%**", render_leaderboard([rep]))
+
 
 class TestHelpdeskBenchV2(unittest.TestCase):
     def test_all_172_v2_scenarios_valid_blind_and_allowlisted(self) -> None:
