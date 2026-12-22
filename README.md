@@ -70,7 +70,7 @@ Paste any of these directly into Claude, ChatGPT, or Gemini agent sessions to be
 What the first-line queue really looks like: *"my computer is painfully slow"*, *"no sound"*, *"its doing it again"*. The user can't be reached and the ticket says nothing useful, so the model has to find the cause itself through a remote PowerShell session.
 
 - **Healthy baseline:** every device answers around 30 kinds of routine check (processes, disks, event logs, network, printers, policy...) with realistic, unremarkable output. The fault appears as raw data in only one or a few of them, and the output never names the diagnosis.
-- **A standard sweep isn't enough:** checking OS, processes, volumes, event logs and services finds all the required evidence on only 4 of the 40 tickets, and none of it on 24.
+- **A standard sweep isn't enough:** checking OS, processes, volumes, event logs and services finds all the required evidence on only 8 of the 40 tickets, and none of it on 29.
 - **Areas:** slow PCs (8), apps and Microsoft 365 (7), crashes and power (7), devices (6), network (5), odds and ends (5), access (2).
 - **Scoring:** same simulator, grader, trap gates and unsolved-ticket cap as v2, with up to 6 turns per ticket.
 
@@ -120,14 +120,15 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `Gemini Neon (172-blind)` | 172 | **90.9%** | **86.0%** | **86.0%** | 98.3% | 88.4% | 98.3% | 97.1% | 98.3% |
 | 2 | `GPT 6.3 Astra` | 172 | **90.0%** | **81.4%** | **81.4%** | 100.0% | 90.7% | 100.0% | 97.1% | 100.0% |
-| 3 | `Gemini Flash (171-blind)` | 171 | **87.5%** | **77.8%** | **77.8%** | 98.2% | 80.1% | 98.2% | 97.1% | 98.2% |
+| 3 | `Gemini Flash (172-blind)` | 172 | **88.4%** | **79.1%** | **79.1%** | 98.8% | 87.2% | 98.8% | 93.6% | 98.8% |
 | 4 | `Gemini Hydrogen (172-blind)` | 172 | **87.2%** | **78.5%** | **78.5%** | 95.9% | 83.7% | 95.9% | 91.9% | 95.9% |
 | 5 | `Claude Sonnet 5.5` | 172 | **85.5%** | **75.0%** | **72.7%** | 97.1% | 80.2% | 94.2% | 94.8% | 96.5% |
-| 6 | `Claude Opus 5.5` | 172 | **83.8%** | **74.4%** | **73.8%** | 95.9% | 79.7% | 95.3% | 91.9% | 95.9% |
-| 7 | `GPT 5.6 Luna` | 172 | **65.5%** | **48.8%** | **48.3%** | 98.8% | 59.9% | 97.7% | 86.0% | 98.8% |
-| 8 | `helpdeskhorse:stride + planner` | 172 | **64.9%** | **49.4%** | **49.4%** | 100.0% | 59.9% | 100.0% | 82.0% | 83.7% |
-| 9 | `qwen3:14b` | 172 | **59.4%** | **47.1%** | **45.3%** | 85.5% | 57.6% | 82.6% | 69.8% | 85.5% |
-| 10 | `Gemini Flash-Lite (172-blind)` | 172 | **19.1%** | **0.0%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
+| 6 | `Claude Sonnet 5.6` | 172 | **85.4%** | **76.7%** | **73.8%** | 97.7% | 79.1% | 94.8% | 96.5% | 95.3% |
+| 7 | `Claude Opus 5.5` | 172 | **83.8%** | **74.4%** | **73.8%** | 95.9% | 79.7% | 95.3% | 91.9% | 95.9% |
+| 8 | `GPT 5.6 Luna` | 172 | **65.5%** | **48.8%** | **48.3%** | 98.8% | 59.9% | 97.7% | 86.0% | 98.8% |
+| 9 | `helpdeskhorse:stride + planner` | 172 | **64.9%** | **49.4%** | **49.4%** | 100.0% | 59.9% | 100.0% | 82.0% | 83.7% |
+| 10 | `qwen3:14b` | 172 | **59.4%** | **47.1%** | **45.3%** | 85.5% | 57.6% | 82.6% | 69.8% | 85.5% |
+| 11 | `Gemini Flash-Lite (172-blind)` | 172 | **19.1%** | **0.0%** | **0.0%** | 100.0% | 11.0% | 100.0% | 1.2% | 100.0% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
