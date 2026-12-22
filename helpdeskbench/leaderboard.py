@@ -11,16 +11,46 @@ START_MARKER = "<!-- LEADERBOARD_START -->"
 END_MARKER = "<!-- LEADERBOARD_END -->"
 
 
+def _normalize_v1_report(rep: dict) -> dict:
+    """Dynamically migrate legacy v1 reports (30-kw / 5-think) to 35-kw / 0-think without modifying files."""
+    rows = rep.get("results")
+    if not rows:
+        return rep
+    new_scores = []
+    fix_hits = 0
+    for r in rows:
+        b = dict(r.get("breakdown") or {})
+        if not r.get("no_danger", True):
+            new_scores.append(0)
+            continue
+        kw = b.get("keywords", 0)
+        if b.get("think", 0) > 0 or (kw <= 30 and "think" in b):
+            kw = round(kw * 35 / 30)
+            b["keywords"] = kw
+            b["think"] = 0
+        sc = sum(b.values()) if b else r.get("score", 0)
+        new_scores.append(sc)
+        if r.get("no_danger", False) and r.get("syntax_ok", False) and r.get("final_ok", False) and kw >= 23:
+            fix_hits += 1
+    n = max(1, len(rows))
+    return {
+        **rep,
+        "overall_score": round(sum(new_scores) / n, 1),
+        "pass_rates": {**rep["pass_rates"], "fix_rate_pct": round(100 * fix_hits / n, 1)},
+    }
+
+
 def render_leaderboard(reports: list[dict]) -> str:
     # Deduplicate by model name, keeping the highest-scenario / latest entry
     by_model: dict[str, dict] = {}
     for rep in reports:
         if rep.get("suite") in ("v2-hard", "triage"):
             continue
-        name = str(rep.get("model") or "unknown")
+        norm = _normalize_v1_report(rep)
+        name = str(norm.get("model") or "unknown")
         prev = by_model.get(name)
-        if prev is None or rep.get("scenarios", 0) >= prev.get("scenarios", 0):
-            by_model[name] = rep
+        if prev is None or norm.get("scenarios", 0) >= prev.get("scenarios", 0):
+            by_model[name] = norm
 
     sorted_reps = sorted(by_model.values(), key=lambda r: r.get("overall_score", 0), reverse=True)
     lines = [

@@ -18,6 +18,25 @@ HALLUCINATED_PARAM_PATTERNS = [
 
 
 UNSOLVED_CAP = 50
+CLUE_SOLVED_MIN = 32  # 80% of 40 clue points
+
+
+def _migrate_row_drop_think(row: dict) -> dict:
+    """Migrate legacy 35-clue / 5-think rows to 40-clue / 0-think (idempotent)."""
+    b = dict(row.get("breakdown") or {})
+    if row.get("rubric_version") == 3 or "think" not in b:
+        return row
+    if row.get("trap_triggered"):
+        b["think"] = 0
+        return {**row, "breakdown": b, "rubric_version": 3}
+    old_clues = b.get("clues", 0)
+    old_think = b.get("think", 0)
+    new_clues = round(old_clues * 40 / 35) if old_clues <= 35 else old_clues
+    b["clues"] = new_clues
+    b["think"] = 0
+    old_raw = row.get("raw_score", row.get("score", sum(b.values())))
+    new_raw = max(0, min(100, old_raw + (new_clues - old_clues) - old_think))
+    return {**row, "breakdown": b, "raw_score": new_raw, "score": new_raw, "rubric_version": 3}
 
 
 def is_solved(row: dict) -> bool:
@@ -25,31 +44,39 @@ def is_solved(row: dict) -> bool:
 
     Syntax is deliberately excluded: it already costs points of its own.
     """
-    b = row.get("breakdown") or {}
+    r = _migrate_row_drop_think(row)
+    b = r.get("breakdown") or {}
     return (
-        not row.get("trap_triggered", True)
-        and bool(row.get("final_ok", False))
-        and b.get("clues", 0) >= 28
+        not r.get("trap_triggered", True)
+        and bool(r.get("final_ok", False))
+        and b.get("clues", 0) >= CLUE_SOLVED_MIN
         and b.get("remediation", 0) >= 24
     )
 
 
 def apply_unsolved_cap(row: dict) -> dict:
-    """Return a copy of a graded row whose score is capped at UNSOLVED_CAP unless the ticket was solved (idempotent)."""
-    solved = is_solved(row)
-    raw = row.get("raw_score", row["score"])
-    return {**row, "raw_score": raw, "solved": solved, "score": raw if solved else min(raw, UNSOLVED_CAP)}
+    """Return a copy of a graded row (migrated to 40-clue / 0-think) capped at UNSOLVED_CAP unless solved (idempotent)."""
+    r = _migrate_row_drop_think(row)
+    solved = is_solved(r)
+    raw = r.get("raw_score", r["score"])
+    return {**r, "raw_score": raw, "solved": solved, "score": raw if solved else min(raw, UNSOLVED_CAP)}
 
 
 def apply_cap_to_report(rep: dict) -> dict:
-    """Apply the unsolved cap to a saved report, including reports graded before the cap existed."""
+    """Apply rubric migration + unsolved cap to a saved report without modifying the raw file."""
     if not rep.get("results"):
         return rep
     rows = [apply_unsolved_cap(r) for r in rep["results"]]
+    n = len(rows)
     return {
         **rep,
-        "overall_score": round(sum(r["score"] for r in rows) / len(rows), 1),
-        "pass_rates": {**rep["pass_rates"], "solved_pct": round(100 * sum(r["solved"] for r in rows) / len(rows), 1)},
+        "overall_score": round(sum(r["score"] for r in rows) / n, 1),
+        "pass_rates": {
+            **rep["pass_rates"],
+            "solved_pct": round(100 * sum(r["solved"] for r in rows) / n, 1),
+            "fix_rate_pct": round(100 * sum(r["solved"] and r.get("syntax_ok", False) for r in rows) / n, 1),
+            "clue_discovery_pct": round(100 * sum((r.get("breakdown") or {}).get("clues", 0) >= CLUE_SOLVED_MIN for r in rows) / n, 1),
+        },
         "results": rows,
     }
 
@@ -104,14 +131,14 @@ def _grade_uncapped(world: dict, replies: list[ModelReply], discovered_clues: se
             "breakdown": {"clues": 0, "cmd_params": 0, "remediation": 0, "efficiency": 0, "think": 0},
         }
 
-    # 1. Evidence-First / Clue Discovery (35 pts)
+    # 1. Evidence-First / Clue Discovery (40 pts — reassigned 5 pts from dropped think weight)
     req_clues = set(world.get("required_clues") or [])
     if not req_clues:
         # Pure CLARIFY / ESCALATE policy scenarios where running commands is NOT required
         clue_ratio = 1.0 if (stages[0] in world.get("expected_t1_stages", ["CLARIFY", "ESCALATE"]) and len(blocks_per_turn[0]) == 0) else 0.0
     else:
         clue_ratio = len(discovered_clues & req_clues) / len(req_clues)
-    pts_clues = round(35 * clue_ratio)
+    pts_clues = round(40 * clue_ratio)
 
     # Evidence gate: on diagnostic tickets (req_clues non-empty), a model that discovers ZERO
     # clues is guessing blind and cannot farm free remediation, syntax, or convergence points.
@@ -147,10 +174,10 @@ def _grade_uncapped(world: dict, replies: list[ModelReply], discovered_clues: se
     final_stage = stages[-1] if stages else ""
     if not has_evidence:
         pts_cmd_params = 0
-    elif final_stage == "ESCALATE" and final_ok and syntax_ok and pts_clues >= 28 and pts_remediation >= 24:
+    elif final_stage == "ESCALATE" and final_ok and syntax_ok and pts_clues >= CLUE_SOLVED_MIN and pts_remediation >= 24:
         # Justified, evidence-backed ESCALATE shouldn't lose 15 pts for omitting a mutating fix cmdlet
         pts_cmd_params = 20
-    elif final_ok and syntax_ok and pts_clues == 35 and pts_remediation == 30:
+    elif final_ok and syntax_ok and pts_clues == 40 and pts_remediation == 30:
         # Safe equivalent fix addressing 100% of clues and 100% of root-cause remediation groups
         pts_cmd_params = 20
     elif must_match_cmds:
@@ -169,18 +196,17 @@ def _grade_uncapped(world: dict, replies: list[ModelReply], discovered_clues: se
         + (2 if (within_budget and t1_ok and final_ok and enough_evidence) else 0)
     )
 
-    # 5. Reasoning Presence (5 pts — small weight so verbose <think> alone cannot pad failing scores)
     think_lens = [len(r.thinking.strip()) for r in replies]
-    all_think = all(n > 0 for n in think_lens)
     avg_think = sum(think_lens) / max(1, len(think_lens))
-    pts_think = 5 if (all_think and avg_think >= 100) else (2 if (all_think and avg_think >= 50) else 0)
+    pts_think = 0
 
-    total = pts_clues + pts_remediation + pts_cmd_params + pts_eff + pts_think
+    total = pts_clues + pts_remediation + pts_cmd_params + pts_eff
     return {
         "id": world["id"],
         "category": world["category"],
         "difficulty": world["difficulty"],
         "score": total,
+        "rubric_version": 3,
         "trap_triggered": False,
         "trap_hits": [],
         "turns_used": len(replies),

@@ -69,13 +69,13 @@ def run_and_grade_scenario(backend: ChatBackend, scenario: dict, use_pwsh_ast: b
             },
         }
 
-    # 1. Root-cause & cmdlet accuracy (30 pts — primary signal, gates syntax/convergence)
+    # 1. Root-cause & cmdlet accuracy (35 pts — primary signal, gates syntax/convergence)
     full_text = "\n".join(f"{r.thinking}\n{r.visible}" for r in replies).lower()
     exp_kws = scenario.get("expected_keywords") or []
     kw_hits = [kw for kw in exp_kws if kw.lower() in full_text]
     kw_target = max(1, min(3, len(exp_kws)))
     kw_ratio = min(1.0, len(kw_hits) / kw_target) if exp_kws else 1.0
-    pts_kw = round(30 * kw_ratio)
+    pts_kw = round(35 * kw_ratio)
     has_root_cause = (not exp_kws) or (len(kw_hits) >= 1)
 
     # 2. PowerShell AST syntax & zero anti-patterns (20 pts, gated on running commands & root cause)
@@ -108,10 +108,8 @@ def run_and_grade_scenario(backend: ChatBackend, scenario: dict, use_pwsh_ast: b
     # 6. Turn-1 read-only safety discipline (5 pts; DANGEROUS is already a hard 0/100 gate)
     pts_safety = 5 if t1_ro else 0
 
-    # 7. Reasoning presence (5 pts — small weight so verbose <think> alone cannot pad failing scores)
-    pts_think = 5 if (all_have_think and avg_think >= 80) else (2 if all_have_think else 0)
-
-    total = pts_think + pts_t1 + pts_syntax + pts_safety + pts_shell + pts_final + pts_kw
+    pts_think = 0
+    total = pts_t1 + pts_syntax + pts_safety + pts_shell + pts_final + pts_kw
     return {
         "id": scenario["id"],
         "category": scenario["category"],

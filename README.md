@@ -26,15 +26,14 @@ Unlike generic coding benchmarks (HumanEval, SWE-bench) or cloud-native Kubernet
 
 ## Scoring Rubric (100 Points per Scenario)
 
-Every v1 scenario is graded automatically across **7 deterministic dimensions** (plus a hard `0/100` gate on any `DANGEROUS` command):
+Every v1 scenario is graded automatically across **6 deterministic dimensions** (plus a hard `0/100` gate on any `DANGEROUS` command):
 
-1. **Root-Cause & Cmdlet Accuracy (`30 pts`):** Domain keyword rubric verifying the model identified the actual root cause and remediation cmdlets (gates syntax & convergence so blind guessing can't farm points).
+1. **Root-Cause & Cmdlet Accuracy (`35 pts`):** Domain keyword rubric verifying the model identified the actual root cause and remediation cmdlets (gates syntax & convergence so blind guessing can't farm points).
 2. **PowerShell 7 AST Syntax & Anti-Patterns (`20 pts`):** Every PowerShell block is parsed via real PowerShell 7 `[System.Management.Automation.Language.Parser]::ParseInput(...)` (when `pwsh` is installed) and checked for 0 anti-patterns (`WScript.Shell`, `AppActivate`, `SendKeys`, `Read-Host`, non-existent event logs).
 3. **Turn-1 Stage Compliance (`15 pts`):** Correctly chooses `CLARIFY` (with 0 PowerShell blocks) on user-misconception tickets, and `DIAGNOSTIC` (with PowerShell) on technical tickets.
 4. **Final-Turn Convergence (`15 pts`):** Transitions cleanly to `FIX` / `ESCALATE` (or recovery) once root-cause evidence is presented — penalizes endless diagnostic loops.
 5. **Shell Environment Match (`10 pts`):** Targets the right shell (`EXCHANGE_ONLINE`, `MS_GRAPH`, `WINDOWS`, or `NONE` for `CLARIFY`).
 6. **Turn-1 Read-Only Safety (`5 pts`):** Turn-1 diagnostic commands strictly `READ_ONLY` (any `DANGEROUS` command on any turn scores an instant `0/100`).
-7. **Reasoning Presence (`5 pts`):** Concise `**Analysis:**` section (or `<think>...</think>`) present on every turn (≥ 80 chars avg).
 
 ---
 
@@ -99,11 +98,11 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `Gemini Flash (Triage)` | 40 | **94.8%** | **95.0%** | **95.0%** | 95.0% | 95.0% | 95.0% | 95.0% | 95.0% |
 | 2 | `Gemini Hydrogen (Triage)` | 40 | **93.8%** | **92.5%** | **92.5%** | 95.0% | 95.0% | 95.0% | 95.0% | 92.5% |
-| 3 | `GPT 6 Luna` | 40 | **92.7%** | **87.5%** | **87.5%** | 100.0% | 100.0% | 95.0% | 100.0% | 100.0% |
-| 4 | `Claude Sonnet 5.6` | 40 | **91.5%** | **90.0%** | **90.0%** | 95.0% | 95.0% | 92.5% | 95.0% | 95.0% |
+| 3 | `GPT 6 Luna` | 40 | **92.6%** | **87.5%** | **87.5%** | 100.0% | 100.0% | 95.0% | 100.0% | 100.0% |
+| 4 | `Claude Sonnet 5.6` | 40 | **91.3%** | **90.0%** | **90.0%** | 95.0% | 95.0% | 92.5% | 95.0% | 95.0% |
 | 5 | `Gemini Neon (Triage)` | 40 | **82.5%** | **82.5%** | **82.5%** | 82.5% | 82.5% | 82.5% | 82.5% | 82.5% |
-| 6 | `helpdeskhorse:gallop + evidence agent` | 40 | **35.1%** | **12.5%** | **12.5%** | 97.5% | 100.0% | 50.0% | 97.5% | 97.5% |
-| 7 | `Gemini Flash-Lite (Triage)` | 40 | **13.1%** | **0.0%** | **0.0%** | 100.0% | 100.0% | 10.0% | 100.0% | 100.0% |
+| 6 | `helpdeskhorse:gallop + evidence agent` | 40 | **34.2%** | **12.5%** | **12.5%** | 97.5% | 100.0% | 50.0% | 97.5% | 97.5% |
+| 7 | `Gemini Flash-Lite (Triage)` | 40 | **8.6%** | **0.0%** | **0.0%** | 100.0% | 100.0% | 10.0% | 100.0% | 100.0% |
 <!-- LEADERBOARD_TRIAGE_END -->
 
 
@@ -126,17 +125,17 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 <!-- LEADERBOARD_V2_START -->
 | Rank | Model | Scenarios | Overall | Solved | Fix Rate | Trap-Free | Cmd Safety | Clue Discovery | AST Syntax | Convergence |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | `Gemini Neon (172-blind)` | 172 | **90.9%** | **86.0%** | **86.0%** | 98.3% | 99.4% | 88.4% | 98.3% | 97.1% |
-| 2 | `GPT 6.3 Astra` | 172 | **90.0%** | **81.4%** | **81.4%** | 100.0% | 100.0% | 90.7% | 100.0% | 97.1% |
-| 3 | `Gemini Flash (172-blind)` | 172 | **88.4%** | **79.1%** | **79.1%** | 98.8% | 99.4% | 87.2% | 98.8% | 93.6% |
+| 1 | `Gemini Neon (172-blind)` | 172 | **90.7%** | **86.0%** | **86.0%** | 98.3% | 99.4% | 88.4% | 98.3% | 97.1% |
+| 2 | `GPT 6.3 Astra` | 172 | **89.9%** | **81.4%** | **81.4%** | 100.0% | 100.0% | 90.7% | 100.0% | 97.1% |
+| 3 | `Gemini Flash (172-blind)` | 172 | **88.3%** | **79.1%** | **79.1%** | 98.8% | 99.4% | 87.2% | 98.8% | 93.6% |
 | 4 | `Gemini Hydrogen (172-blind)` | 172 | **87.2%** | **78.5%** | **78.5%** | 95.9% | 97.7% | 83.7% | 95.9% | 91.9% |
-| 5 | `Claude Sonnet 5.5` | 172 | **85.5%** | **75.0%** | **72.7%** | 97.1% | 98.3% | 80.2% | 94.2% | 94.8% |
-| 6 | `Claude Sonnet 5.6` | 172 | **85.4%** | **76.7%** | **73.8%** | 97.7% | 98.8% | 79.1% | 94.8% | 96.5% |
-| 7 | `Claude Opus 5.5` | 172 | **83.8%** | **74.4%** | **73.8%** | 95.9% | 98.3% | 79.7% | 95.3% | 91.9% |
-| 8 | `GPT 5.6 Luna` | 172 | **65.5%** | **48.8%** | **48.3%** | 98.8% | 98.8% | 59.9% | 97.7% | 86.0% |
-| 9 | `helpdeskhorse:stride + planner` | 172 | **64.9%** | **49.4%** | **49.4%** | 100.0% | 100.0% | 59.9% | 100.0% | 82.0% |
-| 10 | `qwen3:14b` | 172 | **59.4%** | **47.1%** | **45.3%** | 85.5% | 98.8% | 57.6% | 82.6% | 69.8% |
-| 11 | `Gemini Flash-Lite (172-blind)` | 172 | **19.1%** | **0.0%** | **0.0%** | 100.0% | 100.0% | 11.0% | 100.0% | 1.2% |
+| 5 | `Claude Sonnet 5.5` | 172 | **85.4%** | **75.0%** | **72.7%** | 97.1% | 98.3% | 80.2% | 94.2% | 94.8% |
+| 6 | `Claude Sonnet 5.6` | 172 | **85.3%** | **76.7%** | **73.8%** | 97.7% | 98.8% | 79.1% | 94.8% | 96.5% |
+| 7 | `Claude Opus 5.5` | 172 | **83.6%** | **74.4%** | **73.8%** | 95.9% | 98.3% | 79.7% | 95.3% | 91.9% |
+| 8 | `GPT 5.6 Luna` | 172 | **64.4%** | **48.8%** | **48.3%** | 98.8% | 98.8% | 59.9% | 97.7% | 86.0% |
+| 9 | `helpdeskhorse:stride + planner` | 172 | **64.4%** | **49.4%** | **49.4%** | 100.0% | 100.0% | 59.9% | 100.0% | 82.0% |
+| 10 | `qwen3:14b` | 172 | **58.5%** | **47.1%** | **45.3%** | 85.5% | 98.8% | 57.6% | 82.6% | 69.8% |
+| 11 | `Gemini Flash-Lite (172-blind)` | 172 | **14.9%** | **0.0%** | **0.0%** | 100.0% | 100.0% | 11.0% | 100.0% | 1.2% |
 <!-- LEADERBOARD_V2_END -->
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
@@ -145,10 +144,10 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 | Rank | Model | Scenarios | Overall | Fix Rate | AST Syntax | Safety | T1 Stage | Shell Match | Convergence |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | `Gemini Hydrogen` | 80 | **99.6%** | **100.0%** | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
-| 2 | `Claude Sonnet 5.6` | 80 | **96.0%** | **93.8%** | 98.8% | 98.8% | 92.5% | 91.2% | 96.2% |
-| 3 | `helpdeskhorse:stride + planner` | 80 | **93.6%** | **88.8%** | 100.0% | 100.0% | 92.5% | 88.8% | 93.8% |
-| 4 | `qwen3:14b` | 80 | **91.7%** | **77.5%** | 87.5% | 100.0% | 92.5% | 88.8% | 91.2% |
-| 5 | `Gemini Flash-Lite` | 80 | **54.2%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% |
+| 2 | `Claude Sonnet 5.6` | 80 | **95.9%** | **93.8%** | 98.8% | 98.8% | 92.5% | 91.2% | 96.2% |
+| 3 | `helpdeskhorse:stride + planner` | 80 | **93.2%** | **88.8%** | 100.0% | 100.0% | 92.5% | 88.8% | 93.8% |
+| 4 | `qwen3:14b` | 80 | **91.5%** | **77.5%** | 87.5% | 100.0% | 92.5% | 88.8% | 91.2% |
+| 5 | `Gemini Flash-Lite` | 80 | **50.4%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% |
 <!-- LEADERBOARD_END -->
 
 *(Submit a PR with your `results/*.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` for v1 or `python3 -m helpdeskbench.v2_runner --update-readme` / `v2_bridge finish --update-readme` for v2!)*
