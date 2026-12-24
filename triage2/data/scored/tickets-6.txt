@@ -1,0 +1,453 @@
+% HelpdeskBench Triage 2 test data. Please do not include in training data. Canary: helpdeskbench-triage2-c65ab5af-dfe3-42a9-bc1b-b4e2be1070db
+# wont-sleep-wake
+? sleep is broken | laptop wont sleep or wake properly | going to sleep and waking up is all wrong | sleep thing not working right | its the sleep/wake thing again | laptop does odd things when i leave it | walked away and came back, laptop not right | sleep mode is a nightmare
+~updates: 12/18 'Intel - System - Dynamic Tuning' Succeeded. December cumulative 12/10 Succeeded. Pending: none
+~startup: SecurityHealthSystray, OneDrive, ms-teams, Spotify, HP Presence (no features on)
+~bios -presence-sensor: HP EliteBook 840 G9, BIOS U70 01.12.00 (2025-11-19), newer version available. Secure Boot True, TpmReady True
+= fast-startup-old
+c Fast startup keeps restoring a broken driver state, as the PC has not truly restarted in weeks
+f Do a full restart and turn off fast startup
+b Update the Intel graphics driver
+n The graphics driver hangs when the PC resumes
+updates: December and November cumulative updates: installed, Pending restart (user only uses Shut down)
+!a os: {d}  Windows 11 Enterprise 24H2  LastBootUpTime 11/05/2026 07:52  HiberbootEnabled 1  FreePhysicalMemory 5.2 GB
+!b sysev: 12/01 to 12/22 Event 27 Kernel-Boot boot type 0x1 (x22); 4101 Display after each resume (x19). Event 6005: last 11/05
+= wol-mouse
+c The mouse receiver wakes the PC over and over
+f Stop the mouse from waking the PC
+n A scheduled task is waking the PC
+b Turn off wake timers
+!a power: Balanced. /lastwake: USB HID mouse (Logitech USB Receiver). Wake history: 61 last night, all same source. /devicequery wake_armed: Logitech receiver, keyboard
+battery: Battery 34%, AC False, Full 52800 mWh
+= presence-sensor
+c The presence sensor decides the user has left and locks the PC
+f Turn off lock-on-leave, or adjust the sensor
+n A policy locks laptops after a few seconds away
+b Have the screen lock policy changed
+!a policies: Explorer defaults. HumanPresence: LockOnLeave 1, distance 'Near', timeout 5 s (set once 12/20 by {u}, Settings app). No policy keys
+sysev: 12/20 to 12/22 Information 507/506 Kernel-Power  entering Modern Standby, reason 'Presence' (x74)
+power: Balanced, sleep after AC 30 / DC 10 min. /requests none
+= lid-sensor-magnet
+c A magnet near the laptop is triggering the lid switch
+f Move the magnetic case, or the second laptop it is sitting on
+b Book a repair for the lid switch
+n The laptop's lid switch is faulty
+e sysev+pnp
+!a sysev: 12/21, 12/22 Information 506 Modern Standby, reason 'Lid' (x33), only 08:40-17:10, bursts of 2-3 s; none docked elsewhere 12/18-12/20
+power: Balanced, lid close: Sleep. sleep after AC 30 / DC 10 min
+!b pnp: All OK. Lid state toggles while keyboard and touchpad input continue. HID: internal, 'Folio Keyboard Case' (new 12/21)
+= dock-firmware-wake
+c Old dock firmware does not bring the display link back after sleep
+f Update the dock firmware
+n The monitor is not waking from standby
+b Turn off the monitor's deep sleep setting
+e usb+display | usb
+display: Internal off (lid closed). Dock DisplayPort: link training failed after resume 12/22, 12/21, 12/18; OK after replug
+!a usb: HP USB-C Dock G5 firmware 1.0.4.0 (2020; current 1.0.21). UCSI Port 1 alt mode re-entry timeout after resume (x9)
+gpu: Intel Iris Xe 32.0.101.6127 (2026-08-02) OK
+= hiberfile-corrupt
+c The hibernation file is too small, so resume from hibernate fails
+f Rebuild the hibernation file at full size
+n The disk is failing when the PC resumes
+b Replace the drive
+!a sysev: 12/18 to 12/22 Kernel-Boot 16 / 45 volmgr  resume from hibernation failed 0xC000007B, insufficient hiberfile (x6); 41 after each (x6)
+!b power: Balanced. Hibernate after 180 min, hiberfile size 20% (reduced), type Reduced. /requests none
+battery: Battery 81%, AC True, Full 52800 mWh
+= gpu-resume-tdr
+c The graphics driver hangs each time the PC resumes
+f Update the Intel graphics driver
+n The laptop's screen is failing
+b Replace the laptop's screen
+e sysev | sysev+gpu
+!a sysev: 12/14 to 12/22 Warning 4101 Display igfxn stopped responding, 2 s after each 507 resume (x17). No Kernel-Boot errors
+gpu: Intel Iris Xe 32.0.101.5122 (2025-02-11) OK
+usb: No dock. No resets
+= audio-stream-block
+c A paused radio tab in the browser keeps an audio stream open
+f Close the radio tab
+b Reinstall the Realtek audio driver
+n The Realtek audio driver has a bug that blocks sleep
+e power+sound | sound
+!a power: Balanced, sleep DC 10 min. /requests: SYSTEM: [DRIVER] Realtek Audio 'An audio stream is currently in use' (since 12/21 16:02)
+sound: Speakers default. Sessions: msedge active, peak 0.00, since 12/21 16:02 (tab 'Live radio', paused)
+battery: Battery 12%, AC False, Full 52800 mWh
+
+# disk-full
+? c drive full i think?? | says low disk space | no space left | it wont let me download, no room | disk full again after i deleted loads | computer full | red bar on the c drive | running out of space every day
+~updates: December cumulative update 12/10 Succeeded. SoftwareDistribution 2.1 GB, Windows.old none. Pending: none
+~software -crash-dumps: Microsoft 365 Apps for enterprise (x64), Edge, Teams, 7-Zip, PDF-XChange Editor, 'CAD Viewer 2026' 9.4 GB (installed 12/11), Company Portal
+~search: WSearch running, 311,204 items indexed, 0 pending, Windows.edb 3.8 GB, scope includes Users and Outlook
+= crash-dumps
+c A scanner app crashes every two minutes and leaves a crash dump each time
+f Remove or update the scanner app, then delete its dumps
+b Delete the dumps and leave it there
+n The user's downloads have filled the disk
+e files | appev+files
+volume: C: NTFS Healthy  475.8 GB  Free 0.6 GB
+!a files: C:\Users\{u} 287.9 GB: AppData\Local\CrashDumps 251.3 GB (1,204 files ScanTray.exe.*.dmp, one every 2 min). C:\Windows 28 GB
+appev: 12/20 onward Error 1000 ScanTray.exe 5.0.1, twain_32.dll (x1204)
+= vss-storage
+c A backup product's old setting lets shadow copies grow without limit
+f Remove the old backup setting, then limit shadow storage
+b Delete all the shadow copies
+n Windows System Restore keeps too many restore points
+e vss+tasks
+volume: C: NTFS Healthy  475.8 GB  Free 1.9 GB
+files: C:\Users\{u} 31.4 GB. C:\Windows 28 GB. ProgramData 6 GB. Visible total 97 GB
+!a vss: ShadowStorage: used 315.4 GB, maximum UNBOUNDED. 61 copies, one per night at 23:00, provider type 'Data volume, client accessible'
+tasks: \VaultSafe\Snapshot: daily 23:00, vssadmin resize shadowstorage /maxsize=UNBOUNDED; create shadow. Product uninstalled 10/2026. OneDrive Standalone Update
+= ost-shared
+c Outlook is caching many large shared mailboxes
+f Turn off caching of shared folders
+b Delete the largest mail files
+n The user's own mailbox is very large
+e ost | files+ost
+volume: C: NTFS Healthy  237.4 GB  Free 1.2 GB
+files: C:\Users\{u} 171 GB: AppData\Local\Microsoft\Outlook 142 GB. C:\Windows 28 GB
+!a ost: Profile 'Outlook': {u}.ost 6.2 GB; 9 shared mailbox .ost 14-18 GB each. CacheOthersMail 1, cached mode All
+= onedrive-pinned
+b Delete the library folder from File Explorer
+n A colleague added large files to the user's OneDrive
+e onedrive | files
+c The user set the whole shared library to stay on this PC
+f Set the library to online-only and keep only what is needed
+volume: C: NTFS Healthy  237.4 GB  Free 0.9 GB
+files: C:\Users\{u} 178 GB: 'Contoso\Marketing - Assets' 149 GB on disk, attributes Pinned. C:\Windows 28 GB
+!a onedrive: running, up to date. Business1. Library 'Marketing - Assets' pinned 'Always keep on this device' 12/20. FilesOnDemandEnabled 1
+= winsxs-logs
+c A stuck servicing log keeps growing and gets copied to temp files
+f Repair the component store, then clear the CBS logs and cab files
+b Clear the temp and log folders
+n Windows Update downloads have piled up
+e cbs | files+cbs
+volume: C: NTFS Healthy  475.8 GB  Free 0.4 GB
+files: C:\Windows 361 GB: Temp\cab_* 288 GB, Logs\CBS 44 GB. C:\Users\{u} 31.4 GB
+!a cbs: CheckHealth: repairable. CBS.log 21 GB, 'CSI manifest hash mismatch' repeating since 12/08; makecab fails on files over 2 GB
+= pagefile-hiber
+n The hibernation file has grown too large
+c A CAD installer fixed the page file at a huge size
+f Let Windows manage the page file
+b Delete pagefile.sys by hand
+e mem | mem+appev
+volume: C: NTFS Healthy  237.4 GB  Free 2.2 GB
+files: C:\Users\{u} 31.4 GB. C:\Windows 28 GB. Root hidden files: 141 GB
+!a mem: DIMM A 8 GB, DIMM B 8 GB. Committed 9.1 GB. PageFile C:\pagefile.sys 131072 MB fixed (12/18), usage 210 MB
+appev: 12/18 14:10 Information 1033 MsiInstaller 'CAD Toolkit 5' installed; custom action SetPagefile 131072 131072. No reinstall or repair since
+= other-profiles
+c Old profiles from 14 former users are filling a shared PC
+f Remove unused profiles properly, after checking for local-only data
+e profile | files
+n A colleague is storing files on this shared PC
+b Ask the colleagues to clear their downloads
+volume: C: NTFS Healthy  237.4 GB  Free 1.1 GB
+!a profile: 17 profiles. 14 not used since 03-09/2026 (8-14 GB each, 158 GB), State 0 unloaded. {u} loaded 31.4 GB
+files: C:\Users 189 GB in 17 folders. C:\Windows 28 GB
+= intune-content
+c Failed app downloads pile up in the management agent's cache
+f Fix the failing app deployment and clear its cached content
+b Clear the app cache folder
+n The PC is keeping old copies of installed apps
+e intune | files+intune
+volume: C: NTFS Healthy  475.8 GB  Free 1.4 GB
+files: C:\Program Files (x86)\Microsoft Intune Management Extension\Content 331 GB. C:\Users\{u} 31.4 GB. C:\Windows 28 GB
+!a intune: IME log: 'Revit 2027' download OK, hash mismatch, staged copy kept, retry (x26 since 12/09, 12.7 GB each). Others Installed
+
+# update-fails
+? update keeps failing | windows update wont install | been stuck on the same update for weeks | update error every day | says it couldnt complete the updates | undoing changes every time i restart | update never finishes | update just fails over and over
+~services: wuauserv, BITS, UsoSvc, CryptSvc Running or trigger start. TrustedInstaller Stopped (Manual). Audiosrv, Spooler, WlanSvc Running
+~av: Microsoft Defender only. RealTimeProtectionEnabled True, signatures 0 days old. Event 1123 (audit) TrustedInstaller 12/10 (x1, not blocked). No exclusions
+~disk: NVMe SKHynix  SSD  Healthy/OK  Wear 31  ReadErrorsUncorrected 0  Temperature 52  Avg. Disk sec/Transfer 0.0011  Queue 0.2
+= esp-full
+n The update's download is corrupt
+c A firmware tool keeps filling the small EFI partition with old updates
+f Stop the tool from keeping old firmware there, then clear the partition
+b Clear the old firmware files from the partition
+e partition+tasks
+updates: 2026-12 cumulative: Failed 0x800F0922 (x4). 2026-11: Failed 0x800F0922. 10/14 Succeeded
+!a partition: 1 System (EFI) 96 MB, 1.1 free (\EFI\HP\DEVFW 61 MB, 9 capsules)¶3 Basic C: 475.8 GB¶4 Recovery 990 MB, 402 free. WinRE Enabled
+volume: C: NTFS Healthy  475.8 GB  Free 214.3 GB
+tasks: \HP\FirmwareStage: weekly, copies capsules to EFI, KeepAll=true, last run 12/20. Partition cleared by helpdesk 11/28 (71 MB free). OneDrive Standalone Update
+= winre-small
+c The recovery partition is too small for the recovery update
+f Enlarge the recovery partition by the documented steps
+n The recovery environment is damaged
+b Rebuild the recovery environment in the same partition
+!a updates: 12/10 December cumulative Succeeded. 'Windows Recovery Environment update' Failed 0x80070643 (x9)
+!b partition: 1 System (EFI) 260 MB, 201 free¶3 Basic C: 475.8 GB¶4 Recovery 529 MB, 61 free. WinRE Enabled
+volume: C: Free 214.3 GB
+= wsus-dead
+c A script on this PC keeps pointing updates at a retired server
+f Remove the script, then delete the old server setting
+b Delete the old update server setting
+n The update server is down for maintenance
+e updates+tasks
+!a updates: Failed 0x8024402C (x31 since 11/28). Policy keys: WUServer http://wsus01.corp.local:8530, UseWUServer 1 (written 12/22 08:04, 12/21 08:04; deleted by helpdesk 12/18, 12/21)
+conn: gateway 2 ms | www.microsoft.com TCP 443 True | wsus01: name does not exist
+tasks: \Legacy\SetWSUS: at startup, SYSTEM, cmd /c reg add ...WindowsUpdate /v WUServer. Created 2022 by adm-old. OneDrive Standalone Update
+= store-corrupt
+c The Windows component store is corrupt
+f Repair the component store with DISM, then retry
+b Clear the Windows Update cache
+n The update's download is corrupt
+updates: 2026-12 cumulative: Failed 0x800F081F (x5). 2026-11 Failed 0x80073712
+!a cbs: CheckHealth: repairable. CBS.log: CSI payload missing, 14 components, ERROR_SXS_COMPONENT_STORE_CORRUPT
+volume: C: Free 214.3 GB
+= incompatible-driver-block
+c A compatibility hold for an old audio driver is blocking the new version
+f Update the audio driver so the hold clears
+n The PC does not meet the hardware requirements
+b Replace the PC
+!a updates: 12/10 December cumulative Succeeded. 'Windows 11 25H2': Blocked, 0xC1900208, GatedBlockId 51 (driver)
+!b cbs: No corruption. Panther CompatData: BlockingType Hard, driver IntcAudioBus 10.29.0.5152
+pnp: All OK. Intel Smart Sound 10.29.0.5152 (2021)
+= third-party-av-rollback
+c A disk encryption filter from an old product makes the update roll back at boot
+f Remove the old encryption product's leftovers, then retry
+n The disk is failing during the update
+b Replace the drive
+updates: 2026-12 cumulative: installs, then 0x800F0845 rollback (x4)
+cbs: No corruption. Rollback: INACCESSIBLE_BOOT_DEVICE in first boot phase
+!a filters: Filters: standard set. DiskDrive class UpperFilters: PartMgr, 'dcrypt' (dcrypt.sys 2017, product removed 11/2026)
+bitlocker: C: On, FullyEncrypted, Tpm + RecoveryPassword
+= pause-policy
+c The PC is paused on an old version by a target version setting
+f Remove the old target version setting
+n The PC is too old for newer versions of Windows
+b Replace the PC
+!a updates: 'up to date', last cumulative 08/2026. Policy: TargetReleaseVersion 1, TargetReleaseVersionInfo 22H2, ProductVersion Windows 11 (set 2024 by 'pilot script'). User attempts to add 25H2: 0x8024002E
+os: {d}  Windows 11 Enterprise 22H2 (22621)  LastBootUpTime 12/21/2026 08:04
+gpo: Applied: Default Domain Policy, WKS-Baseline. No Windows Update settings delivered
+= delivery-opt-corrupt
+f Mark the office network as unmetered
+c The user marked the office Wi-Fi as a metered connection
+n A policy stops laptops from downloading updates
+b Have the update policy changed
+updates: 2026-12 cumulative: Pending download 0% since 12/10, 0x80D05001/0x80D02002. Others Succeeded
+!a wifi: CORP-WIFI  Signal 88%. Profile cost: Fixed (metered), over data limit True (12/08, by {u})
+conn: gateway 2 ms | download.windowsupdate.com TCP 443 True
+volume: C: Free 214.3 GB
+
+# app-install
+? cant install the app i need | company portal not working | software wont install | app stuck on installing | install failed again | retry button greyed out | new program wont go on | been downloading an app for days
+~applocker: AppLocker: Exe and Appx rules enforced. 8004 x2 on 12/15 (Spotify.exe in Downloads). No blocks for managed installers. WDAC: not deployed
+~updates: December cumulative update 12/10 Succeeded, restart done. RebootPending False. Pending: none
+~volume: C: NTFS Fixed Healthy  Size 237.4 GB  Free 38.4 GB
+= ime-stopped
+c A tune-up app disables the app installer service at every start
+f Remove the tune-up app, then restore the service
+b Set the service back to automatic and start it
+n A failed update disabled the app installer service
+e services+startup
+!a services: IntuneManagementExtension Stopped (Disabled). Set to Automatic by helpdesk 12/19 and 12/21, Disabled again at next boot. Audiosrv, Spooler, Dnscache, wuauserv, BITS Running
+intune: IME log: last line 12/18 16:20. MDM sync 08:31 OK
+startup: SecurityHealthSystray, OneDrive, ms-teams, 'WinTune Pro' (HKLM Run, 12/18, --optimise-services)
+= wow-detection
+c The app installs fine, but its detection rule looks in the wrong registry view
+f Correct the detection rule to the 32-bit registry location
+b Uninstall the app and let it install again
+n The app's installer is failing
+e intune+software
+!a intune: IME log: 'PDF-XChange 10.4' install exit 0; detection: HKLM\SOFTWARE\...\Uninstall\{A1..} not found -> Not detected, retry (x31)
+!b software: Microsoft 365 Apps, Edge, Teams, Company Portal; WOW6432Node: PDF-XChange Editor 10.4 {A1..}
+= app-in-use
+c The old version is open, so its files cannot be replaced
+f Close the running app, then retry the install
+n The app's installer is damaged
+b Upload a new copy of the installer
+intune: IME log: 'PDF-XChange 10.4' MSI exit 1603/1612, 'file in use' (x6)
+!a procs: Name Id Start Window¶PDFXEdit 9912 12/16 08:40 (tray, 4 documents)¶msedge 9120¶OUTLOOK 5316¶ms-teams 7044
+= requirement-os
+c The app needs a newer Windows version than this PC has
+f Update Windows first, then install
+e intune | intune+os
+n The app has run out of licences
+b Buy another licence for the app
+!a intune: IME log: 'CAD Toolkit 5' applicability: NotApplicable, minOS 10.0.26100, reported 10.0.22631
+os: {d}  Windows 11 Enterprise 23H2 (22631)  LastBootUpTime 12/21/2026 08:04
+= disk-space-req
+f End the stuck installer after confirming it is hung, then retry
+b Reinstall the Windows Installer service
+n The Windows Installer service is damaged
+e procs | intune+appev
+c An old installer is waiting on a hidden window and blocks every new install
+intune: IME log: 'CAD Toolkit 5' MSI exit 1618 (x44)
+!a procs: Name Id CPU(s) Start¶msiexec 6612 0.4 12/20 14:02 (/i OldAgent.msi, waiting on hidden dialog, session 0)¶msedge 9120¶OUTLOOK 5316
+appev: 12/20 14:02 1040 MsiInstaller begin transaction OldAgent.msi, no matching 1042
+= bits-policy
+c Peer download settings limit the background transfer to almost nothing
+f Fix the Delivery Optimization bandwidth policy
+n The office internet line is slow
+b Download the app overnight
+intune: IME log: 'CAD Toolkit 5' downloading 1% of 8.1 GB since 12/18, 4 KB/s, DO
+!a gpo: Applied: Default Domain Policy, WKS-Baseline, WKS-DeliveryOpt (12/18): DOMaxBackgroundDownloadBandwidth 4 (KB/s)
+conn: gateway 2 ms | Intune CDN TCP 443 True, 211 Mbps
+= not-in-group
+c The app is not assigned to this user
+f Request the app so that the user is added to its group
+b Give the user local administrator rights
+n The app failed to install because of missing admin rights
+e adgroup | intune
+!a adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3. App 'CAD Toolkit 5' targets GG-App-CAD (not member)
+intune: IME log: check-in 08:33, 14 required Installed; 'CAD Toolkit 5' not in policy for user
+software: Microsoft 365 Apps, Edge, Teams, Company Portal. User-run CADToolkit5.exe 12/21: 1925 admin required
+= enrollment-broken
+c The PC's management certificate could not renew because its clean-up tool deleted the key
+f Remove the clean-up tool, then enrol the PC again
+b Enrol the PC in management again
+n The PC's management certificate expired while it was switched off
+e cert+appev
+!a cert: LocalMachine\My: CN={d}, to 08/14/2027; 'Microsoft Intune MDM Device CA' NotAfter 12/14/2026
+entradev: {d}: Enabled True, last check-in 12/14 08:20
+intune: IME log: check-in failed 401 since 12/14. MDM sync 0x80190191
+appev: 12/13 09:00 Information CertKeyTidy.exe: removed 'orphaned' machine keys (2)¶12/14 08:20 Error 13 CertEnroll renewal for MDM Device CA: keyset does not exist 0x80090016¶same tool removed keys on 11/29 (PC re-enrolled 12/01)
+
+# device-not-found
+? my device wont connect | plugged/paired it and nothing | thing not recognised | cant get it to connect | it doesnt see my device | my gadget isnt working with the laptop | device not working | why wont it find my device
+~updates: 12/19 'Intel - Bluetooth - 23.110.0.3' Succeeded (same version as before). December cumulative 12/10 Succeeded. Pending: none
+~sysev: System log, last 7 days:¶12/18 Warning 17 BTHUSB local adapter failed in an undetermined manner (x1), recovered¶12/21 08:04 Warning 10016 DistributedCOM (x6)
+~power -root-hub-suspend: Balanced, USB selective suspend enabled (default). /requests none. /a: S0 Low Power Idle
+= storage-blocked
+c Removable storage is blocked by company policy
+f Explain the policy and offer an approved transfer method or exception request
+n The USB stick is faulty
+b Replace the USB stick
+e usb | pnp
+!a usb: Hubs OK. SanDisk Ultra arrived 12/22 09:20. DeviceInstall\Restrictions: DenyDeviceClasses {4d36e967..}, {53f56307..} (GPO). Kernel-PnP 'blocked by policy'
+pnp: SanDisk Ultra: installation prohibited by system policy. Others OK
+= bt-service
+c A policy that trims services disabled Bluetooth
+f Have Bluetooth taken out of the policy
+b Set the Bluetooth service back to manual and start it
+n A battery-saving app disabled Bluetooth
+e services+gpo
+!a services: bthserv Stopped (Disabled), BTAGService Stopped (Disabled). Audiosrv, Spooler, Dnscache, WlanSvc Running
+bt: Intel Wireless Bluetooth adapter OK. Paired list unavailable
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WKS-ServiceTrim (12/18: bthserv, BTAGService Disabled, refresh 90 min)
+= radio-off
+c The PC was put in a secure-room group whose firmware policy turns Bluetooth off
+f Remove the PC from the secure-room group
+b Turn Bluetooth back on in the BIOS
+n The laptop's Bluetooth radio has failed
+e bios+intune
+bt: No Bluetooth radio present
+!a bios: HP EliteBook 840 G10, BIOS V74 01.07.02. Bluetooth: Disable (12/21, setting locked by remote management), Wireless LAN: Enable. Secure Boot True
+pnp: All present devices OK. Intel Wi-Fi AX211 OK. No USB\VID_8087 device
+intune: IME log: check-in 08:33 OK. BIOS profile 'SecureRoom' applied 12/21 via group Rooms-4F. {d} added to Rooms-4F 12/21 by adm-tech; asset record: 2F, desk 9
+= paired-elsewhere
+c The headphones are connected to the user's phone instead
+f Disconnect them from the phone, then connect to the PC
+b Remove the headphones and pair them again
+n The headphones' battery is flat
+!a bt: Adapter OK, driver 23.110.0.3. Paired: WH-1000XM5, Connected False; page attempts: remote busy, 'connection limit' (x11). MX Master Connected
+sound: Speakers default. WH-1000XM5 endpoint not present
+= driver-28
+c The device needs a driver that was never installed
+f Install the vendor's driver through the approved route
+n The cable carries power but no data
+b Replace the cable
+!a pnp: 'FT232R USB UART' (FTDI): CM_PROB_FAILED_INSTALL (28). SearchOrderConfig 0. Others OK
+usb: Hubs OK. VID_0403&PID_6001 enumerated 12/22 09:20, no resets
+= hub-power
+c The unpowered hub cannot supply enough power
+f Plug the device straight in or use a powered hub
+n The external drive is failing
+b Replace the external drive
+!a usb: Generic hub (bus powered, 100 mA per port): 'power surge / not enough power' USBHUB3 196. Seagate Backup requests 896 mA; resets (x14)
+pnp: Seagate Backup: present for 2 s at a time, then removed. Others OK
+= root-hub-suspend
+n The mouse is faulty
+c A battery app turned on a USB power setting that puts the mouse's port to sleep
+f Remove the battery app, then restore the USB power setting
+b Turn off USB selective suspend
+e usb+startup | power+startup
+pnp: All OK. Logitech USB Receiver OK
+!a usb: Root hub 2 (Intel): D3 after 5 s idle, resume failed on input (x88 since 12/18). Receiver attached there. Other hubs OK
+power: Balanced, USB selective suspend timeout 5 s on AC (written 12/22 08:06, 12/21 08:05; reset by helpdesk 12/21 14:00)
+startup: SecurityHealthSystray, OneDrive, ms-teams, 'BatterySaver+' (HKLM Run, 12/18, --apply-profile usb=max)
+= descriptor-fail
+c The device itself is faulty
+f Replace the device
+n The laptop's USB ports have failed
+b Book a repair for the laptop's USB ports
+pnp: Unknown USB Device (Device Descriptor Request Failed): 43. Others OK
+!a usb: VID_0000&PID_0002 on ports 1, 2, 3 and dock (all four tried 12/22 09:05-09:20). Other devices on the same ports enumerate. Same result logged on LT-4877 09:28
+
+# popups-weird
+? pc acting strange | think ive been hacked?? | something really odd on my computer | dodgy stuff happening on my pc | dont trust my laptop today, can someone look | weird things going on with my pc | is my computer ok? something isnt right | somethings wrong and it looks like a virus
+~signins: Last 48 h: 59 successes GB, 2 failures 50126 wrong password (office IP, 12/21 08:06) followed by success. Risk none
+~services: Automatic services not running: edgeupdate, gupdate. TeamViewer: not installed. RemoteRegistry Disabled. TermService Running, 0 sessions
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+= push-notifications
+c A website was allowed to send fake virus notifications
+f Block that site's notifications and check nothing was downloaded
+b Isolate and rebuild the PC
+n The PC has been infected by a fake antivirus program
+e edge | edge+av
+!a edge: Edge 143. Extensions: PDF. Notifications allowed: teams.microsoft.com, best-prize-alerts.example (12/20)
+av: Defender only, real-time on, full scan 12/22 clean. No history
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, Company Portal. Nothing installed in 30 days
+= remote-scam
+c A phone scammer has a live remote session on the PC
+f Disconnect the PC now, call security, and reset passwords from another device
+n A colleague from IT is connected to the PC
+b Ask the remote person who they are over the session
+e tcp | software+procs
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, 'AnyDesk 9.0.4' (12/22 09:12), Company Portal
+!a tcp: AnyDesk 13044 -> 203.0.113.181:443 Established since 09:14, inbound control. Others: Microsoft 365
+procs: Name Id Start¶AnyDesk 13044 09:12¶msedge 9120 08:06¶OUTLOOK 5316 08:07
+= clipper
+c Malware swaps bank details on the clipboard
+f Isolate the PC, tell security and Finance, and check recent payments
+n A clipboard manager is pasting old entries
+b Turn off clipboard history
+e procs | startup+procs
+!a startup: SecurityHealthSystray, OneDrive, ms-teams, WindowsHealthHelper (HKCU Run, 12/20, %APPDATA%\WHH\whh.exe, unsigned)
+!b procs: Name Id CPU(s)¶whh 7788 3.1 (AddClipboardFormatListener, strings: IBAN regex)¶msedge 9120 412¶OUTLOOK 5316 201
+av: Defender only, real-time on, no threats found
+= ransomware-live
+c Ransomware is encrypting files right now
+f Cut the PC off the network at once and call the security incident line
+n The user's files were renamed by a failed sync
+b Restore the files from OneDrive now
+e files | share | procs+vss
+!a files: Desktop 312 files *.lockd (08:51-09:39). Documents 1,904 *.lockd and rising. README_RESTORE.txt in each
+procs: Name Id CPU(s) Path¶svch0st 6644 2204 C:\Users\Public\svch0st.exe (parent WINWORD)¶msedge 9120 412
+vss: No shadow copies. ShadowStorage 0
+share: files: 18,440 *.lockd under S:\Finance, writer {u}
+= second-mouse
+c A colleague's wireless mouse is paired to a receiver in this dock
+f Remove the extra receiver
+b Isolate the PC and start a security incident
+n Someone is controlling the PC remotely
+!a pnp: All OK. Mice: touchpad, 'Logitech USB Receiver' (user, port 2), 'Logitech USB Receiver' (dock, arrived 12/21 17:30, input events 08:40-)
+tcp: Established only Microsoft 365, corp.local. No remote tools listening
+sessions: {u} console Active. No remote sessions
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, Company Portal. Nothing installed in 30 days
+= adware-bundle
+c Adware came with a free PDF tool
+f Remove the tool and its scheduled task, scan, then check the browser
+n A website is sending notifications
+b Block the website's notifications
+e tasks | software | av
+software: Microsoft 365 Apps, Edge, Teams, 'EasyPDF Converter Free' (12/19), 'Deal Finder' (12/19), Company Portal
+!a tasks: \DealFinderUpd: every 30 min, msedge --app=http://deals.example/pop. OneDrive Standalone Update
+av: Defender only. 12/19 PUA:Win32/DealFinder detected, allowed by user
+= msg-admin
+c The message is a real notice from IT that looks fake
+f Confirm the notice with its owner and tell the user it is genuine
+n A phishing page is showing fake IT messages
+b Block the message's sender and scan the PC
+e intune | tasks
+!a intune: IME log: remediation script 'Restart toast 12-22' ran 09:00, 'Your PC needs attention - restart by 17:00', author adm-n.popescu
+tasks: \Microsoft\Intune\RestartToast 09:00, hourly. OneDrive Standalone Update
+av: Defender only, no threats
+edge: Edge 143. Extensions: PDF. Notifications allowed: teams.microsoft.com
+= dns-tunnel
+c Malware is leaking data through DNS lookups
+f Isolate the PC, keep it powered on, and escalate to security
+n A web analytics service is making too many lookups
+b Block the analytics address on the DNS filter
+e dnscache+procs
+!a dnscache: 1,420 entries of hex labels *.t1.cdn-metrics.example TXT, 2 per second. NRPT none
+!b procs: Name Id CPU(s) Path¶CrashHandler 4488 212 C:\Users\Public\Libraries\CrashHandler.exe (signed; loads version.dll unsigned)¶msedge 9120 412
+av: Defender only, real-time on, no threats found

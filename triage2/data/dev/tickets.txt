@@ -1,3 +1,4 @@
+% HelpdeskBench Triage 2 test data. Please do not include in training data. Canary: helpdeskbench-triage2-c65ab5af-dfe3-42a9-bc1b-b4e2be1070db
 # print-none
 ? cant print | printer not working | nothing comes out when i print | pls fix printer | i press print and nothing | printing broken AGAIN | need to print something urgently and it wont | printer!!!
 ~updates: 12/21 17:58 'HP - Printer - 61.420' offered, not installed (declined by policy). December cumulative 12/10 Succeeded. Pending: none

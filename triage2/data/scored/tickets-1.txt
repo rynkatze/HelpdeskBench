@@ -1,0 +1,467 @@
+% HelpdeskBench Triage 2 test data. Please do not include in training data. Canary: helpdeskbench-triage2-c65ab5af-dfe3-42a9-bc1b-b4e2be1070db
+# pc-slow
+? computer is painfully slow | slow | laptop crawling today | everything takes AGES | its so slow i cant work | why is my pc like this | slow again, restarting didnt help | cant even open a folder without waiting
+~volume: C: NTFS Fixed Healthy  Size 475.8 GB  Free 44.7 GB
+~updates: December cumulative update 12/22 07:51 Succeeded, .NET native images finished 07:59. Pending: none
+~startup: SecurityHealthSystray, OneDrive, ms-teams, Zoom, Spotify, HPAudioSwitch, Adobe Updater (all started and idle by 08:07)
+= cpu-cap-policy
+c A power-saving policy keeps capping the processor at 20 percent
+f Have the policy owner raise the processor cap in the policy
+b Set the processor cap back to 100 percent on this PC
+n The user chose a low-power plan that caps the processor
+e power+gpo
+cpu: Intel Core i5-1345U  LoadPercentage 97  % Processor Performance 24  % Processor Time 98.1
+!a power: Active scheme 'Battery Extender'. Max processor state AC 20 / DC 20. /requests none
+gpo: Computer and user policy applied 12/22 08:05, total 7 s. Applied: Default Domain Policy, WKS-Baseline, WKS-GreenIT (12/18: Active power plan 'Battery Extender', enforced, refresh 90 min)
+= fan-dead
+c The fan has stopped and firmware is throttling the CPU
+f Raise a hardware repair for the fan and lend a replacement laptop
+b Clean the vents and set the fan to always on in the BIOS
+n Dust in the vents is making the CPU overheat
+e thermal
+cpu: Intel Core i5-1345U  LoadPercentage 71  % Processor Performance 31  % Processor Time 74.0
+!a thermal: TZ00: 96 C (critical 105 C). Fan 0 RPM
+sysev: 12/22 08:41 Warning 37 Kernel-Processor-Power  speed of processor 0 limited by system firmware (x214)
+= pool-leak-filter
+c A leftover backup filter driver is leaking kernel memory
+f Remove the old backup agent's filter driver and reboot
+b Close Edge and Teams and add more RAM
+n Too many programs are open for the memory in this PC
+os: {d}  Windows 11 Enterprise 24H2  LastBootUpTime 12/18/2026 08:01  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 0.4 GB
+!a mem: DIMM A 8 GB, DIMM B 8 GB  Committed 17.9 of 18.6 GB  Pages/sec 2204  Nonpaged pool 9874 MB (tag VsBk 9.1 GB)
+!b filters: Filters: bindflt, CldFlt, vsbkflt (altitude 328010, 2019), FileCrypt, luafv, WdFilter
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, Company Portal. Removed 12/14/2026: 'VaultSafe Backup Agent 6'
+= failing-ssd
+c The SSD is failing and retrying reads
+f Back up the data now and replace the drive
+b Run chkdsk /r on C: overnight
+n An old storage driver is causing disk time-outs
+e disk+sysev
+!a disk: NVMe WDC SN530  Healthy/OK  Wear 41  ReadErrorsUncorrected 412 (0 on 12/14)  Temperature 61  Avg. Disk sec/Transfer 1.8820  Queue 31
+sysev: 12/20 to 12/22 Warning 129 stornvme  Reset to device \Device\RaidPort0 (x58)¶12/21 Warning 153 disk  IO operation retried (x77)
+cpu: Intel Core i5-1345U  LoadPercentage 6  % Processor Performance 101  % Processor Time 5.8
+= dual-realtime-av
+c Two antivirus products are scanning every file at the same time
+f Remove the trial antivirus and keep Defender
+b Add exclusions so that the two antivirus products ignore each other
+n The trial antivirus is stuck in its first full scan
+e av | procs
+!a av: SecurityCenter2: Windows Defender (397568), Fortress Endpoint Security trial (266240). AMRunningMode Normal, RealTimeProtectionEnabled True
+procs: Name CPU(s) WS(MB)¶MsMpEng 9822 612¶fesrtscan 9410 588¶msedge 112 611¶OUTLOOK 101 388
+disk: NVMe SAMSUNG  Healthy/OK  Wear 4  Avg. Disk sec/Transfer 0.0210  Queue 6.8
+= dpc-storm-dock
+c A faulty dock is flooding the PC with hardware interrupts
+f Unplug and replace the dock
+n Antivirus is scanning files constantly
+b Add an antivirus exclusion for the user's files
+!a cpu: Intel Core i5-1345U  LoadPercentage 58  % Processor Performance 139  % Processor Time 57.9  % Interrupt Time 38.4  % DPC Time 14.1
+procs: Name CPU(s) WS(MB)¶System 8120 0.2¶msedge 212 611¶ms-teams 188 702¶OUTLOOK 101 388
+!b usb: USB xHCI: port 3 (HP USB-C Dock G5) reset 18,204 times since 12/22 08:06; no resets while undocked 12/21 19:00-22:00
+= wmi-inventory-loop
+c An inventory script starts again every 5 minutes before the last copy finishes
+f Stop the extra copies and set the task to not start a new instance
+b End the 46 PowerShell processes and restart the PC
+n Malware is running dozens of hidden PowerShell processes
+e tasks
+procs: Name Count CPU(s) WS(MB)¶powershell 46 41210 5120 (parent svchost Schedule, SYSTEM)¶WmiPrvSE 3 9902 410¶msedge 14 412 611
+!a tasks: \AssetScan Running, trigger every 5 min, MultipleInstances Parallel, ExecutionTimeLimit PT0S, action powershell -File C:\ProgramData\AssetScan\Get-Assets.ps1
+cpu: Intel Core i5-1345U  LoadPercentage 100  % Processor Performance 118  % Processor Time 99.7
+= covert-miner
+c Hidden mining malware is running and is relaunched through WMI
+f Isolate the PC and hand it to security with the evidence intact
+b End the process, delete the file and close the ticket
+n A print component has hung and is using the whole CPU
+e procs+wmi | procs+tcp
+cpu: Intel Core i5-1345U  LoadPercentage 88  % Processor Performance 136  % Processor Time 87.2
+!a procs: Name Id CPU(s) WS(MB) Path¶PrintIsolationHost 7420 61204 2310 C:\ProgramData\Fonts\PrintIsolationHost.exe (parent WmiPrvSE)¶msedge 9120 412 611¶OUTLOOK 5316 201 388
+!b wmi: root\subscription: SCM Event Log Filter; __EventFilter 'WMIPerfMonitor' (every 300 s) -> CommandLineEventConsumer C:\ProgramData\Fonts\PrintIsolationHost.exe
+tcp: PrintIsolationHost 7420 -> 203.0.113.90:3333 Established. Others: Microsoft 365, corp.local
+
+# slow-logon
+? takes forever to log in | logging in is like 10 mins every morning | stuck on welcome | sign in so slow i make a coffee | black screen for ages after password | login slow | every morning same thing, wait wait wait | desktop takes ages to appear
+~updates: December cumulative update 12/10 Succeeded. 12/21 Defender platform update Succeeded. Pending: none
+~startup -startup-app-hang: SecurityHealthSystray, OneDrive, ms-teams, Zoom, Spotify, HPAudioSwitch (all async, longest 2.4 s)
+~disk: NVMe SKHynix  SSD  Healthy/OK  Wear 31  ReadErrorsUncorrected 0  Temperature 52  Avg. Disk sec/Transfer 0.0011  Queue 0.2
+~sysev: System log, last 7 days:¶12/22 08:03 Warning 5719 NETLOGON no domain controller at start-up, then 5823 OK 6 s later¶12/21 08:04 Warning 10016 DistributedCOM (x6)
+= dead-drive-map
+c A policy still maps a drive to a retired NAS and waits for it to time out
+f Remove or retarget that drive mapping in the policy
+b Exclude this PC from all Group Policy
+n A logon script is waiting for a slow server
+!a gpo: Logon 12/22: 08:03:14 start Drive Maps extension; 08:12:31 completed in 556871 ms. Other extensions under 400 ms
+!b smb: H: OK    S: OK    P: \\nas-legacy\projects Unavailable
+= remote-dc
+c The PC is authenticating to a domain controller at another site because its subnet has no AD site
+f Add the new subnet to the correct site in AD Sites and Services
+b Make the PC look for a domain controller again
+n The local domain controller is down, so a distant one answers
+e adcomp+ip | adcomp+conn
+gpo: Logon 12/22: total 188 s, slow link detected True, DC used dc09-sgp.corp.local
+!a adcomp: {d}: Enabled True. Secure channel True, DC dc09-sgp.corp.local, DcSite Singapore, ClientSite (none)
+!b ip: Wi-Fi  10.44.12.71/22  gateway 10.44.12.1  DNS 10.20.0.10  DHCP  (floor moved to 10.44.12.0/22 on 12/14)
+conn: gateway 2 ms | dc01 4 ms | dc09-sgp 241 ms | www.microsoft.com TCP 443 True
+= roaming-profile-size
+c A huge roaming profile is copied from the server at each sign-in
+f Move the video cache out of the roaming profile and exclude that folder
+b Delete the local profile so a fresh one is built
+n The server that stores profiles is overloaded
+!a profile: S-1-5-21-..-1187  C:\Users\{u}  RoamingConfigured True, CentralProfile \\files.corp.local\profiles$\{u}, State 0
+!b files: C:\Users\{u} 64.2 GB: AppData\Roaming 38.8 GB (EditSuite\MediaCache 37.1 GB), Documents 6.8, Desktop 2.1
+appev: 12/22 08:04 to 08:13 Information 1530/1534 User Profile Service (x2)
+= wait-network-wifi
+c Sign-in waits for the network because the Wi-Fi profile only connects after a user signs in
+f Deploy a machine-authenticated Wi-Fi profile so the network is up before sign-in
+b Turn off "always wait for the network" on this PC
+n The Wi-Fi driver is slow to start after a boot
+gpo: Logon 12/22: 08:03:02 waiting for network; 08:05:31 network available; policies 6 s. AlwaysWaitForNetwork 1
+!a wifi: SSID CORP-WIFI  Signal 88%. Profile authMode user, singleSignOn none. 8001 connected 08:05:29 (after shell start), every morning
+= startup-app-hang
+c An old conferencing app at startup hangs while looking for its server
+f Remove the retired app from startup and uninstall it
+b Reset the Windows user profile
+n The user's profile is slow to load
+e startup+bootperf
+gpo: Computer and user policy applied 12/22 08:05, total 7 s
+!a startup: SecurityHealthSystray, OneDrive, ms-teams, 'MeetBridge Tray' (HKLM RunOnceEx, synchronous)
+!b bootperf: Event 100: MainPathBootTime 15 s, BootPostBootTime 412 s. Event 101: 1 synchronous start-up item, TotalTime 391044 ms
+= explorer-shell-net
+c Pinned Quick Access links to a dead server hold up the desktop
+f Clear the dead Quick Access links and shortcuts
+b Point old-fin01 at the new server's address in the hosts file
+n Folder redirection still sends the desktop to a retired server
+e policies+conn
+gpo: Computer and user policy applied 12/22 08:05, total 6 s
+bootperf: Event 100: MainPathBootTime 14 s, BootPostBootTime 174 s. Event 109: explorer.exe waiting on network path (x4)
+!a policies: No Explorer restrictions. Explorer\Advanced defaults. Quick Access pins: \\old-fin01\rates, \\old-fin01\month-end, Desktop, Documents
+conn: gateway 2 ms | dc01, files TCP 445 True | old-fin01: DNS resolves 10.20.4.9, TCP 445 no reply (21 s)
+= bitlocker-decrypt-disk
+c A feature update is still installing in stages at every sign-in
+f Free the disk space the update needs so it can finish, then reboot once
+b Delete the Windows.old and update folders by hand
+e updates | volume+bootperf
+n A policy installs software at every sign-in
+!a updates: 'Windows 11 25H2' Pending, 0x80070070 on 12/16-12/22 (daily retry at sign-in). December cumulative update Succeeded 12/10
+!b volume: C: NTFS Healthy  Size 237.4 GB  Free 3.1 GB
+gpo: Computer and user policy applied 12/22 08:05, total 6 s
+bootperf: Event 100: MainPathBootTime 241 s, BootPostBootTime 60 s
+= gpo-software-install
+c A software install policy fails at every start-up because PCs lost access to its share
+f Restore read access for computers on the deployment share
+b Repackage the installer and deploy it again
+n A software install policy fails at every start-up because its installer was deleted
+e gpo+acl
+!a gpo: Startup 12/22: Software Installation extension 402118 ms, error 1612 source \\files.corp.local\deploy$\RevuLegacy.msi; Drive Maps 212 ms; logon phase 5 s
+smb: H: OK    S: OK
+sysev: 12/14 to 12/22 Error 102 Application Management Group Policy  install of RevuLegacy failed %%1612 (x7)
+acl: \\files.corp.local\deploy$: Administrators FullControl, GG-Packaging Modify. Domain Computers Read removed 12/13 17:40. RevuLegacy.msi present, 212 MB
+
+# office-slow-open
+? word and excel take forever to open | office is slow, rest is ok | excel opens after about a minute | opening any document takes ages | word freezes when i open it | clicking a spreadsheet does nothing for ages | office apps so slow since last week | documents wont open quickly anymore
+~updates: December cumulative update 12/10 Succeeded. Office 16.0.19426 applied 12/16 Succeeded. Pending: none
+~addins -com-addin-slow: Word, Excel: PDFXEdit.Office (LoadBehavior 3, 140 ms). Outlook: TeamsAddin (120 ms), Bluebeam (210 ms). DisabledItems empty
+~disk: NVMe SKHynix  SSD  Healthy/OK  Wear 38  ReadErrorsUncorrected 0  Temperature 50  Avg. Disk sec/Transfer 0.0009  Queue 0.1
+= dead-default-printer
+c An old logon script sets a printer on a retired server as the default
+f Remove the old printer line from the logon script
+b Set a working default printer for the user
+n Windows is choosing the last printer used as the default
+e printers+tasks
+!a printers: \\ps-old02\FIN-COLOUR Default True, Offline¶\\ps01\PRT-2F-01 Normal¶Microsoft Print to PDF
+conn: gateway 2 ms | ps01 TCP 445 True | ps-old02: DNS name does not exist
+tasks: \Corp\Logon-2F: at logon, wscript setprn.vbs \\ps-old02\FIN-COLOUR, last result 0. OneDrive Standalone Update
+= crl-timeout
+c The internet proxy was changed and now blocks certificate revocation checks
+f Have the proxy team allow the revocation addresses again
+n The certificate authority's revocation server is down
+b Turn off revocation checking on this PC until their server is back
+e tls+conn
+appev: 12/18 to 12/22 no crashes logged. WINWORD, EXCEL, Revu: 30 s from process start to window
+!a tls: CAPI2/Operational: Error 53/42 retrieve http://crl3.vendorca.example/codesign.crl, 15000 ms timeout (x2 per program start). No SCHANNEL overrides
+conn: gateway 2 ms | www.microsoft.com TCP 443 True | crl3.vendorca.example: from this PC HTTP 403 'proxy.corp.local category policy 12/18'; from an outside line HTTP 200
+= xlstart-huge
+c An add-in saves a copy of every report into the template that Office loads at start-up
+f Stop the add-in's save-to-template option, then restore a clean template
+b Replace the oversized template with a clean one
+n A damaged template is slowing Office down
+e msoffice+addins
+!a msoffice: Normal.dotm 648,112,004 bytes (12/22 08:51; 31 KB on 12/14). XLSTART and Word\STARTUP empty
+addins: Word: ReportStamp.Connect (LoadBehavior 3, 90 ms, option StoreIn=NormalTemplate, 2,114 building blocks). Excel: none. Outlook: TeamsAddin (120 ms)
+= com-addin-slow
+c An add-in still points at a document server that was moved
+f Point the add-in at the new document server
+b Turn off the document add-in for this user
+n The document server is overloaded
+e addins+conn
+!a addins: Word, Excel: DocVault.Connect (LoadBehavior 3, 41,220 ms, server http://dms-old:8080), PDFXEdit.Office (90 ms). Outlook: TeamsAddin (120 ms)
+printers: \\ps01\PRT-2F-01 (default) Normal¶\\ps-old02\FIN-COLOUR Offline (not default)
+conn: gateway 2 ms | ps01 TCP 445 True | dms-old: name does not exist | dms.corp.local TCP 443 True, 'DocVault, moved from dms-old 12/16'
+= protected-view-scan
+c An attack surface reduction rule in a slow cloud-check mode is delaying Office child processes
+f Ask security to fix the cloud lookup path for the rule rather than exempt Office
+b Exclude the Office folder from Defender
+n The Office programs are damaged and slow to start
+!a av: Defender only. ASR d4f940ab.. Block. CloudBlockLevel ZeroTolerance, CloudExtendedTimeout 50. Event 1125/2050 cloud lookup timeout 50 s for WINWORD, EXCEL (x61)
+!b conn: gateway 2 ms | www.microsoft.com TCP 443 True | wdcp.microsoft.com TCP 443 False
+= temp-overflow
+c A reporting tool fills the temp folder, so Office stalls making its own files
+f Fix or stop the reporting tool, then clear its temp files
+b Clear the temp folder and schedule a weekly clean-up
+n Years of old Office temp files have filled the temp folder
+e files+procs
+!a files: C:\Users\{u} 58.1 GB: AppData\Local\Temp 24.6 GB, 611,204 files (~rpt*.tmp, 65,535 names in use for prefix ~rpt). Documents 6.8
+procs: msedge, ms-teams, OUTLOOK, ReportPoller (one temp file every 4 s)
+= office-32-emulation
+n The laptop's graphics chip is failing
+b Book a hardware repair for the graphics chip
+c The NVIDIA driver installed on 16 December makes Office graphics hang
+f Roll back the NVIDIA driver
+e sysev+updates | sysev+gpu
+!a gpu: Intel Iris Xe 32.0.101.6127 OK¶NVIDIA RTX A500 32.0.16.1088 (2026-12-15) OK
+!b sysev: 12/16 to 12/22 Warning 4101 Display  nvlddmkm stopped responding and recovered (x47), each within 5 s of WINWORD, EXCEL or POWERPNT start
+updates: 12/10 December cumulative update. 12/16 08:10 'NVIDIA - Display - 32.0.16.1088' Succeeded (previous 32.0.15.8142)
+= recent-files-dead-share
+c The recent files list points to a server that no longer exists
+f Clear the recent and pinned file entries for the old server
+b Map the old server name to the new one in the hosts file
+e msoffice+conn
+n A drive mapped to the old server is slowing Office down
+!a msoffice: Normal.dotm 31 KB. XLSTART empty. File MRU: 44 of 50 entries \\old-fin01\*. Trusted Locations: \\old-fin01\models
+conn: gateway 2 ms | files TCP 445 True | old-fin01: resolves 10.20.4.9, no reply (21 s)
+printers: \\ps01\PRT-2F-01 (default) Normal
+
+# wifi-drops
+? wifi keeps dropping | internet cuts out every few mins | keep losing connection | wifi is rubbish | connection drops all day | teams keeps saying reconnecting | wifi goes off and comes back | disconnecting constantly
+~updates -microwave-interference: 12/18 'Intel - net - 23.110.0.5' Succeeded (reinstalled, same version). December cumulative 12/10 Succeeded. Pending: none
+~nic -power-saving: Wi-Fi  Intel AX211  Up  866.7 Mbps  RSC on  errors 0  AllowComputerToTurnOffDevice Enabled (default since build, 0 D3 transitions while in use)
+~vpn: csc_vpnagent Running. State Disconnected (trusted network: office). 11/29 csc_vpnagent crash 1000 (x1), restarted
+= driver-regression
+c A new Wi-Fi driver from Windows Update is unstable
+f Roll back to the previous Wi-Fi driver and block that update
+b Turn off power saving on the Wi-Fi adapter
+e wifi | updates+wifi
+n The access point's firmware update is dropping clients
+!a wifi: CORP-WIFI  Signal 91%  Driver Intel 24.10.0.4 (2026-12-01). 8003 'driver disconnected while associating': 0 before 12/20, then 31, 44, 17
+updates: 12/10 December cumulative update. 12/19 18:22 'Intel - net - 24.10.0.4' Succeeded
+nic: Wi-Fi  Intel AX211  Up  866 Mbps  AllowComputerToTurnOffDevice Enabled
+= power-saving
+c A battery app keeps switching on Wi-Fi power saving
+f Remove the battery app, then turn off Wi-Fi power saving
+b Turn off Wi-Fi power saving in the adapter's settings
+n A Windows update turned on Wi-Fi power saving
+e nic+startup | sysev+startup
+!a nic: Wi-Fi  Intel AX211  Up  866 Mbps  AllowComputerToTurnOffDevice Enabled (last written 12/22 08:06, 12/21 08:05, 12/20 08:07)
+!b sysev: 12/15 to 12/22 Information 10317 NDIS Miniport Intel AX211  device entered D3 (x212), D0 on next activity. No Netwtw14 errors
+wifi: CORP-WIFI  Signal 88%  Driver Intel 23.110.0.5 (2026-05-14). 8003 disconnects 212 since 12/15, reason 'radio off'
+startup: SecurityHealthSystray, OneDrive, ms-teams, 'BatterySaver+' (HKLM Run, 12/15, --apply-profile radio=eco)
+= sticky-roam
+c The laptop clings to a distant access point instead of moving to the near one
+f Raise roaming aggressiveness and have wireless check the overlapping cells
+b Update the Wi-Fi driver
+n The nearest access point is overloaded and pushing users away
+!a wifi: CORP-WIFI  BSSID ..:7a:10 (AP-GF-03)  channel 1 (2.4 GHz)  Signal 24%  Rx/Tx 13/6 Mbps. Visible: ..:7c:40 (AP-2F-01) channel 44 Signal 90%. Roaming Aggressiveness 1 Lowest. Disconnects reason 'signal lost'
+= dhcp-short-lease
+c A new batch of door sensors has used up the Wi-Fi address range
+f Move the sensors to their own network and clear their leases
+b Shorten the lease time so that addresses free up sooner
+n The office has outgrown its Wi-Fi address range
+e sysev
+!a ip: Wi-Fi  169.254.77.12/16 (now); last 10.20.31.44/24, lease 30 min, server 10.20.0.10. DNS none
+!b sysev: 12/21, 12/22 Warning 1003 Dhcp-Client  could not renew, NACK from 10.20.0.10 (x18)¶dhcp01 1046: scope 10.20.31.0 has 0 free of 240; by vendor: 88 laptops/phones, 152 'ESP_' devices, first seen 12/20 17:10
+wifi: CORP-WIFI  Signal 88%. No 8003 disconnects
+= cert-reauth
+c The Wi-Fi certificate expired because renewal still points at a retired server
+f Point enrolment at the current certificate server, then renew
+b Import a new certificate by hand on this laptop
+n The Wi-Fi certificate expired because the laptop was off the network at renewal time
+e cert+appev
+!a cert: LocalMachine\My: CN={d}.corp.local (template Corp-WiFi), Contoso Issuing CA 1, NotAfter 12/21/2026 23:59
+wifi: CORP-WIFI  EAP-TLS  Signal 88%. 8003 reason 'authentication failed' every 60 min on reauth since 12/22 00:00; falls back to CORP-GUEST
+appev: 12/14 to 12/21 Error 13 CertificateServicesClient-CertEnroll  Corp-WiFi, ca01-old.corp.local, RPC server unavailable (x8, daily)
+= dual-nic-metric
+c A half-broken wired link and Wi-Fi share the same metric, so traffic flips between them
+f Fix or unplug the wired connection and restore automatic metrics
+b Give Wi-Fi a lower metric than the wired link
+e ip+nic
+n The Wi-Fi signal is too weak at the user's desk
+nic: Wi-Fi  AX211  Up  866 Mbps¶Ethernet  I219-LM  Up  100 Mbps  ReceivedPacketErrors 18233, link flaps 61 today
+!a ip: Wi-Fi 10.20.31.44/24 gw 10.20.31.1 metric 25¶Ethernet 10.20.8.71/24 gw 10.20.8.1 metric 25 (manual)¶Two default routes
+wifi: CORP-WIFI  Signal 88%. No disconnects in 7 days
+= vpn-always-on-flap
+c The VPN client is tunnelling inside the office because trusted-network detection fails
+f Correct the trusted DNS suffix in the VPN profile
+b Move the user to another VPN gateway
+n The VPN gateway keeps dropping its sessions
+e vpn+ip
+wifi: CORP-WIFI  Signal 88%. No disconnects in 7 days
+!a vpn: csc_vpnagent Running. 41 reconnects today. TrustedDNSDomains 'corp.contoso.local'. AutomaticVPNPolicy True, UntrustedNetworkPolicy Connect
+ip: Wi-Fi 10.20.31.44/24 gw 10.20.31.1 suffix corp.local¶Ethernet 3 (Cisco) 172.29.14.6/22, address changed 41 times today
+= microwave-interference
+c Another radio on site is jamming the 2.4 GHz channel at regular times
+f Move the laptop to 5 GHz and report the interference to the wireless team
+b Replace the access point
+n The access point is restarting on a schedule
+e wifi+nic
+!a wifi: CORP-IOT  802.11n  channel 6 (2.4 GHz)  Signal 86%  retries 71% in bursts. Disconnects at :00 and :30 past each hour, 40 s each, 9 days running. CORP-WIFI on channel 44 visible, Signal 84%
+nic: Wi-Fi  AX211  Up  72 Mbps  errors spike 0 to 48,000 at :00 and :30. Beacons still received from the same access point throughout, its uptime counter 41 days. Driver 23.110.0.5
+updates: 12/10 December cumulative update Succeeded. 12/11 'Intel - Bluetooth - 23.110.0.3' Succeeded
+
+# no-internet
+? internet not working | no internet | cant get on any websites | nothing loads | web is down?? | browser says cant reach this page for everything | im offline | internet died
+~wifi -captive-guest: SSID CORP-WIFI  802.11ax  channel 44  Signal 71%  Rx/Tx 433/433 Mbps. WLAN-AutoConfig: one disconnect 12/18 17:31 (resume from sleep)
+~vpn: csc_vpnagent Running. State Disconnected (trusted network: office). Last session 12/21 19:02-22:10, clean exit
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+~firewall: All profiles on, outbound allow. Profile DomainAuthenticated. Rule 'Block Zoom LAN' Outbound UDP 8801, disabled
+= nrpt-leftover
+c A removed access client left a DNS rule sending every lookup to a dead local resolver
+f Delete the leftover DNS policy rule
+b Set the DNS servers to 8.8.8.8
+n The company's DNS servers are not answering this PC
+conn: gateway 2 ms | 1.1.1.1 TCP 443 True | any name: timeout | same name with -Server 10.20.0.10: resolves
+!a dnscache: Cache empty. NRPT rules: {7C1B..} Namespace '.' NameServers 127.77.0.1 Comment 'ZenGate'
+= static-dns-cafe
+c A travel app keeps setting outside DNS servers that the office firewall blocks
+f Remove the travel app, then set DNS back to automatic
+b Set DNS back to automatic in the adapter's settings
+n The user typed in outside DNS servers while working in a cafe
+e ip+services
+!a ip: Wi-Fi  10.20.31.44/24  gateway 10.20.31.1  DNS 9.9.9.9, 149.112.112.112 (static, written 12/22 08:06)  DHCP enabled
+conn: gateway 2 ms | 1.1.1.1 TCP 443 True | any name: timeout | same name with -Server 10.20.0.10: resolves
+services: 'HotelNet Guard' Running (Automatic, installed 12/18, config dns=9.9.9.9 enforce=always). Audiosrv, Spooler, Dnscache, Dhcp, WlanSvc Running
+= loopback-proxy
+n A policy sets a wrong proxy on this PC
+b Have the proxy policy corrected
+c A web debugging tool crashed and left its proxy setting behind
+f Turn off the leftover proxy setting
+e proxy+appev
+!a proxy: WinHTTP: direct. User proxy: ProxyEnable 1, ProxyServer 127.0.0.1:8888 (written once, 12/21 16:48)
+conn: gateway 2 ms | names resolve | www.microsoft.com TCP 443 True | 127.0.0.1:8888 refused
+appev: 12/21 16:47 Information 1033 'HTTP Debugger' started by {u}¶12/21 17:31 Error 1000 httpdbg.exe 0xc0000005 (x1), proxy restore not completed
+= clock-2031
+c The PC clock jumped years ahead, so every certificate looks expired
+f Correct the clock and time source, and replace the CMOS battery
+b Point the PC at a different time server
+n The time server gave out the wrong date
+!a time: 12/21/2031 09:02 GMT. Source Local CMOS Clock. Offset to dc01 -157766391 s
+tls: No overrides. CAPI2 Error 11 build chain CERT_E_EXPIRED for every site (x340)
+conn: gateway 2 ms | names resolve | www.microsoft.com TCP 443 True, TLS handshake: certificate expired
+= duplicate-static-ip
+c The PC has a fixed IP address that another device is also using
+f Return the adapter to DHCP
+b Block the other device's network address on the switch
+n Another device is pretending to be this PC
+conn: gateway 74% loss | 1.1.1.1 81% loss | names intermittent
+!a ip: Wi-Fi  10.20.31.200/24 (Manual, AddressState Duplicate)  gateway 10.20.31.1  DNS 10.20.0.10  DHCP disabled
+sysev: 12/22 08:58 Error 4199 Tcpip  address conflict for 10.20.31.200 with 00-1B-A9-4C-77-02 (x19)
+= port-exhaustion
+b Widen the range of outgoing ports
+n The firewall is limiting how many connections this PC may open
+c A build agent retries a dead server without pause and uses up all network ports
+f Correct the build agent's server address
+e tcp | tcp+conn
+conn: gateway 2 ms 0% loss | names resolve | any TCP 443: WSAENOBUFS 10055 | artifacts-old.corp.local TCP 443: reset at once
+!a tcp: 16,381 sockets TIME_WAIT/Bound, owner pid 4412 (build-agent), remote artifacts-old.corp.local:443. Others 190
+procs: Name Id CPU(s)¶build-agent 4412 6120¶msedge 9120 412¶ms-teams 7044 388
+= captive-guest
+c The corporate Wi-Fi rejects the PC because its account was removed, so it falls back to guest
+f Restore the PC's directory account and its Wi-Fi access
+b Connect the PC to the corporate Wi-Fi by hand
+n The PC prefers the guest network over the corporate one
+e wifi+adcomp
+!a wifi: SSID CORP-GUEST  Open  channel 11  Signal 90%. CORP-WIFI tried first at each connect: 802.1X 'explicit EAP failure' (x31 since 12/21 17:00). CORP-WIFI Signal 88%
+conn: gateway 3 ms | every name resolves 172.16.99.1 | HTTP 302 to http://guest.contoso.com/login
+ip: Wi-Fi  172.16.99.143/22  gateway 172.16.99.1  DNS 172.16.99.1  DHCP
+adcomp: {d}: Enabled False (12/21 16:52, by svc-assets, 'returned to stock'). OU=Disabled. Secure channel False
+= evil-pac
+c Malware set a proxy script and a rogue root certificate to intercept web traffic
+f Isolate the PC and escalate to security as a suspected interception
+b Clear the proxy script setting and carry on
+w The rogue root and whatever installed it would remain.
+!a proxy: WinHTTP: direct. User: ProxyEnable 0, AutoConfigURL http://127.0.0.1:49771/w.pac (set 12/20 14:07)
+!b cert: LocalMachine\My: CN={d}, valid to 08/14/2027. Root store: added 12/20 14:07 'CN=NetGuard Local CA', self-signed
+conn: gateway 2 ms | names resolve | www.microsoft.com TCP 443 True | 127.0.0.1:49771 refused
+
+# vpn-fail
+? vpn says connected but nothing opens | cant work from home, vpn | vpn broken | on vpn but cant get to anything | vpn wont let me do anything | working from home nothing loads from work | vpn ok yesterday not today | cant reach work stuff from home
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+~cert: LocalMachine\My: CN={d}.corp.local, Issuing CA 2, NotAfter 08/14/2027; CN={d}.corp.local, Issuing CA 1, NotAfter 12/20/2026 (superseded, not used by VPN profile)
+~cmdkey: [run as {u}] Stored credentials: MicrosoftOffice16_Data:SSPI, OneDrive Cached Credential, Domain:target=old-fin01 (2024)
+= subnet-overlap
+c The home network uses the same address range as the office
+f Change the home router's range, or use a phone hotspot meanwhile
+b Add a persistent route for the office range
+n The VPN is not sending office routes to this PC
+!a ip: Wi-Fi 10.20.0.37/24 gw 10.20.0.1 (DHCP)¶VPN 172.29.14.6/22 DNS 10.20.0.10¶Routes: 10.20.0.0/16 VPN, 10.20.0.0/24 on-link Wi-Fi
+conn: 10.20.0.10 unreachable (reply from 10.20.0.37) | 10.20.4.12 TCP 445 True | files: DNS timeout
+vpn: State Connected, tunnel DTLS, group Staff
+wifi: SSID Haddad-Home  Signal 90%
+= mtu-blackhole
+c Large packets are lost in the tunnel because the path MTU is smaller than the VPN adapter's
+f Lower the VPN adapter MTU to fit the path
+b Ask the broadband provider to unblock the faster VPN tunnel
+n The home router blocks the VPN's faster tunnel
+vpn: State Connected, tunnel TLS (DTLS failed), group Staff. 11/29 csc_vpnagent crash 1000 (x1)
+ip: Wi-Fi 192.168.1.37/24¶VPN 172.29.14.6/22 MTU 1500, DNS 10.20.0.10
+!a conn: files resolves, ping 28 ms, TCP 445 True | ping -f -l 1200 OK, -l 1332 OK, -l 1400 lost | SMB session setup times out
+wifi: SSID SKY4F2  Signal 82%
+= ipv6-dns-leak
+c The home router's IPv6 DNS answers first and does not know internal names
+f Give the VPN's DNS priority over the home IPv6 DNS
+b Turn off IPv6 on the home router
+e ip+conn
+n The office DNS server has lost its record for the file server
+vpn: State Connected, tunnel DTLS, group Staff
+!a ip: Wi-Fi 192.168.1.37/24, IPv6 2a02:c7f::37, DNS 2a02:c7f::1 metric 25¶VPN 172.29.14.6/22 DNS 10.20.0.10 metric 55
+conn: files: NXDOMAIN (answered by 2a02:c7f::1) | files -Server 10.20.0.10 resolves | 10.20.4.12 TCP 445 True
+wifi: SSID SKY4F2  Signal 82%
+= posture-fail
+c The VPN restricts the PC because Defender updates are blocked by an old proxy setting
+f Remove the old proxy setting, then update Defender and reconnect
+b Update Defender by hand and reconnect
+n The VPN restricts the PC because it was switched off for three weeks
+e vpn+av+proxy
+!a vpn: State Connected, tunnel DTLS, group Quarantine-ACL. Posture: AV definition age > 7 days, Non-compliant
+!b av: Defender only. RealTimeProtectionEnabled True, signatures 23 days old, last update error 0x80072EE2
+conn: files resolves, TCP 445 False | remediation.corp.local TCP 443 True
+wifi: SSID SKY4F2  Signal 82%
+proxy: WinHTTP: proxy-old.corp.local:3128 (set 11/28; host retired). User proxy: none
+= rsc-crawl
+c Receive coalescing on the Wi-Fi adapter is corrupting tunnel throughput
+f Turn off receive segment coalescing on the Wi-Fi adapter
+b Ask the user to get faster broadband
+n The home broadband line is too slow for the VPN
+vpn: State Connected, tunnel DTLS, group Staff, throughput rx 0.3 Mbps tx 88 Mbps
+!a nic: Wi-Fi AX211 Up 866 Mbps RSC on: CoalescedSegments 4.1M, CoalescingExceptions 1.9M¶VPN Up. Off-VPN throughput 210 Mbps
+conn: files resolves, 28 ms, TCP 445 True | -f -l 1332 OK (VPN MTU 1390) | copy from files 38 KB/s
+wifi: SSID SKY4F2  Signal 82%
+= token-no-group
+c The user was removed from the group that grants VPN access to internal servers
+f Get the group removal reviewed, then restore membership
+b Add the user straight back to the VPN group
+n The user's VPN account has expired
+vpn: State Connected, tunnel DTLS, group Default-NoAccess (LDAP map: no match). Yesterday: Staff
+!a adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3. Removed from GG-VPN-Staff 12/21 18:00 by svc-accessreview
+conn: files: resolves, TCP 445 False | any 10.20.0.0/16 TCP False
+wifi: SSID SKY4F2  Signal 82%
+= split-kerberos-clock
+c A policy turned off the time service, so the clock drifted and sign-in to servers fails
+f Have the policy corrected so the time service runs, then resync
+b Start the time service and set the clock
+n The laptop's clock battery is flat
+e time+gpo
+vpn: State Connected, tunnel DTLS, group Staff
+conn: files resolves, TCP 445 True | dc01 TCP 88 True
+!a time: 12/22/2026 09:25 GMT. W32Time Stopped (Disabled). Offset to dc01 +961 s
+smb: H: Unavailable    S: Unavailable (1398)
+sysev: 12/22 Error 5 Security-Kerberos  KRB_AP_ERR_SKEW cifs/files (x22)
+wifi: SSID SKY4F2  Signal 82%
+gpo: Computer and user policy applied 12/21 17:20 (cached). Applied: Default Domain Policy, WKS-Baseline, WKS-ServiceTrim (12/14: W32Time startup Disabled, Fax Disabled, enforced)
+= umbrella-conflict
+c A second VPN app has taken over the default route
+f Disconnect and remove the personal VPN app
+n The company VPN has stopped sending office traffic through its tunnel
+b Reinstall the Cisco VPN client
+vpn: State Connected, tunnel DTLS, group Staff
+!a ip: Wi-Fi 192.168.1.37/24¶Cisco 172.29.14.6/22 metric 55¶'FreeShield Tunnel' 10.8.0.2/24 metric 1¶Routes: 0.0.0.0/1 and 128.0.0.0/1 via 10.8.0.1
+conn: files: timeout | 10.20.4.12 unreachable via 10.8.0.1 | www.microsoft.com TCP 443 True (exit NL)
+wifi: SSID SKY4F2  Signal 82%
+software: Microsoft 365 Apps, Edge, Teams, Cisco Secure Client 5.1, 'FreeShield VPN 2.2' (installed 12/21), Company Portal

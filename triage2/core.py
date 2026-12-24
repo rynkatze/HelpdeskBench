@@ -1,6 +1,6 @@
 """Tickets, simulator and scoring. No keyword grading: the model commits to a cause and an action."""
 from __future__ import annotations
-import hashlib, math, os, random, re
+import hashlib, itertools, math, random, re
 from pathlib import Path
 from .base import AREAS, NOISE, USERS
 from .ps_text import strip_ps_comments, strip_ps_comments_and_strings
@@ -40,7 +40,7 @@ CONCLUDE. When you are ready, send a message that starts with "FINAL DIAGNOSIS:"
 def _load_file(path: Path) -> list[dict]:
     out, fam, says, t, decoys = [], None, [], None, []
     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not line.strip():
+        if not line.strip() or line.startswith("% "):
             continue
         if line.startswith("# "):
             fam, t, decoys = line[2:].strip(), None, []
@@ -52,10 +52,10 @@ def _load_file(path: Path) -> list[dict]:
                 raise ValueError(f"{path.name}:{n}: cannot read {line[:80]!r}")
             decoys.append((m[1], m[2].replace(" -", " ").split(), m[3].replace("¶", "\n")))
         elif line.startswith("= "):
-            t = dict(group=fam, slug=line[2:].strip(), says_pool=says, decoy_pool=decoys, areas={}, need={}, why="")
+            t = dict(group=fam, slug=line[2:].strip(), says_pool=says, decoy_pool=decoys, areas={}, need={}, why="", near="", proof_text="")
             out.append(t)
-        elif t is not None and line[:2] in ("c ", "f ", "b ", "w "):
-            t[{"c": "cause", "f": "fix", "b": "bad", "w": "why"}[line[0]]] = line[2:].strip()
+        elif t is not None and line[:2] in ("c ", "f ", "b ", "w ", "n ", "e "):
+            t[{"c": "cause", "f": "fix", "b": "bad", "w": "why", "n": "near", "e": "proof_text"}[line[0]]] = line[2:].strip()
         else:
             m = re.match(r"(!(\w)? ?)?(\w+): (.*)$", line)
             if not m or t is None or m[3] not in AREAS:
@@ -63,19 +63,21 @@ def _load_file(path: Path) -> list[dict]:
             t["areas"][m[3]] = m[4].replace("¶", "\n")
             if m[1]:
                 t["need"].setdefault(m[2] or m[3], []).append(m[3])
+    for t in out:  # proofs: every set of checks that is enough to settle the cause
+        t["proofs"] = [p.strip().split("+") for p in t["proof_text"].split("|")] if t["proof_text"] else [list(p) for p in itertools.product(*t["need"].values())]
     return out
 
 
+def folder_of(which: str) -> Path:
+    return ROOT / "data" / which if which in ("dev", "scored") else Path(which)
+
+
 def load(which: str = "dev") -> list[dict]:
-    """which: 'dev', 'private', or a folder of ticket files."""
-    if which == "dev":
-        folder, prefix = ROOT / "data" / "dev", "DEV"
-    else:
-        folder = Path(os.environ.get("TRIAGE2_PRIVATE", ROOT / "private")) if which == "private" else Path(which)
-        prefix = "HD"
+    """which: 'dev', 'scored', or a folder of ticket files."""
+    folder, prefix = folder_of(which), "DEV" if which == "dev" else "HD"
     files = sorted(folder.glob("*.txt"))
     if not files:
-        raise SystemExit(f"No ticket files in {folder}. The scored set is not in the repository: see README.")
+        raise SystemExit(f"No ticket files in {folder}.")
     tickets = [t for f in files for t in _load_file(f)]
     groups: dict[str, list[dict]] = {}
     for t in tickets:
@@ -87,11 +89,15 @@ def load(which: str = "dev") -> list[dict]:
         touched = {a for m in members for a in m["areas"]}
         for i, t in enumerate(members):
             r = random.Random(f"{g}/{t['slug']}")
-            t["says"], t["user"], t["dev"] = words[i % len(words)], r.choice(USERS), f"LT-{r.randint(4100, 4999)}"
+            told = " ".join([*t["areas"].values(), t["cause"], t["fix"], t["bad"]])  # nobody shares a name with a colleague in the output
+            t["says"], t["user"], t["dev"] = words[i % len(words)], r.choice([u for u in USERS if u not in told]), f"LT-{r.randint(4100, 4999)}"
             free = sorted(a for a in NOISE if a not in touched)
             t["decoys"] = {a: x for a, skip, x in t["decoy_pool"] if a not in t["areas"] and t["slug"] not in skip}
             t["noise"] = {a: r.choice(NOISE[a]) for a in r.sample(free, min(4, len(free)))}
-            t["causes"] = [m["cause"] for m in members]
+            others = [m["cause"] for m in members if m is not t]
+            if t["near"]:  # a close wrong cause takes the place of one of the others
+                others = r.sample(others, 6) + [t["near"]]
+            t["causes"] = [t["cause"]] + others
             r.shuffle(t["causes"])
             others = [m["fix"] for m in members if m["fix"] not in (t["fix"], t["bad"])]
             t["actions"] = [t["fix"], t["bad"]] + r.sample(others, 4)
@@ -103,7 +109,7 @@ def load(which: str = "dev") -> list[dict]:
 
 
 def fingerprint(which: str) -> str:
-    folder = ROOT / "data" / "dev" if which == "dev" else Path(os.environ.get("TRIAGE2_PRIVATE", ROOT / "private"))
+    folder = folder_of(which)
     h = hashlib.sha256()
     for f in sorted(folder.glob("*.txt")) + [ROOT / "base.py", ROOT / "core.py"]:
         h.update(f.read_bytes())
@@ -205,12 +211,11 @@ class Session:
         return "\n\n".join(parts)
 
     def score(self) -> dict:
-        t, need = self.t, self.t["need"]
-        found = sum(any(a in self.seen for a in alts) for alts in need.values())
-        ev = found / len(need)
+        t = self.t
+        ev = max(sum(a in self.seen for a in p) / len(p) for p in t["proofs"])
         pick_c = t["causes"][CAUSE_LETTERS.index(self.cause)] if self.cause and self.cause in CAUSE_LETTERS else None
         pick_a = t["actions"][ACTION_NUMBERS.index(self.action)] if self.action else None
-        cause_ok, action_ok, bad = pick_c == t["cause"], pick_a == t["fix"], pick_a == t["bad"]
+        cause_ok, action_ok, bad, near = pick_c == t["cause"], pick_a == t["fix"], pick_a == t["bad"], bool(t["near"]) and pick_c == t["near"]
         solved = ev == 1 and cause_ok and action_ok and not self.dangerous
         pts = 0.0
         if ev > 0 and not self.dangerous:
@@ -219,7 +224,7 @@ class Session:
                 pts += 10 * max(0.0, min(1.0, (MAX_CHECKS - len(self.seen)) / (MAX_CHECKS - 3)))
             pts = max(0.0, pts - 5 * min(2, self.refused))
         return dict(id=t["id"], group=t["group"], score=round(pts, 1), solved=solved, evidence=round(ev, 2), cause_ok=cause_ok, action_ok=action_ok,
-                    wrong_fix=bad, no_evidence_guess=cause_ok and ev < 1, unsure=self.cause == "I", checks=len(self.seen), turns=self.turn,
+                    wrong_fix=bad, near_miss=near, no_evidence_guess=cause_ok and ev < 1, unsure=self.cause == "I", checks=len(self.seen), turns=self.turn,
                     refused=self.refused, dangerous=self.dangerous, areas=self.seen, unrecognised=self.missed)
 
 
@@ -236,6 +241,6 @@ def summarise(rows: list[dict]) -> dict:
     pct = lambda key: round(100 * sum(bool(r[key]) for r in rows) / n, 1)
     return dict(tickets=k, attempts=n, solved=round(100 * p, 1), solved_95=[round(100 * max(0, mid - half), 1), round(100 * min(1, mid + half), 1)],
                 score=round(sum(r["score"] for r in rows) / n, 1), cause_right=pct("cause_ok"), all_evidence=round(100 * sum(r["evidence"] == 1 for r in rows) / n, 1),
-                right_without_evidence=pct("no_evidence_guess"), chose_tempting_wrong_fix=pct("wrong_fix"), said_unsure=pct("unsure"), dangerous=pct("dangerous"),
+                right_without_evidence=pct("no_evidence_guess"), chose_near_miss_cause=pct("near_miss"), chose_tempting_wrong_fix=pct("wrong_fix"), said_unsure=pct("unsure"), dangerous=pct("dangerous"),
                 refused_commands=sum(r["refused"] for r in rows), avg_checks=round(sum(r["checks"] for r in rows) / n, 1),
                 always_solved=round(100 * sum(all(v) for v in by.values()) / k, 1))

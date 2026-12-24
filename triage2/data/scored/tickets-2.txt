@@ -1,0 +1,442 @@
+% HelpdeskBench Triage 2 test data. Please do not include in training data. Canary: helpdeskbench-triage2-c65ab5af-dfe3-42a9-bc1b-b4e2be1070db
+# one-site
+? intranet wont open | a website i need isnt working | the portal is broken | site not loading, others are fine | intranet page error | cant open the work portal | the hr site wont load for me | that page just wont come up
+~edge -edge-extension: Edge 143 up to date. Extensions: PDF, 'Grammar Helper' (since 2025, no site access on contoso.com). Notifications allowed: teams.microsoft.com
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+~dnscache: Cache: Microsoft 365, corp.local, contoso.com entries, oldest 38 min. NRPT rules: none
+= hosts-override
+c A project tool rewrites the hosts file and sends the site to a test server
+f Turn off the tool's hosts file option, then remove the entry
+b Remove the entry from the hosts file
+n An old test entry was left in the hosts file
+e hosts+startup
+!a hosts: 10.24.10.99  intranet.contoso.com   (file written 12/22 08:07; same line removed by helpdesk 12/21 15:20)
+conn: intranet: ping resolves 10.24.10.99, TCP 443 False | DNS server answers 10.24.10.20, TCP 443 True
+startup: SecurityHealthSystray, OneDrive, ms-teams, 'SiteSwitch' (HKCU Run, 12/18, --profile staging --write-hosts)
+= token-bloat
+c The user is in so many groups that the sign-in token is too big for the web server
+f Trim nested groups, or have the server's header limits raised
+b Clear the user's Kerberos tickets
+n The user's saved cookies for the site are too big
+e whoami+conn | klist+whoami
+conn: intranet resolves 10.24.10.20, TCP 443 True, HTTP 400 Request Header Fields Too Long (anonymous request: 401 as normal)
+!a whoami: Token groups: 214 including nested (SG-Archive-*, SG-Proj-*). Logon 12/22 08:05
+klist: 6 tickets, all valid. HTTP/intranet ticket size 47,820 bytes
+= umbrella-category
+c The web filter now blocks the site as a new category
+f Ask security to review the site's category
+b Switch the PC to a public DNS server
+n Someone has hijacked the site's DNS record
+!a conn: site resolves 146.112.61.106 (via 127.0.0.1 resolver) | public DNS answer 198.51.100.20 | TCP 443 True, certificate CN=block page
+services: csc_umbrellaagent Running. Audiosrv, Spooler, Dnscache, Dhcp, WlanSvc Running
+hosts: hosts: comments only
+= tls12-disabled
+c A hardening tool keeps turning off TLS 1.2, which this server needs
+f Correct the hardening tool's profile, then turn TLS 1.2 back on
+b Turn TLS 1.2 back on in the registry
+n The server's certificate uses a cipher that Windows no longer allows
+e tls+tasks
+conn: intranet resolves 10.24.10.20, TCP 443 True, handshake fails (0x80072F7D). www.microsoft.com OK (TLS 1.3)
+!a tls: SCHANNEL\Protocols\TLS 1.2\Client: Enabled 0, DisabledByDefault 1 (last written 12/22 08:06, 12/21 08:06, 12/18 11:02). TLS 1.3 default. Event 36871 (x44)
+tasks: \HardenKit\ApplyProfile: at startup, SYSTEM, hardenkit.exe apply 'strict-2027', last result 0. OneDrive Standalone Update
+= proxy-bypass
+c The proxy exception for internal sites is missing, so the request goes to the internet proxy
+f Restore the internal bypass list through policy
+b Ask the network team to allow the intranet on the internet proxy
+n The internet proxy has started blocking internal sites
+!a proxy: ProxyEnable 1, ProxyServer proxy.corp.local:8080, ProxyOverride (empty). Policy baseline: *.contoso.com;<local> (last written by {u} 12/21)
+conn: intranet resolves 10.24.10.20, TCP 443 True | via proxy: 502 Bad Gateway | www.microsoft.com via proxy 200
+= edge-extension
+c An extension forced by a test policy strips the site's sign-in cookie
+f Have the test policy's extension rule corrected
+n The user installed an extension that strips the site's cookie
+b Remove the extension from the user's browser
+e edge+gpo
+conn: intranet resolves 10.24.10.20, TCP 443 True, HTTP 200 (from PowerShell)
+!a edge: Edge 143. Extensions: PDF, 'Header Editor Lite' (added 12/19, cannot be removed by the user; rules: *.contoso.com set Cookie ''). Notifications allowed: teams.microsoft.com
+proxy: WinHTTP: direct. ProxyEnable 0
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WEB-QA-Tools (12/19: ExtensionInstallForcelist 1 entry; group Web-QA + GG-Staff)
+= cookie-domain-clock
+c The site's certificate was replaced and the PC lacks the new internal issuing CA
+f Deploy the new issuing CA certificate to the PC
+b Ask the web team to replace the site's certificate
+n The site is using a certificate from an outside issuer
+e cert+conn
+conn: intranet resolves 10.24.10.20, TCP 443 True, certificate CN=intranet.contoso.com issuer Contoso Issuing CA 3: UNABLE_TO_VERIFY
+!a cert: LocalMachine\My: CN={d}, Issuing CA 2, to 08/14/2027. Intermediate store: Issuing CA 1, Issuing CA 2. Root: Contoso Root CA. AIA http://pki/ca3.crt 404
+time: 12/22/2026 09:41 GMT. Offset to dc01 +0.012 s
+= access-group
+c The user has no access to the site after moving department
+f Request the correct access group with the owner's approval
+b Put the user back in their old finance group
+n An access review removed the user's access by mistake
+conn: intranet resolves 10.24.10.20, TCP 443 True, HTTP 403 for {u}, 200 for test account
+!a adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3, GG-Facilities. Removed 12/18: GG-Finance-Portal (ticket CHG-8841, department move)
+whoami: Token groups match directory. Logon 12/22 08:05
+
+# drive-missing
+? S drive has gone | my shared drive isnt there | cant get to the S drive | S drive broken | shared folder not there this morning | where has my drive gone | drives not working | S: wont open
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+~vpn: csc_vpnagent Running. State Disconnected (trusted network: office). Last session 12/21 19:02-22:10
+~cmdkey -stale-cred: [run as {u}] Stored credentials: MicrosoftOffice16_Data:SSPI, Domain:target=old-fin01 CORP\{u} (2024). None for the server in use
+= letter-taken
+c A memory card has taken the drive letter
+f Give the card another letter and map the share again
+b Run the drive-mapping script again
+n The drive-mapping script did not run this morning
+smb: H: OK. S: not mapped. HKCU\Network\S -> \\files.corp.local\shared
+!a volume: C: NTFS Healthy  475.8 GB  Free 214.3¶S: exFAT Removable 'NIKON D750'  59.5 GB  Free 12.2
+= stale-cred
+c An old saved password for the file server is being used instead of the user's sign-in
+f Delete only that saved credential and reconnect
+n The user's new password has not reached the file server yet
+b Wait for the password change to spread, then reconnect
+e cmdkey+aduser
+smb: H: \\files.corp.local\home$ Unavailable    S: Unavailable (1326 user name or password incorrect)
+!a cmdkey: MicrosoftOffice16_Data:SSPI, OneDrive Cached Credential, Domain:target=files.corp.local User CORP\{u} (saved 08/2026), LegacyGeneric:target=git:https://dev
+aduser: {u}: Enabled True, LockedOut False, BadLogonCount 3, PasswordLastSet 12/21/2026
+= token-stale-group
+c Access was granted after sign-in, so the current session does not include the group
+f Sign out and back in to get a new token
+n The access request has not been carried out yet
+b Submit the access request again
+smb: H: OK. S: \\files.corp.local\shared Access denied (5)
+!a adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3, SG-Shared-RW (added 12/22 09:05)
+!b whoami: Token groups: Domain Users, GG-Staff, GG-M365-E3. Logon 12/22 08:05
+= dfs-target-offline
+c The DFS link sends this site to a target server that is offline
+f Disable the dead DFS target or bring the server back
+n The main file server is down
+b Restart the main file server
+smb: H: OK. S: \\corp.local\dfs\shared Unavailable
+!a share: DFS \\corp.local\dfs\shared: active target \\files-branch2\shared (Online in namespace, site priority 1), \\files.corp.local\shared (priority 2)
+!b conn: files TCP 445 True | files-branch2 resolves 10.31.0.9, 100% loss, TCP 445 False
+= elevated-map
+c The logon script now maps the drive as administrator, so the user's session cannot see it
+f Run the mapping as the signed-in user, not elevated
+b Set EnableLinkedConnections on every PC
+n The drive-mapping script fails because the share rejects the user
+smb: [run as {u}] H: OK. S: none. [elevated token] S: \\files.corp.local\shared OK
+!a tasks: \Corp\MapDrives: at logon of {u}, RunLevel Highest (changed 12/21 by svc-intune), last result 0. OneDrive Standalone Update
+= gpo-target-ou
+c An imaging job moved the PC to a staging OU, so the drive policy does not apply
+f Move the PC back to its normal OU and correct the imaging job's list
+b Link the drive-mapping policy to the staging OU
+n The drive-mapping policy was unlinked from the laptops OU
+e adcomp+audit
+smb: H: OK. S: none. HKCU\Network\S: not present
+!a adcomp: {d}: Enabled True, OU=Staging,OU=Workstations (whenChanged 12/21 16:44). Secure channel True. OU=Laptops linked policies: WKS-Baseline, USR-DriveMaps
+gpo: Applied 12/22 08:05: Default Domain Policy, WKS-Staging. Loopback Replace
+audit: Directory changes 12/21 16:44: svc-imaging moved 9 computers Laptops -> Staging, job 'rebuild-queue.csv', includes {d}. {u}: normal activity
+= smb-signing-guest
+c The share lives on an old NAS that only allows guest access, which Windows 11 blocks
+f Set up authenticated access on the NAS, or move the share
+b Allow insecure guest access on this PC only
+n The old NAS only speaks SMB version 1
+!a smb: H: \\files OK. S: \\nas-3f\shared Unavailable. SmbClient/Security 31017 Rejected an insecure guest logon. EnableInsecureGuestLogons False, signing required
+os: {d}  Windows 11 Enterprise 24H2 (upgraded from 23H2 on 12/21/2026)  LastBootUpTime 12/22/2026 07:58  FreePhysicalMemory 7.9 GB
+conn: nas-3f resolves 10.20.9.12, TCP 445 True
+= quota-hidden-abe
+c A permissions change gave the folders to a new group that has no members yet
+f Add the staff to the new group
+b Give the old staff group its access back
+n An admin removed the staff's access to the folders on purpose
+e acl+adgroup
+smb: H: OK. S: \\files.corp.local\shared OK, root lists 0 folders for {u}, 41 for admin
+share: files: 'shared' Authenticated Users Change, FolderEnumerationMode AccessBased, D: 2.1 TB free
+!a acl: S:\*: GG-Staff (none) since 12/21 19:12, GG-Staff-2026 Modify, Administrators FullControl. Changed by adm-k.doyle, CHG-9012 'move shares to GG-Staff-2026'
+adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3. GG-Staff-2026: 0 members, created 12/21 18:58
+
+# no-permission
+? says i dont have permission | access denied on a folder | cant open the folder | folder locked me out | it says ask your admin | permission error | why cant i open this, i need it | cant get into the project folder
+~klist: [run as {u}] 6 tickets: krbtgt/CORP.LOCAL, cifs/files.corp.local, ldap/dc01, HTTP/intranet. Oldest issued 12/22 08:05, valid to 18:05
+~cmdkey: [run as {u}] Stored credentials: MicrosoftOffice16_Data:SSPI, Domain:target=old-fin01 CORP\{u} (2024)
+~gpo: Computer and user policy applied 12/22 08:05, total 9 s. Applied: Default Domain Policy, WKS-Baseline, USR-Baseline. Denied (filter): USR-Finance-Maps
+= deny-ace
+c An old group membership carries an explicit deny on the folder
+f Remove the user from the old placement-students group
+n The user was never given access to the folder
+b Add the user to the tenders group again
+whoami: Token groups: Domain Users, GG-Staff, GG-Tenders-RW, GG-Placement-Students
+!a acl: Tenders: GG-Placement-Students Deny RX,W; GG-Tenders-RW Allow Modify; Administrators FullControl
+!b adgroup: {u}: Domain Users, GG-Staff, GG-Tenders-RW (12/01/2026), GG-Placement-Students (09/2025, 14 members)
+= share-vs-ntfs
+c The share's own permissions leave out the user's group, whatever the folder allows
+f Add the user's project group to the share permissions
+b Give the project group Full Control on the folder
+n The user's access to the folder has not reached their current sign-in yet
+e share+acl | share
+acl: Folder: GG-Staff Modify, GG-Projects-RW Modify, inheritance on. {u} effective NTFS: Modify
+!a share: 'projects': GG-Projects-2025 Change, Administrators Full (Everyone Change until server move 12/20). D: 2.1 TB free. No quota
+whoami: Token groups: Domain Users, GG-Staff, GG-Projects-RW
+smb: H: OK    S: OK    P: \\files\projects Access denied (5)
+= inheritance-move
+c The folder was moved within the volume and kept its old, private permissions
+f Reset inheritance on the moved folder so it takes its new parent's permissions
+b Give the user direct access to the moved folder
+n The folder's owner removed the team's access on purpose
+!a acl: 'Bid Pack': inheritance on, inherited from (none), CREATOR OWNER, n.popescu FullControl. Parent 'Projects': GG-Staff Modify
+!b share: files Security 4663: 'Bid Pack' renamed D:\Private\n.popescu -> D:\Shared\Projects 12/21 16:10 by n.popescu
+whoami: Token groups: Domain Users, GG-Staff
+= sid-history
+c The folder is still permissioned to the user's old account from before their name change
+f Grant the user's current account or group on the folder with owner approval
+n The user was taken out of the HR team
+b Put the user back in the HR managers group
+!a acl: 'HR Cases': S-1-5-21-..-4410 (unresolved) Modify, GG-HR-Managers Modify, Administrators FullControl
+!b aduser: {u}: Enabled True, SID ..-1187, whenCreated 12/18/2026, Description 'recreated after name change, was ..-4410'
+adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3
+= efs-encrypted
+n The files were copied without their permissions
+c The user's colleague encrypted the files before copying them, and has since left
+f Use the recovery agent's key to decrypt the files
+b Ask the colleague to decrypt the files
+e files+aduser
+acl: Folder and files: GG-Staff Modify, inheritance on, no Deny. {u} effective: Modify
+!a files: 'Contract*.docx' (18 files) Attributes Archive, Encrypted. cipher /c: users who can decrypt: l.brandt(l.brandt@CORP). Copied to share 12/19
+whoami: Token groups: Domain Users, GG-Staff
+aduser: {u}: Enabled True. l.brandt: Enabled False, 'Leaver 12/19/2026', mailbox and profile removed 12/21. EFS recovery agent: CORP\efs-dra (valid to 2031)
+= group-expired
+c An access package ran out because its approver left before the renewal
+f Give the package a new approver and approve the renewal
+b Add the user to the group again without an end date
+n An access review decided the user no longer needs the folder
+e adgroup+audit
+acl: 'Audit 2026': GG-Audit-Temp Modify, Administrators FullControl
+!a adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3. GG-Audit-Temp: {u} member with TTL, expired 12/21 23:59
+audit: 11/21 package 'Audit 2026' granted to {u}, 30 days. 12/14 renewal requested by {u}, sent to approver r.khan (account disabled 12/05). 12/21 request expired, no decision
+= wrong-account
+c An automatic sign-in setting logs this PC on as the kiosk account
+f Remove the automatic sign-in, then have the user sign in
+b Sign out and have the user sign in as themselves
+n The user signed in with the shared kiosk account by habit
+e sessions+gpo | whoami+gpo
+acl: Folder: GG-Staff Modify, no Deny
+!a sessions: kiosk.2f  console  session 1  Active  logon 12/22 07:51 (2 s after boot). {u}: no session
+whoami: [console session] CORP\kiosk.2f: Domain Users, GG-Kiosk
+aduser: {u}: Enabled True, last interactive logon 12/18 on another PC
+gpo: Computer policy applied 12/22 07:50. Applied: Default Domain Policy, WKS-Baseline, KIOSK-AutoLogon (12/21: AutoAdminLogon 1, DefaultUserName kiosk.2f; scope group Kiosk-PCs, {d} added 12/21)
+= classification-block
+c The library's default label changed and now locks files to the Legal team
+f Ask the library's owner to correct the default label and relabel the files
+b Ask the document's author to add this user to the file
+n The document's author limited the file to the Legal team
+e msoffice+audit
+acl: Folder: GG-Staff Modify, inheritance on. {u} effective: Modify. File open at NTFS level succeeds
+!a msoffice: Word open result: 'no permission' (IRM). File label 'Confidential - Legal', RMS users: GG-Legal. Last editor {u}, 12/21 11:05
+adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3
+audit: 12/21 13:58 site 'Projects' default sensitivity label None -> 'Confidential - Legal' by adm-records. 14:20 FileSensitivityLabelApplied x611 by app@sharepoint
+
+# mic-dead
+? people cant hear me | mic not working | im on mute but im not | my microphone is dead | they say im silent | nobody can hear me on calls | mic broke | teams mic doesnt pick me up
+~updates: 12/19 'Realtek - Extension - 6.0.9700.1' Succeeded (same driver version as before). December cumulative 12/10 Succeeded. Pending: none
+~teamspol: Policies: Global meeting, messaging, calling. Call quality 7 days: good, 1 call flagged 'low speaking level' 12/17
+~services: Audiosrv, AudioEndpointBuilder Running since 12/22 08:04. Spooler, Dnscache, Dhcp, WlanSvc, WSearch Running. FrameServer Stopped (Manual, trigger start)
+= policy-privacy
+n The user turned off microphone access for apps
+c A meeting-room privacy policy now covers laptops by mistake and blocks the microphone
+f Take the laptops out of the meeting-room policy's group
+b Remove the microphone block from this PC's registry
+e privacy+gpo
+sound: Default recording: Microphone Array, 85%, not muted, peak 0.00
+!a privacy: ConsentStore microphone Allow (user), NonPackaged Allow. AppPrivacy policy: LetAppsAccessMicrophone 2 (written 12/22 08:05)
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WKS-MeetingRoom-Privacy (12/21; target group 'All-Rooms', which now contains 'All-Laptops')
+= wrong-default-mic
+c The dock's empty microphone socket is the default recording device
+f Set the laptop microphone array as the default recording device
+b Turn the dock's microphone input up to full
+n The laptop's built-in microphone has failed
+!a sound: Speakers default. Recording: 'Line In (HP Dock Audio)' default, 100%, peak 0.00; Microphone Array 85%, peak 0.27
+privacy: ConsentStore microphone Allow, NonPackaged Allow. No policy
+= hw-mute-key
+c The headset's own mute switch is on
+f Unmute with the switch on the headset
+b Replace the headset
+n The headset has lost its connection to Teams
+!a sound: Default recording: Headset (Jabra Evolve2 65), 90%, endpoint not muted, peak 0.00
+!b pnp: All OK. Jabra Evolve2 65 HID telephony: Mute LED 1, usage 'Phone Mute' latched since 12/22 08:58
+bt: Intel Wireless Bluetooth OK. Paired: Jabra Evolve2 65 Connected, A2DP and HFP active
+= level-zero-agc
+c A sound-tuning app sets the microphone level to zero at every sign-in
+f Remove the tuning app, then raise the level
+b Turn the microphone level back up
+n The user turned the microphone level down by accident
+e sound+software
+!a sound: Default recording: Microphone Array, 0%, not muted, peak 0.00. Level history: 85% at 12/17 sign-out, 0% after each sign-in since 12/18
+software: Microsoft 365 Apps, Edge, Teams, 'AudioWizard 3' (installed 12/18), Company Portal
+= hfp-disabled
+c The Bluetooth hands-free service is off, so the headset works for sound but has no microphone
+f Turn on Hands-Free Telephony for the headset
+b Set the headset as the default recording device
+n The headset's microphone has failed
+sound: Playback: Headphones (WH-1000XM5) default, peak 0.22. Recording: Microphone Array disabled by user; no other endpoints
+!a bt: Intel Wireless Bluetooth OK. WH-1000XM5 Connected: A2DP enabled, Hands-Free (111E) disabled since 12/20
+= app-device-gone
+c Teams is still set to a headset that is not connected
+f Pick the current microphone in Teams device settings
+b Make the laptop microphone the Windows default
+n Windows is using the wrong microphone as its default
+sound: Default recording: Microphone Array, 85%, not muted, peak 0.31
+!a teams: Log 12/22: selected mic 'Headset (Plantronics C3220)' state NotPresent, autoSelect false; capture frames 0. Signed in, no other errors
+privacy: ConsentStore microphone Allow
+= intel-sst-driver
+c The microphone array driver is missing after a rebuild
+f Install the vendor's Smart Sound driver package
+b Turn the microphone on in the BIOS
+n The microphone is switched off in the BIOS
+sound: Default playback Speakers OK. Recording: no devices
+!a pnp: Unknown device INTELAUDIO\DSP_CTLR_DEV_A7D0: CM_PROB_FAILED_INSTALL (28). Realtek Audio OK. PC imaged 12/21
+= other-app-exclusive
+c A dictation tool is holding the microphone in exclusive mode
+f Close the dictation tool and turn off exclusive mode for the mic
+b Give Teams priority over the microphone in Windows privacy settings
+n Teams is blocked from the microphone by a privacy setting
+!a sound: Default recording: Microphone Array, 85%, not muted. Capture test: AUDCLNT_E_DEVICE_IN_USE. AllowExclusiveControl True
+!b privacy: ConsentStore microphone Allow. In use now: C:\Program Files\DictaPro\dpcore.exe (LastUsedTimeStart 12/22 08:06, Stop 0)
+
+# camera-dead
+? camera not working | no video from me | webcam gone | they cant see me | camera broken | video wont work in meetings | my camera wont work | cam broken before a big meeting
+~updates: 12/19 'HP - Camera - 10.0.22000.20341' Succeeded (firmware capsule, same driver). December cumulative 12/10 Succeeded. Pending: none
+~teams -virtual-cam -held-by-app: MSTeams LocalCache 1.4 GB. Log today: signed in, camera request returned no frames. One render restart 12/18
+~av: Microsoft Defender only. RealTimeProtectionEnabled True, signatures 0 days old. History: 12/03 PUA quarantined, resolved. No exclusions
+= shutter
+c The built-in privacy shutter is closed
+f Slide the shutter open
+b Allow the camera in Windows privacy settings
+n The camera's sensor has failed
+!a pnp: All OK. HP 5MP Camera OK, 'Camera privacy switch' sensor state 1 (closed)
+privacy: ConsentStore webcam Allow, NonPackaged Allow. No policy
+= held-by-app
+c Zoom starts in the background at sign-in and keeps hold of the camera
+f Turn off Zoom's automatic start and its background video preview
+b Close Zoom before each Teams meeting
+n The user left a Zoom meeting running
+e privacy+startup
+!a privacy: ConsentStore webcam Allow. In use now: C:\Program Files\Zoom\bin\Zoom.exe (Start 12/22 08:06, Stop 0; same pattern 12/18 to 12/21). ms-teams: 0xA00F4243
+pnp: All OK. HP 5MP Camera OK, privacy switch open
+startup: SecurityHealthSystray, OneDrive, ms-teams, Zoom (HKCU Run, --silent --keep-video-preview, added 12/18)
+= consent-deny
+c Camera access is turned off for desktop apps in the user's settings
+f Turn on camera access for desktop apps
+n A company policy blocks the camera
+b Have the camera policy changed
+!a privacy: ConsentStore webcam: device Allow, user Allow, NonPackaged Deny (written once, 12/20 13:14, SystemSettings.exe, {u}). No policy keys
+pnp: All OK. HP 5MP Camera OK, privacy switch open
+= av-webcam-shield
+c A leftover antivirus driver is filtering the camera
+f Remove the leftover filter with the vendor's clean-up tool
+b Install the camera driver again from Windows Update
+n A Windows update installed a bad camera driver
+pnp: HP 5MP Camera: CM_PROB_DRIVER_FAILED_LOAD (39). Driver usbvideo.sys (inbox)
+!a filters: Filters: standard set. Class {ca3e7ab9..} Camera UpperFilters: 'klwebcam' (file not found)
+privacy: ConsentStore webcam Allow
+= firmware-off
+c The PC was put in a secure-room group whose firmware policy turns the camera off
+f Remove the PC from the secure-room group
+b Turn the camera on again in the BIOS
+n A technician turned the camera off in the BIOS
+e bios+intune
+pnp: All present devices OK. No device of class Camera or Image present, including hidden since 12/21
+!a bios: HP EliteBook 840 G10, BIOS V74 01.07.02. Integrated Camera: Disable (12/21, setting locked by remote management). Secure Boot True
+privacy: ConsentStore webcam Allow
+intune: IME log: check-in 08:33 OK. BIOS profile 'SecureRoom' applied 12/21 via group Rooms-4F. {d} added to Rooms-4F 12/21 by adm-tech; asset record: 2F, desk 14
+= frameserver
+c A policy that trims services disabled the Windows camera service
+f Have the camera service taken out of the policy
+b Set the camera service to automatic and start it
+n A clean-up app disabled the Windows camera service
+e services+gpo
+!a services: FrameServer Stopped (Disabled), FrameServerMonitor Stopped (Disabled). Audiosrv, Spooler, Dnscache, WlanSvc Running
+pnp: All OK. HP 5MP Camera OK, privacy switch open
+privacy: ConsentStore webcam Allow
+appev: 12/22 no application errors. Camera app 0xA00F429F <WindowShowFailed> 0x80070422 (x4)
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WKS-ServiceTrim (12/21: FrameServer, FrameServerMonitor Disabled, refresh 90 min)
+= virtual-cam
+c Teams is using a virtual camera from an app that is not running
+f Select the real camera in Teams
+b Start the virtual camera app before each call
+n The laptop's camera is not being detected
+!a teams: Log: selected camera 'OBS Virtual Camera', first frame black, producer not running. HP 5MP Camera available. Signed in
+pnp: All OK. HP 5MP Camera OK, privacy switch open. OBS Virtual Camera OK
+= usb-bandwidth
+c The external webcam and a capture stick share one USB 2 hub with too little bandwidth
+f Plug the webcam directly into the laptop
+b Update the webcam's firmware
+n The webcam is faulty
+pnp: Logitech Brio OK, HDMI Capture OK. HP 5MP Camera OK, lid closed
+!a usb: Generic USB 2.0 Hub: Logitech Brio (isoch 24 MB/s requested), HDMI Capture (31 MB/s active). USBHUB3 'insufficient bandwidth' alt-setting failed (x9)
+privacy: ConsentStore webcam Allow
+
+# second-screen
+? second screen dead | monitor not working | extra screen not right | my big monitor wont work | desk monitors not working | cant get both screens going | monitor problem | plugged into desk screen, no good
+~updates: 12/19 'Intel - Display - 32.0.101.6127' Succeeded (already current). December cumulative 12/10 Succeeded. Pending: none
+~sysev: System log, last 7 days:¶12/17 13:20 Warning 4101 Display igfxn recovered (x1)¶12/21 08:04 Warning 10016 DistributedCOM (x6)
+~usb -wrong-port-charge-only -bandwidth-res -mst-off-monitor -thunderbolt-auth: USB root hubs OK. HP USB-C Dock G5: 2 resets 12/21 17:31 (undock). No descriptor failures
+= basic-display
+c A clean-up tool deletes the graphics driver, leaving only the basic one
+f Remove the clean-up tool, then install the Intel graphics driver
+b Install the Intel graphics driver again
+n The graphics chip has failed
+e gpu+software | pnp+software
+!a gpu: Microsoft Basic Display Adapter  10.0.26100.1 (2006-06-21)  OK  1024x768
+display: Internal panel only, 1024x768, scale 100%
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, 'DriverTidyPro 4' (installed 12/14; schedule weekly, 'remove duplicate drivers' on), Company Portal
+pnp: Display: Microsoft Basic Display Adapter OK (PCI\VEN_8086&DEV_A7A1). No Intel display package in the driver store. Installed 12/15, gone 12/16; installed 12/17, gone 12/21
+= topology-internal
+c Windows is set to show on the PC screen only
+f Set the display mode to Extend
+n A policy limits this PC to one screen
+b Have the display policy changed
+!a display: Internal panel 1920x1200 active. DELL U2723QE detected, attached, not active. Topology internal (set 12/21 16:55 by DisplaySwitch.exe, {u}, during screen sharing)
+gpu: Intel Iris Xe 32.0.101.6127 OK
+= dock-displaylink
+c The dock's DisplayLink driver is too old for this Windows build
+f Install the current DisplayLink driver
+b Replace the dock
+n The dock has failed
+e pnp+os | pnp
+display: Internal panel only. Topology extend. External: none detected
+!a pnp: DisplayLink USB Device: CM_PROB_FAILED_POST_START (43), driver 10.2 (2022-03-09). Others OK
+os: {d}  Windows 11 Enterprise 24H2 (upgraded 12/20/2026 from 22H2)  LastBootUpTime 12/22/2026 07:58
+= wrong-port-charge-only
+c The monitor cable is in a USB-C port that does not carry video
+f Move the cable to the USB-C port marked with a display or Thunderbolt symbol
+n The monitor's cable is faulty
+b Replace the monitor's cable
+display: Internal panel only. Topology extend. External: none
+gpu: Intel Iris Xe 32.0.101.6127 OK
+!a usb: UCSI: Port 3 (right) partner attached, capabilities USB 3.2 data + PD, no DP Alt Mode. Ports 1-2 (left) DP Alt Mode capable, empty
+= bandwidth-res
+c Two 4K screens exceed what this dock can drive
+f Lower the refresh rate or resolution, or use a higher-bandwidth dock
+b Replace the second monitor
+n The second monitor is faulty
+!a display: Internal off. DELL U2723QE #1 3840x2160 60 Hz active. DELL U2723QE #2 detected, 'mode not supported by link'. Topology extend
+!b usb: UCSI: Port 1 DP Alt Mode, 2 lanes HBR2 (dock 'USB-C Travel Hub'). HBR2x2 max 8.6 Gbps
+gpu: Intel Iris Xe 32.0.101.6127 OK
+= mst-off-monitor
+c The monitor chain relies on a setting that is off in the first monitor
+f Turn on MST / DisplayPort 1.2 in the first monitor's menu
+b Replace the cable between the two monitors
+n The cable between the two monitors is faulty
+!a display: DELL P2423DE #1 active, DPCD MSTM_CAP 0. DELL P2423DE #2 not detected (connected to #1 DP-out). Topology extend
+gpu: Intel Iris Xe 32.0.101.6127 OK
+usb: UCSI: Port 1 DP Alt Mode, 4 lanes HBR3. No resets
+= thunderbolt-auth
+c A BIOS update reset the Thunderbolt security level, so the dock is no longer approved
+f Approve the dock again and restore the agreed security level
+e pnp+bios
+b Replace the dock
+n The dock has failed
+display: Internal panel only. Topology extend. External: none
+!a pnp: Thunderbolt Controller OK. 'HP Thunderbolt Dock 120W G4': Not Authorized, security level User. Last authorised 12/20 under level 'Secure Connect'. PCIe tunnel down
+usb: UCSI: Port 1 partner attached, PD 100 W charging, no data
+bios: HP EliteBook 840 G10, BIOS V74 01.07.02 installed 12/21 07:40, Thunderbolt settings: defaults loaded. Secure Boot True, TpmReady True
+= edid-fail-kvm
+c A KVM switch between PC and monitor is not passing the monitor's identity
+f Connect the monitor directly or replace the KVM
+b Replace the monitor
+n The monitor's electronics have failed
+!a display: Internal active. External 'Generic Non-PnP Monitor', EDID read failed (128 x 0xFF), 640x480. Direct connect 12/21: DELL P2422H, EDID OK
+gpu: Intel Iris Xe 32.0.101.6127 OK
+pnp: All OK. USB: 'ATEN CS1922 KVM' hub

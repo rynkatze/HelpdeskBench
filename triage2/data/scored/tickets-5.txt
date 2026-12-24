@@ -1,0 +1,461 @@
+% HelpdeskBench Triage 2 test data. Please do not include in training data. Canary: helpdeskbench-triage2-c65ab5af-dfe3-42a9-bc1b-b4e2be1070db
+# cant-login
+? it wont let me log in | cant sign in to my pc | login not working | computer says no when i log on | cant get on my laptop | login fails | cant get in this morning | stuck at the login screen
+~sysev: System log, last 7 days:¶12/22 08:03 Warning 5719 NETLOGON no domain controller at start-up (Wi-Fi not yet up)¶12/21 08:04 Warning 10016 DistributedCOM (x6)
+~bitlocker: C: ProtectionStatus On, FullyEncrypted, Tpm + RecoveryPassword (escrowed). Recovery key read 12/18 by adm-tech (routine audit)
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+= account-expired
+c The contractor account reached its end date
+f Extend the account once the manager confirms the contract
+b Reset the password and unlock the account
+n The account was locked after too many attempts
+!a aduser: {u}: Enabled True, LockedOut False, PasswordExpired False, AccountExpirationDate 12/22/2026 00:00, Description 'Contractor', Manager c.beaumont
+dclog: dc01 {u}: 4768 failure 0x12 (x4). No 4740
+= trust-broken
+c Another PC was built with the same name, which broke this PC's trust with the domain
+f Rename the other PC, then repair this PC's trust
+b Repair this PC's trust with the domain
+n This PC was off the network too long and its domain password expired
+e adcomp+dclog | dclog
+!a adcomp: {d}: Enabled True, PasswordLastSet 12/21/2026 23:14. Secure channel False
+!b dclog: dc01: 5722 {d}$ authentication failed from 10.20.31.44 (x14). 12/21 23:14 password for {d}$ set from 10.20.40.7 (imaging subnet, new OS install). {u}: no failures
+aduser: {u}: Enabled True, LockedOut False, BadLogonCount 0
+= logon-workstations
+c The account is only allowed to sign in to other named PCs
+f Add this PC to the account's allowed list
+n The PC has been removed from the domain
+b Join the PC to the domain again
+!a aduser: {u}: Enabled True, LockedOut False, PasswordExpired False, LogonWorkstations LT-3310,LT-3311, LogonHours all
+dclog: dc01 {u}: 4776 failure 0xC0000070 (x5) from {d}
+= deny-right
+c A policy denies local sign-in to a group the user was added to
+f Correct the group membership or the policy
+n The user's account has been disabled
+b Create a new account for the user
+!a gpo: Applied: Default Domain Policy, WKS-Baseline, WKS-Tier. User rights: SeDenyInteractiveLogonRight = GG-ServiceAccounts
+!b adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3, GG-ServiceAccounts (added 12/21 by svc-hrsync)
+aduser: {u}: Enabled True, LockedOut False
+= cached-old-password
+c The PC is off the network and only knows the user's previous password
+f Connect to the VPN at the sign-in screen, or use the old password once
+b Reset the password again
+n The password reset did not go through
+!a aduser: {u}: Enabled True, LockedOut False, PasswordLastSet 12/21/2026 19:40 (self-service reset), PasswordExpired False
+!b conn: gateway 3 ms | 1.1.1.1 OK | dc01: name does not resolve | remote tool relay 443 True
+wifi: SSID SKY4F2  Signal 82%
+dclog: dc01 {u}: no attempts since 12/21 19:40
+= hello-tpm
+c Windows Hello's keys no longer match after a TPM reset
+f Sign in with the password and set the PIN up again
+n The user has forgotten their PIN
+b Reset the PIN from the sign-in screen
+!a bios: HP EliteBook 840 G10, BIOS V74. TPM: Ready, cleared 12/21 17:50 (firmware update). LockedOut False
+!b dsreg: AzureAdJoined YES, NgcSet YES, KeySignTest FAILED, AzureAdPrt NO. HelloForBusiness 5205 (x6)
+aduser: {u}: Enabled True, LockedOut False, BadLogonCount 0
+= disk-full-profile
+c The user's profile cannot load because its registry file is damaged
+f Restore the user's profile hive from backup, keeping the data
+b Remove the profile in system settings and let Windows make a new one
+n The user's account is not allowed to use this PC
+!a appev: 12/22 08:04 Error 1508 User Profile Service unable to load registry, 'configuration registry database is corrupt' C:\Users\{u}\ntuser.dat; 1502 (x5)
+profile: S-1-5-21-..-1187  C:\Users\{u}  State 0x204 not loaded. No .bak entry
+aduser: {u}: Enabled True, LockedOut False. Last logon 12/22 09:20 success
+dclog: dc01 {u}: 4768 success (x5)
+= logon-hours
+c The HR system set the wrong shift on the account, so sign-in is refused in the mornings
+f Have HR correct the shift record, then update the hours
+b Allow the account to sign in at any time
+n The user is trying to work outside their agreed shift
+e aduser+audit
+!a aduser: {u}: Enabled True, LockedOut False, PasswordExpired False, LogonHours Mon-Fri 13:00-22:00 UTC
+dclog: dc01 {u}: 4768 failure 0x12 / 4776 0xC000006F (x4)
+audit: 12/21 02:10 svc-hrsync set logonHours 'LATE' for {u} from HR record; previous 'DAY'. HR case 5521 (12/18): 'k.doyle to LATE from 12/21', employee number typed = {u}'s
+
+# lockouts
+? account keeps locking | locked out AGAIN | keep having to get my account unlocked | im locked out every hour | still getting locked out | why does it keep locking me | third lockout today | account locked and i didnt do anything
+~cmdkey -service-task -outlook-hybrid-basic: [run as {u}] Stored credentials: MicrosoftOffice16_Data:SSPI, OneDrive Cached Credential, Domain:target=old-fin01 CORP\{u} (2024; host retired, name does not resolve)
+~casmbx -phone-wifi: ActiveSync, OutlookMobile enabled. Devices: iPhone 15, last sync today 09:20 (modern auth); iPad, last sync 07/2026
+~tasks -service-task: Non-Microsoft tasks: OneDrive Standalone Update (0), '{u} month-end copy' (RunAs {u}, interactive only, no stored password, last run 11/30)
+= old-laptop
+c An old laptop still signs in with the previous password
+f Sign the account out on the old laptop and update its saved password
+b Block the old laptop at the firewall
+n Someone is guessing the user's password from inside the office
+aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 12/21/2026
+!a dclog: 4740 {u}: caller LT-OLD-007 (x9 since 12/21). 4776 from LT-OLD-007 every 5 min. {d}: successes only
+= mfp-scan
+c An office printer uses the user's old password to scan to folder
+f Put a service account in the printer's scan settings
+b Raise the lockout threshold
+n Someone is guessing the user's password from a meeting room
+aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 12/21/2026
+!a dclog: 4740 {u}: caller (blank). 4771 0x18 from 10.20.4.61 (x44). 
+!b conn: gateway 2 ms | 10.20.4.61 = mfp-floor3.corp.local, TCP 9100 True, 443 True (web: 'Scan to Folder' profiles) | dc01 TCP 445 True
+= service-task
+c A scheduled task on this PC runs with the user's old password
+f Give the task a service account
+b Unlock the account and update the task with the new password
+n Malware on this PC is trying old passwords
+e tasks | tasks+dclog
+aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 12/21/2026
+dclog: 4740 {u}: caller {d} (x7), on the hour. 4625 type 4, process svchost
+!a tasks: \Finance\NightlyExtract: RunAs CORP\{u}, stored password, hourly, last result 0x8007052E. OneDrive Standalone Update 0
+cmdkey: MicrosoftOffice16_Data:SSPI, OneDrive Cached Credential
+= cmdkey-stale
+c A saved credential on this PC holds the old password
+f Delete that one saved credential
+b Delete every stored credential on this PC
+n A mapped drive on another PC is using the old password
+e cmdkey | cmdkey+tasks
+aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 12/21/2026
+dclog: 4740 {u}: caller {d} (x7), irregular. 4625 type 3 to files.corp.local
+!a cmdkey: MicrosoftOffice16_Data:SSPI, Domain:target=files.corp.local CORP\{u} (saved 10/2026)
+tasks: Non-Microsoft: OneDrive Standalone Update, MicrosoftEdgeUpdate (0). None run as {u} with a stored password
+= phone-wifi
+c The user's phone keeps trying the office Wi-Fi with the old password
+f Update or forget the Wi-Fi password on the phone
+n The Wi-Fi sign-in server is rejecting every user
+b Restart the Wi-Fi sign-in server
+aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 12/21/2026
+!a dclog: 4740 {u}: caller NPS01 (x8). NPS 6273 reason 16, Calling-Station 5E-1A-..-77 (iPhone), SSID CORP-WIFI, PEAP. {d}: successes
+casmbx: ActiveSync OK. iPhone 15 last sync today 09:20 (modern auth)
+= spray-external
+c Someone outside is guessing the password through an exposed sign-in service
+f Escalate to security and block the source; protect that service with MFA
+b Reset the user's password
+n The user's old phone is signing in from abroad
+aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 11/14/2026
+!a dclog: 4740 caller ADFS01: {u} and 61 other users since 12/21 22:00. ADFS 411 from 45.155.91.0/24, 1 try per user per 20 min
+signins: Last 48 h: 58 successes GB, 0 risky successes
+= rdp-disconnected
+c A disconnected session on a server is still running with the old password
+f Sign the user out of the server session
+b Restart the server
+e sessions | dclog+sessions
+n A service on the server runs as this user
+aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 12/21/2026
+dclog: 4740 {u}: caller APP-SRV-04 (x9). 4776 from APP-SRV-04 every 15 min. {d}: successes
+!a sessions: {u} console Active on {d}. APP-SRV-04: {u} ID 7 Disc, idle 11 days, logon 12/11
+= outlook-hybrid-basic
+c Outlook on this PC tries the domain password against an external mailbox with the same name
+f Reconfigure the external mail account so it does not use the domain sign-in
+b Clear all credentials and disable NTLM
+n The user's old phone is using the wrong password
+aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 11/14/2026
+dclog: 4740 {u}: caller {d} (x9). 4625 type 3 LSASS, workstation name WORKGROUP, only while Outlook runs
+!a ost: Profile 'Outlook': {u}@contoso.com, and {u}@jv-partner.example (Exchange, added 12/20, domain-style sign-in prompt)
+cmdkey: MicrosoftOffice16_Data:SSPI, OneDrive Cached Credential
+
+# m365-signin
+? cant get into microsoft stuff | microsoft login not working | office sign in problem | sign in to outlook/teams is a pain today | something up with my work login online | microsoft sign in being weird | cant work, microsoft login again | login page trouble
+~cmdkey: [run as {u}] Stored credentials: MicrosoftOffice16_Data:SSPI (x3, two from 2025), OneDrive Cached Credential
+~time: 12/22/2026 09:41 GMT Standard Time (UTC+00:00). Offset to dc01.corp.local +0.8 s. Source dc01.corp.local
+~ca -signin-frequency-ca: CA policies: require MFA outside office, block legacy auth, require compliant device. 'Session controls pilot' (12/21): Report-only
+= old-phone
+c The Authenticator app is registered on a phone the user no longer has
+f Verify the user's identity, then remove the old phone and register the new one
+b Send the user a new sign-in prompt
+n The user is refusing sign-in prompts
+signins: 24 h: 14 failures 50074/500121 MFA not completed, office IP. Risk none
+!a mfa: Methods: Password, Microsoft Authenticator (iPhone 13, last used 12/18). No phone number, no other method
+casmbx: Devices: iPhone 16 Pro (first sync attempt 12/20, blocked pending sign-in); iPhone 13 last sync 12/18
+= noncompliant-bitlocker
+c A BIOS update left BitLocker suspended, so the PC counts as non-compliant
+f Resume BitLocker, then sync the PC
+b Mark the PC as compliant by hand
+n BitLocker was never set up on this PC
+e bitlocker | bitlocker+entradev
+signins: 24 h: 22 failures 53000 device not compliant. Risk none
+!a bitlocker: C: ProtectionStatus Off (suspended, RebootCount 0, since 12/19 BIOS update), FullyEncrypted, Tpm + RecoveryPassword
+entradev: {d}: Enabled True, isCompliant False ('Require encryption'), last check-in 08:31
+= prt-tls-clock
+c A policy still sends system traffic to a retired proxy, which blocks token renewal
+f Remove the old proxy from the policy
+b Reset the system proxy on this PC
+n Microsoft's sign-in service is blocked by the firewall
+e proxy+gpo
+!a dsreg: AzureAdJoined YES, DeviceAuthStatus SUCCESS, AzureAdPrt NO, attempt status 0x80072ee7
+!b proxy: WinHTTP: proxy-old.corp.local:3128 (written 12/22 08:05; reset to direct by helpdesk 12/21 15:10). User proxy: none
+conn: login.microsoftonline.com TCP 443 True | proxy-old: name does not exist
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WKS-Proxy-2024 (startup script: netsh winhttp set proxy proxy-old...)
+= device-disabled
+c A clean-up job disabled the PC because it reads an out-of-date sign-in record
+f Re-enable this PC and correct the clean-up job
+b Join the PC to Entra again
+n The PC was reported stolen and disabled
+e entradev+audit | audit+signins
+!a entradev: {d}: Enabled False, approximateLastSignIn 09/2026 (yet daily sign-ins by {u} to 12/20), owner {u}
+dsreg: AzureAdJoined YES, DeviceAuthStatus FAILED, device is either disabled or deleted, AzureAdPrt NO
+audit: 12/21 02:00 svc-devicecleanup disabled 38 devices, rule 'approximateLastSignIn older than 90 days'. 21 of them active this week
+= wam-plugin
+c The Windows sign-in component for work accounts is missing
+f Register the AAD Broker plugin package again
+b Remove the work account from Windows and add it again
+n The PC has lost its Entra registration
+!a appx: Microsoft.AAD.BrokerPlugin: not registered for {u}. MSTeams Ok, Company Portal Ok, StartMenu Ok
+dsreg: AzureAdJoined YES, DeviceAuthStatus SUCCESS, AzureAdPrt YES, WamDefaultSet ERROR (0x80070520)
+= signin-frequency-ca
+f Ask the policy owner to correct the sign-in frequency
+b Exclude this user from the hourly sign-in policy
+n The user's browser is deleting its cookies
+c A rule meant for admins now covers all staff and forces sign-in every hour
+signins: 24 h: 61 successes, 31 interrupts 70044 session expired by sign-in frequency. Risk none
+!a ca: 'Admin portals - hourly' (changed 12/21): users GG-Staff (was GG-Admins), apps All, signInFrequency 1 hour, On
+dsreg: AzureAdPrt YES, updated 08:06
+= risky-user
+c The account is blocked as high risk after its password leaked
+f Confirm with security, then do a secure password reset and revoke sessions
+n The user mistyped their password too often
+b Unlock the account
+!a signins: 24 h: 9 failures 53003/50053 blocked by risk policy. RiskLevel high, leakedCredentials 12/21 23:10. No risky success
+mfa: Methods: Password, Authenticator (iPhone 15), Phone
+= wrong-upn
+c The user's sign-in name changed and the PC still uses the old one
+f Sign out of Office and Windows accounts, then sign in with the new name
+n The user's account has been deleted
+b Restore the user's account from the recycle bin
+e license | signins+office
+!a license: AccountEnabled True, UPN {u}-hughes@contoso.com (changed 12/19), SPE_E3 Active
+office: x64, 16.0.19426, vNext licence user {u}@contoso.com, expired token. ClickToRunSvc Running
+signins: 24 h: 18 failures 50034 user {u}@contoso.com does not exist. Risk none
+
+# restarts-itself
+? pc keeps turning itself off | restarts on its own and i lose my work | laptop just dies | computer rebooted by itself again | keeps shutting down randomly | switched itself off in a meeting | came back to find it restarted | it turns off for no reason
+~updates -wu-active-hours -intune-wipe-reboot: December cumulative update 12/10 Succeeded, restarted 12/10 22:14 (outside active hours 08:00-18:00). Pending: none
+~thermal -overheat-shutdown: ThermalZone TZ00: 68 C (critical 105 C). Fan 3900 RPM, OK
+~bios: HP EliteBook 840 G9, BIOS U70 01.12.00 (2025-11-19), newer version available. Secure Boot True, TpmReady True, LockedOut False
+= bad-task
+c A mistimed scheduled task restarts the PC at lunchtime
+f Correct or disable that task
+b Ask the user to postpone restarts at lunchtime
+n A Windows update restarts the PC at lunchtime
+e tasks
+sysev: 12/16 to 12/21 12:30 daily 1074 User32 shutdown.exe on behalf of SYSTEM, Other (Unplanned). No 41, 6008
+!a tasks: \VendorTools\NightlyRestart: daily 12:30, shutdown.exe /r /f /t 0, description 'restart 00:30', Author CORP\svc-imaging
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/21/2026 12:31  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= weak-charger
+c The charger is too weak, so the battery runs flat while plugged in
+f Swap in the correct 65 W charger
+b Replace the battery
+n The battery is worn out
+sysev: 12/22 09:20, 12/21 15:02 Error 524 Kernel-Power Critical Battery Trigger Met; 42 sleep reason Battery (x5)
+!a battery: Battery 6%, PowerOnline True, Charging False, DischargeRate 11200 mW. Design 57000, Full 52100 mWh
+!b usb: UCSI: Port 1 PD contract 5 V / 3 A (15 W)
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/21/2026 08:04  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= worn-battery
+c The battery is worn out and drops from 40 percent to nothing
+f Replace the battery
+b Swap the charger
+n The charger is not supplying enough power
+e battery | battery+sysev
+!a battery: Battery 41%, AC online False, DesignedCapacity 57000, FullChargedCapacity 14100 mWh, CycleCount 1184. Report: 43% -> off, 38% -> off, 41% -> off
+sysev: 12/19 to 12/22 Critical 41 Kernel-Power, BugcheckCode 0, PowerButtonTimestamp 0 (x6); 6008 (x6)
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 08:44  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= overheat-shutdown
+c Blocked vents make the PC overheat and shut down, although its fan runs flat out
+f Clean the vents and heatsink
+b Replace the fan
+n The PC overheats and shuts down because its fan has stopped
+e sysev+thermal
+!a sysev: 12/19 to 12/22 Critical 86 Kernel-Power  shut down due to a critical thermal event, ACPI TZ00 (x5). No 1074
+thermal: TZ00: 88 C at idle (critical 105 C). Fan 5900 RPM (max), OK
+battery: Battery 97%, AC online True, Full 52800 mWh
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 09:06  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= wu-active-hours
+c A policy for night-shift PCs makes updates restart this one in the daytime
+f Take this PC out of the night-shift update policy
+b Set this PC's active hours to 08:00 to 18:00
+n The user kept postponing an update until it was forced
+e updates+gpo
+sysev: 12/21 11:10, 12/11 11:04 1074 TrustedInstaller / MoUsoCoreWorker, Operating System: Service pack (Planned)
+!a updates: December cumulative update 12/21 11:10 restart, first offered 12/21 10:40. ActiveHoursStart 18, ActiveHoursEnd 6 (managed by your organisation), ComplianceDeadline 0
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WKS-NightShift (group NightShift-PCs, {d} added 12/09 by svc-assets)
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/21/2026 11:14  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= intune-wipe-reboot
+c An app deployment is set to force a restart after each failed install
+f Change the app's restart behaviour and fix its install
+b Turn off automatic restarts on this PC
+n A Windows update keeps failing and restarting the PC
+sysev: 12/20 to 12/22 1074 msiexec / Microsoft.Management.Services.IntuneWindowsAgent, Application: Installation (x7)
+!a intune: IME log: 'CAD Toolkit 4.2' install exit 1603, device restart behavior 'force', retry (x7). Other apps Installed
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 08:36  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= psu-dock-surge
+c The dock cuts its power now and then, and the laptop has no working battery
+f Replace the dock's power supply and the dead battery
+n The laptop's mainboard is failing
+b Replace the laptop
+sysev: 12/18 to 12/22 Critical 41 Kernel-Power, BugcheckCode 0 (x5); 6008 (x5)
+!a battery: No battery detected (Win32_Battery returns nothing). AC online True. Report: battery 'not present' since 11/28
+!b usb: UCSI: Port 1 (HP Dock 120W): power role swap/hard reset at 12/22 09:02, 12/21 14:40, 12/20 11:15 (each 0-2 s before Event 41)
+thermal: TZ00: 49 C. Fan 2300 RPM, OK
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 09:03  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= hibernate-critical-wrong
+c An energy-saving script sets the PC to shut down on lid close and when idle
+f Remove the script's assignment, then restore the sleep settings
+b Change the lid and idle settings back to sleep
+n The user set the laptop to shut down when the lid closes
+e power+intune
+sysev: 12/19 to 12/22 Information 109/13 Kernel-Power/General orderly shutdown, initiated by power policy (x9). No 41, 1074 none
+!a power: Active scheme 'Energy Pledge': lid close action Shut down, idle action Shut down after 600 s, AC and DC. Scheme last activated 12/22 08:33, 12/21 08:31
+battery: Battery 88%, AC online True, Full 52800 mWh
+intune: IME log: check-in 08:33. Remediation 'Energy Pledge' (12/18, All-Laptops) runs at each check-in: powercfg /import, /setactive. 14 required apps Installed
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 08:51  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+
+# blue-screen
+? blue screen AGAIN | sad face screen | pc crashed with a blue screen | keeps bluescreening | got that :( screen | blue error and it restarted | crash with a qr code | blue screen twice today
+~updates -gpu-tdr: December cumulative update 12/10 Succeeded. 12/18 'Intel - System - Management Engine' Succeeded. Pending: none
+~thermal: ThermalZone TZ00: 71 C (critical 105 C). Fan 4100 RPM, OK
+~appev: Application log, last 7 days:¶12/20 Error 1000 msedge.exe (x1)¶12/19 Warning 1534 User Profile Service (x2)¶12/22 Information 1001 WER BlueScreen report queued (x1)
+= usb-nic
+b Replace the dock
+n The dock is faulty
+c A Windows reset put back a very old driver for the dock's network port
+f Install the current network driver for the dock
+e dump+pnp
+!a dump: 122226-01, 122126-01, 121926-01: 0xD1 DRIVER_IRQL_NOT_LESS_OR_EQUAL, IMAGE_NAME rtux64w10.sys (all three)
+pnp: All OK. Realtek USB GbE (dock) rtux64w10.sys 10.28 (2018), oem7.inf, installed 12/18 19:20. Newer package 10.70 (2026) removed 12/18 19:12. Intel Wi-Fi 23.110.0.5 (2026)
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 09:12  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= ram-fault
+c A memory module is faulty
+f Replace the failing memory module
+n A Windows update left a faulty driver
+b Uninstall the latest Windows update
+e sysev+dump | sysev
+!a dump: 122226-01 0x1A MEMORY_MANAGEMENT ntkrnlmp; 122126-01 0x50 win32kfull; 121926-01 0xC5 Ntfs; 121826-01 0x3B dxgkrnl
+!b sysev: 12/18 to 12/22 1001 BugCheck (x4); 47 WHEA-Logger corrected, Memory, DIMM A (x212)
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 08:47  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= ssd-timeouts
+c The SSD drops off the bus, taking Windows with it
+f Back up and replace the SSD
+b Run chkdsk /r
+n Windows system files are damaged
+e disk | dump+disk
+!a dump: 122226-01, 122126-01: 0x7A KERNEL_DATA_INPAGE_ERROR, 0xC000000E; 0xEF. One crash with no dump written
+!b disk: NVMe WDC SN530  Warning  Wear 71  Media errors 1,904  Unsafe shutdowns 61  Temperature 58
+sysev: 12/20 to 12/22 1001 BugCheck (x3); 11/129 stornvme reset (x41)
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 08:58  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= av-driver-conflict
+c Two security drivers are clashing
+f Remove the leftover old security product
+b Roll back Defender's latest platform update
+n A Defender update is faulty
+e dump+filters | dump+software
+!a dump: 122226-01, 122126-01, 122026-01: 0x139 KERNEL_SECURITY_CHECK_FAILURE, IMAGE_NAME frtsmon.sys, stack WdFilter -> frtsmon -> Ntfs
+!b filters: Filters: bindflt, CldFlt, frtsmon (Fortress, 2021), FileCrypt, luafv, WdFilter
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, Company Portal. Removed 12/19: 'Fortress Endpoint Security'
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 08:31  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= gpu-tdr
+c The NVIDIA driver released on 19 December is unstable
+f Roll back the NVIDIA driver
+b Book a repair for the graphics chip
+n The NVIDIA graphics chip is failing
+e dump+updates | dump+gpu
+!a dump: 122226-01, 122126-01, 121926-01: 0x116 VIDEO_TDR_FAILURE, IMAGE_NAME nvlddmkm.sys. First 12/19 20:52; none in the 14 months before
+gpu: Intel Iris Xe 32.0.101.6127 OK¶NVIDIA RTX A500 32.0.16.1088 OK
+updates: 12/10 December cumulative update. 12/19 'NVIDIA - Display - 32.0.16.1088' Succeeded (previous 32.0.15.8142)
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 09:17  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= driver-verifier
+c Driver Verifier was left on after testing
+f Turn off Driver Verifier and restart
+b Update the storage driver
+n The storage driver is faulty
+e dump | pnp
+!a dump: 122226-01 0xC4 DRIVER_VERIFIER_DETECTED_VIOLATION storport; 122126-01 0xC9 iaStorVD; 122026-01 0xC4 HpSmbFilter. VerifierLevel 0x209BB
+pnp: All OK. verifier /querysettings: all drivers, enabled 12/20 by adm-tech
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 08:22  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= bios-power-state
+c Old firmware mishandles sleep on this model
+f Update the BIOS to the current release
+b Turn off sleep for good
+n The dock's driver crashes when the PC wakes
+!a dump: 122226-01, 122126-01: 0x9F DRIVER_POWER_STATE_FAILURE, ACPI.sys / pci.sys, on resume (both within 5 s of wake)
+!b bios: HP EliteBook 840 G10, BIOS V74 01.01.05 (2023-04-12), Secure Boot True
+pnp: All OK. Drivers 2025 or newer
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 08:09  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+= vpn-ndis
+c A personal VPN app's network driver is crashing
+f Remove the personal VPN app
+n The company VPN client is crashing
+b Reinstall the Cisco VPN client
+e dump+software | dump+nic
+!a dump: 122226-01, 122126-01: 0x7E SYSTEM_THREAD_EXCEPTION_NOT_HANDLED, IMAGE_NAME fstap0901.sys, stack ndis -> fstap0901
+software: Microsoft 365 Apps, Edge, Teams, Cisco Secure Client 5.1, 'FreeShield VPN 2.2' (12/18), Company Portal
+nic: Wi-Fi AX211 Up 866 Mbps¶FreeShield TAP Adapter Up
+os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 09:01  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+
+# battery-bad
+? battery is rubbish | battery problems | battery isnt what it was | something wrong with my battery | battery never seems to be full | need a new battery i think | not getting enough battery to do my job | always out of battery
+~startup -caffeine: SecurityHealthSystray, OneDrive, ms-teams, Zoom, Spotify (paused), HPAudioSwitch
+~thermal: ThermalZone TZ00: 63 C (critical 105 C). Fan 3300 RPM, OK
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: 'Intel - Battery Firmware' (optional)
+= caffeine
+c The user added a keep-awake tool, so the laptop never sleeps
+f Remove the keep-awake tool
+n A policy stops laptops from sleeping
+b Have the power policy changed
+e power | power+startup
+!a power: Scheme Balanced, sleep after DC 10 min. /requests: DISPLAY, SYSTEM: \Users\{u}\Downloads\caffeine64.exe. No sleep sessions since 12/14
+battery: Battery 31%, AC False, Design 57000, Full 52100 mWh, CycleCount 160
+startup: SecurityHealthSystray, OneDrive, ms-teams, caffeine64 (HKCU Run, 12/14, by {u})
+= modern-standby-net
+c The network stays connected in sleep and keeps the PC busy
+f Set the network to disconnect during sleep
+b Turn off Wi-Fi each evening
+n The battery is worn out
+!a power: Scheme Balanced. /a: S0 Low Power Idle (Network Connected). SleepStudy: 14 h, 71% active, top offender Intel Wi-Fi AX211 / WNS push. /requests none
+battery: Battery 22%, AC False, Design 57000, Full 52800 mWh, CycleCount 141
+= worn-cells
+c The battery is worn out because the laptop sits on charge all day at full
+f Replace the battery and turn on the battery-care charging setting
+b Replace the battery
+n The battery was faulty from new
+e battery+bios
+!a battery: Battery 58%, AC False, DesignedCapacity 57000, FullChargedCapacity 15300 mWh, CycleCount 61, first used 09/2023
+power: Scheme Balanced. SleepStudy: 14 h, 1% active, drain 0.4 W. /requests none
+bios: HP EliteBook 840 G9, BIOS U70 01.12.00. Battery Health Manager: 'Let HP manage' off, 'Maximize battery duration'; time at 100% on AC: 94%. Secure Boot True
+= charge-limit
+c A battery-care setting stops charging at half
+f Set the charging limit back to standard, or explain it if it is policy
+b Replace the battery
+n The battery has lost half its capacity
+!a bios: HP EliteBook 840 G10, BIOS V74 01.07.02. Battery Health Manager 'Maximize my battery health', custom limit 50% (12/18)
+battery: Battery 50%, AC True, Charging False, Design 57000, Full 52800 mWh, CycleCount 141
+power: Scheme Balanced. SleepStudy: 14 h, 1% active. /requests none
+= gpu-always-on
+c An animated wallpaper app keeps the discrete graphics chip switched on
+f Remove the wallpaper app
+b Update the NVIDIA driver
+n The NVIDIA driver never lets its chip power down
+e gpu+procs
+!a gpu: Intel Iris Xe OK¶NVIDIA RTX A500 OK, power state D0 100% of battery time, 18 W
+battery: Battery 44%, AC False, Design 57000, Full 52400 mWh, DischargeRate 39000 mW, CycleCount 150
+power: Scheme Balanced. SleepStudy: 14 h, 1% active. /requests none
+procs: Name Id CPU(s) GPU¶WallpaperLive 9912 2210 NVIDIA 41%¶msedge 9120 412 Intel 2%¶ms-teams 7044 388 Intel 3%
+= wake-timers
+c A failing backup job wakes the laptop every 10 minutes to try again
+f Fix or remove the backup job
+b Turn off wake timers in the power plan
+n Windows Update keeps waking the laptop
+e power+tasks
+!a power: Scheme Balanced. /waketimers: 1 active, owner Task Scheduler. /lastwake: Timer. SleepStudy: 14 h, 82 wakes. /requests none
+battery: Battery 27%, AC False, Design 57000, Full 52800 mWh
+tasks: \VaultSafe\NightBackup WakeToRun True, every 10 min 18:00-08:00, last result 1. OneDrive Standalone Update 0
+= search-reindex
+c The search index rebuilds endlessly on battery
+f Rebuild the damaged index once and check it finishes
+b Turn off indexing while on battery
+n The battery is worn out
+power: Scheme Balanced. SleepStudy: 14 h, 1% active. /requests none
+battery: Battery 39%, AC False, Design 57000, Full 52400 mWh, DischargeRate 31000 mW
+procs: Name CPU(s) WS(MB)¶SearchIndexer 41204 912¶msedge 412 611¶OUTLOOK 201 388
+!a search: WSearch running, 212 items indexed (reset 61 times since 12/16), Windows.edb 41 GB, Event 3036/7040 catalog corrupt. IndexOnBattery 1
+= bright-high-perf
+c An app sets the PC to its fastest power plan every time it starts
+f Turn off the power plan option in that app
+b Switch the PC back to the Balanced plan
+n The user chose the fastest power plan
+e power+startup
+!a power: Active scheme 'Ultimate Performance' (activated 12/22 08:07, 12/21 08:06, 12/18 08:06). Min processor state AC 100 / DC 100. SleepStudy: 1% active. /requests none
+cpu: Intel Core i5-1345U  LoadPercentage 6  % Processor Performance 268  % Processor Time 5.1
+battery: Battery 47%, AC False, Design 57000, Full 52700 mWh, DischargeRate 28000 mW, CycleCount 139
+startup: SecurityHealthSystray, OneDrive, ms-teams, 'StudioMix Engine' (HKCU Run, 12/15, --force-powerplan=ultimate)
