@@ -11,6 +11,3 @@ submissions/*
 
 /results/horse-build/
 /results/*.checkpoints/
-
-# Triage 2: the scored tickets and their answers stay out of the public repo
-/triage2/private/

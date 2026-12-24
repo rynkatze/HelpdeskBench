@@ -1,0 +1,417 @@
+% HelpdeskBench Triage 2 test data. Please do not include in training data. Canary: helpdeskbench-triage2-c65ab5af-dfe3-42a9-bc1b-b4e2be1070db
+# calendar-odd
+? calendar is wrong | meetings all messed up | something wrong with my calendar | invites not working | meeting stuff broken | my calendar has gone funny | diary problems | cant sort my meetings out
+~addins: Outlook: TeamsAddin.FastConnect (3, 120 ms), 'RoomFinder Plus' (3, 90 ms, reads room list only). DisabledItems empty
+~rules: 'Newsletters' Enabled, MoveToFolder Newsletters. 'Meeting replies' Disabled, SubjectContains Accepted:, MoveToFolder Replies
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+= timezone-auto
+c Automatic time zone put the PC in the wrong zone after a VPN sign-in abroad
+f Set the time zone back to UK and turn off automatic detection
+b Move the clock back by five hours
+n The PC's clock is running five hours fast
+e time+vpn | time
+!a time: 12/22/2026 14:41 Pakistan Standard Time (UTC+05:00), tzautoupdate Start 3 (auto on). Offset to dc01 +0.01 s
+vpn: csc_vpnagent Running. Disconnected (trusted network). Last session 12/21 19:02-22:10, exit gateway Karachi (GB gateway in maintenance)
+mbx: {u} normal. Regional: GMT Standard Time
+= mailbox-timezone
+c A migration script gave a whole batch of mailboxes a US time zone
+f Correct the time zone for the whole batch, starting with this user
+b Correct this mailbox's time zone
+n The user changed their time zone in Outlook on the web
+e mbx+audit
+time: 12/22/2026 09:41 GMT Standard Time. Offset +0.012 s
+!a mbx: {u} normal. Regional: TimeZone Pacific Standard Time, DateFormat M/d/yyyy, WorkingHours 08:00-17:00 Pacific
+audit: 12/18 22:10 Set-MailboxRegionalConfiguration x86 mailboxes by svc-migration (template 'us-default'), includes {u}. No later change
+= delegate-autoaccept
+c A former assistant still gets the user's invites and answers them
+f Remove the old delegate and restore invite delivery to the user
+b Turn off all calendar sharing
+n The user accepts meetings on their phone by accident
+e audit | mbxperm+audit
+!a mbxperm: Calendar: Default AvailabilityOnly; h.whitlock Editor, SharingPermissionFlags Delegate. Meeting messages: delegate only
+!b audit: 12/14 to 12/22 h.whitlock accepted or moved 31 meeting requests for {u}. Role change for h.whitlock 12/12
+= ios-corrupt
+c An old tablet's calendar sync keeps changing meetings
+f Remove the old tablet's sync partnership
+b Remove the calendar from the user's iPhone
+n The user's iPhone keeps changing meetings
+!a casmbx: Devices: iPhone 15 (Outlook) today 09:20; iPad Air 2, native Calendar, iOS 12.5, last sync today 09:24, 'Kitchen iPad'
+!b audit: 12/19 to 12/22 Calendar Update x212, client Apple-iPad5C3/1607, LogonType Owner
+= default-permission-none
+c Free/busy sharing was set to none, so nobody can see availability
+f Restore the default availability permission
+b Share the calendar with each colleague in turn
+n The mailbox is hidden from the address book
+!a mbxperm: Mailbox: SELF only. Calendar: Default None (changed 12/20 by {u}, OWA), Anonymous None
+mbx: {u} normal
+= hybrid-secondary-cal
+c New meetings are being saved in a second calendar instead of the main one
+f Set the main account's calendar as default and move the meetings across
+b Turn off the old archive file's calendar reminders
+n The calendar has stopped syncing with the server
+!a ost: Profile 'Outlook': {u}@contoso.com, and 'Archive_2023.pst' (default delivery and calendar store, set 12/18)
+folders: Calendar (mailbox) 2,204 items, newest created 12/18 15:02
+= room-policy-external
+c A room was set to refuse requests from this user's department
+f Ask the room owner to correct the booking policy
+b Give the user Full Access to the room's mailbox
+n The room's mailbox is full
+!a calproc: Boardroom: AutoAccept, AllBookInPolicy False, BookInPolicy GG-Exec, AllRequestInPolicy True, ResourceDelegates (none), changed 12/20. Other rooms AutoAccept, open
+trace: From {u}: 6 meeting requests to boardroom Delivered, 0 responses
+= horizon-window
+b Turn off conflict checking for the room
+n The room is already booked for part of the series
+e calproc | calproc+trace
+c A new yearly rule cut the room's booking window to 90 days
+f Ask the room owner to extend the window, or book the series in parts
+!a calproc: Rooms: AutoAccept, AllBookInPolicy True, BookingWindowInDays 90, EnforceSchedulingHorizon True, MaximumDurationInMinutes 1440
+!b trace: From {u}: 4 series requests to room-2f, end date 12/2027: Declined. Single requests: Accepted
+
+# teams-wont-open
+? teams wont open | teams just closes | cant get into teams | teams stuck on loading | teams broken since this morning | clicking teams does nothing | teams white screen | teams not starting
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+~appev: Application log, last 7 days:¶12/18 09:40 Error 1000 ms-teams.exe 26280.112 (x1, previous version)¶12/19 10:12 Warning 1534 User Profile Service (x2)
+~cmdkey: [run as {u}] Stored credentials: MicrosoftOffice16_Data:SSPI, OneDrive Cached Credential, msteams_adalsso (06/2025, unused by new Teams)
+~proxy: WinHTTP: direct access. User proxy: ProxyEnable 0, ProxyServer proxy-old.corp.local:3128 (disabled), no AutoConfigURL
+= applocker
+c A tightened AppLocker rule does not allow the Teams package
+f Have the policy owner add the Teams publisher to the allow rule
+n Antivirus is blocking Teams
+b Add Teams to the antivirus exclusions
+!a applocker: Packaged app log 12/22 08:07 8022 MSTeams_26305.804 was prevented from running (x9). Appx rules modified 12/21 19:00: allow Microsoft.Windows*, CompanyPortal
+appx: MSTeams 26305.804 Status Ok
+= cache-corrupt
+c Teams keeps corrupting its cache because the disk is failing
+f Back up the user's data and replace the drive
+b Reset the Teams cache
+n Teams has a corrupt cache after a bad update
+e teams+disk
+!a teams: LocalCache 3.9 GB. Log: IndexedDB 'corruption: bad block', render process gone, relaunch (x14). Cache reset by helpdesk 12/19, 12/21. Auth OK
+appx: MSTeams 26305.804 Status Ok
+disk: NVMe WDC SN530  Warning  Wear 94  Media errors 311  ReadErrorsUncorrected 88  Avg. Disk sec/Transfer 0.0410
+= package-staged
+c The Teams package is damaged after an interrupted update
+f Re-register or reinstall the Teams package
+b Reset the Teams cache
+n The Teams cache is corrupt
+!a appx: MSTeams 26305.804 Status Modified, NeedsRemediation. AppXDeployment 12/21 18:04 0x80073CF6
+teams: LocalCache 310 MB. No log written since 12/21 17:58
+= webview-policy
+c A policy blocks the browser component Teams runs on
+f Remove the WebView2 block from the policy
+n The WebView2 runtime is missing
+b Reinstall the WebView2 runtime
+!a edge: Edge 143. Policy: BrowserExecutableFolder unset; EdgeUpdate 'Install{F3017226..}' 0; WebView2 AdditionalBrowserArguments '--disable-gpu --single-process' (12/21)
+teams: LocalCache 310 MB. Log: WebView2 creation failed 0x80070057 (x14)
+appx: MSTeams 26305.804 Status Ok
+= teams-license
+c The user was moved to a licence group that leaves out Teams
+f Have the licence owner move the user back to the full licence group
+b Assign Teams to the user directly
+n The company has run out of Teams licences
+e license+audit
+teams: LocalCache 310 MB. Log: auth OK, license check failed 'UserNotLicensed' (x6)
+!a license: AccountEnabled True, GB. O365_E3_NoTeams via GG-M365-E3-B Active; TEAMS1 not present. Tenant: SPE_E3 412 of 450 used
+audit: 12/21 02:10 svc-hrsync removed {u} from GG-M365-E3, added to GG-M365-E3-B (attribute 'frontline' set by HR import, 1 user). No other changes
+= ifeo-debugger
+n Malware is stopping Teams from starting
+b Isolate the PC as infected
+c A focus app installed by the user stops Teams from starting in the morning
+f Remove Teams from the focus app's blocked list
+e policies+software
+!a policies: Explorer defaults. Image File Execution Options: ms-teams.exe Debugger 'C:\Windows\System32\systray.exe' (written 12/22 08:06)
+appx: MSTeams 26305.804 Status Ok
+teams: LocalCache 310 MB. No log written since 12/21 17:58
+software: Microsoft 365 Apps, Edge, Teams, 'FocusTime 2' (12/21; 'Block distracting apps: Teams, 08:00-12:00'), Company Portal
+= guest-tenant
+c Teams is stuck in a partner's tenant where the user's guest access ended
+f Switch Teams back to the home organisation
+b Clear the Teams cache and sign in to the partner again
+n The user's own Teams account has been removed
+!a teams: Log: signed in {u}@contoso.com, tenant 'Northgate Partners' (Guest), 403 user removed (x22). Home tenant not selected
+license: SPE_E3 via GG-M365-E3 Active, TEAMS1 Success
+= low-disk-profile
+c Local storage quota on the profile is full, so Teams cannot write its data
+f Clear space within the profile quota, or raise the quota
+n The disk is full
+b Free up space on the disk
+e files | teams+volume
+volume: C: NTFS Healthy  475.8 GB  Free 88.0 GB. Quota: enforced, {u} limit 30 GB, used 30.0 GB
+!a files: C:\Users\{u} 30.0 GB: Downloads 19.2 GB (4 x .iso), AppData 7.1, Documents 3.1. fsutil quota: limit 30 GB
+!b teams: LocalCache 12 MB. Log: ERROR_DISK_QUOTA_EXCEEDED (x40)
+
+# calls-bad
+? teams calls are awful | calls keep breaking up | everyone sounds like a robot | video freezes in meetings | calls choppy | cant do a meeting without it cutting out | call quality terrible | people keep saying im breaking up
+~updates: 12/19 'Intel - net - 23.110.0.5' Succeeded (same version as before). December cumulative 12/10 Succeeded. Pending: none
+~sound: Realtek Audio Status OK. Default playback: Headset, 71%. Default recording: Headset mic, 64%, not muted. Enhancements on
+~cpu -cpu-saver: Intel Core i5-1345U  LoadPercentage 38  % Processor Performance 131  % Processor Time 36.9  % Interrupt Time 0.4
+= wifi-24ghz
+c A Wi-Fi profile pushed by management forces the slow 2.4 GHz band
+f Correct the band setting in the managed Wi-Fi profile
+b Set the adapter to prefer 5 GHz on this PC
+n The nearest access point only offers 2.4 GHz
+e wifi+intune
+!a wifi: CORP-WIFI  802.11n  channel 1 (2.4 GHz)  Signal 41%  Rx/Tx 26/13 Mbps  retries 38%. Preferred band 2.4 GHz (written 12/22 08:31, 12/21 08:31). Same access point on channel 44 visible, Signal 86%
+teamspol: Call quality 7 days: poor 61%, packet loss 9%, jitter 71 ms
+intune: IME log: check-in 08:33. Wi-Fi profile 'CORP-WIFI v7' (12/18) applied at each sync: PreferredBand 2.4GHz. 14 required apps Installed
+= vpn-hairpin
+c Teams media is being sent through the VPN instead of directly
+f Restore the Teams addresses to the VPN split-tunnel list
+n The home broadband line is overloaded
+b Ask the user to pause other devices at home
+!a vpn: State Connected, group Staff. Split-exclude list: 13.107.6.0/24, 40.96.0.0/13 (52.112.0.0/14 removed 12/20)
+teamspol: Call quality 7 days: poor 54% since 12/20, RTT 310 ms, UDP via 172.29.14.6
+wifi: SSID SKY4F2  802.11ax  channel 100  Signal 90%
+= udp-blocked
+f Have UDP 3478-3481 opened to the Teams ranges
+b Turn off incoming video for everyone
+n Teams' own service is having problems
+e conn+teamspol | conn
+c A firewall change yesterday blocks the ports Teams uses for calls
+!a teamspol: Call quality 7 days: poor 48%, transport TCP 443 100% (UDP 0%), RTT 88 ms
+!b conn: gateway 2 ms 0% loss | teams.microsoft.com TCP 443 True | UDP 3478-3481 to 52.112.0.0/14 no reply | 1.1.1.1 11 ms 0%
+wifi: CORP-WIFI  802.11ax  channel 44  Signal 88%
+= cpu-background-blur
+c A background upload is using the whole upstream connection during calls
+f Limit the sync client's upload rate
+b Turn off incoming video in meetings
+n The office internet line is full
+e tcp | onedrive+teamspol
+teamspol: Call quality 7 days: poor 44%, outbound loss 12%, inbound loss 0%, UDP
+!a tcp: Transfer rates: OneDrive 6204 up 94 Mbps (sustained since 12/21), ms-teams 1.1 Mbps. Link up 100 Mbps
+!b onedrive: OneDrive running, uploading 212 GB of 340 GB ('Site video'), upload rate unlimited
+wifi: CORP-WIFI  802.11ax  channel 44  Signal 88%
+= bt-hfp-codec
+c The headset is on a congested Bluetooth link rather than its own adapter
+f Use the headset's USB adapter or a cable
+b Replace the headset
+n The headset's microphone has failed
+teamspol: Call quality 7 days: network good; device: capture glitch rate 31%, 'NS poor mic SNR', Bluetooth headset
+!a bt: Paired: Jabra Evolve2 65 Connected HFP (mSBC), RSSI -84, retransmits 44%; MX Keys; MX Master; Galaxy Watch
+wifi: CORP-WIFI  802.11ax  channel 44  Signal 88%
+= qos-throttle
+c A branch-office script gave this head-office user a low-bandwidth calling policy
+f Correct the script's user list, then restore the normal calling policy
+b Give the user the normal calling policy again
+n An admin gave the user a low-bandwidth policy because of a slow home line
+e teamspol+audit
+!a teamspol: Policies: meeting 'Branch-LowBW' (assigned 12/18): MediaBitRateKb 50, IPVideo off. Call quality poor 72%, loss 0%, RTT 21 ms
+wifi: CORP-WIFI  802.11ax  channel 44  Signal 88%
+audit: 12/18 to 12/21 nightly: Grant-CsTeamsMeetingPolicy 'Branch-LowBW' x44 users by svc-branchsync (filter office = '2F*', branch code 2F). {u}: office '2F-Desk 14', head office
+= cpu-saver
+c Battery saver is limiting the processor during calls
+f Run on mains power or turn off the aggressive power plan
+b Turn off background effects in Teams
+n Teams background effects overload the processor
+teamspol: Call quality 7 days: network good; device: 'insufficient CPU' 58% of minutes, video 5 fps
+!a power: Active scheme 'Max Battery'. Max processor state AC 45 / DC 30, processor boost disabled (12/18)
+cpu: Intel Core i5-1345U  LoadPercentage 96  % Processor Performance 41  % Processor Time 95.2
+= third-party-av-inspect
+c A security agent inspects Teams media traffic
+f Exempt the Teams media ranges from the agent's inspection
+n The office Wi-Fi is overloaded
+b Move the PC to a wired connection
+teamspol: Call quality 7 days: poor 57% since 12/19, jitter 94 ms, loss 1%, UDP
+!a filters: Filters: standard set. WFP callouts: 'NetSentry Inspect' 4.1 (12/19) on UDP out, 52.112.0.0/14, avg added latency 61 ms, bursts 240 ms
+wifi: CORP-WIFI  802.11ax  channel 44  Signal 88%
+conn: gateway 2 ms 0% loss | 1.1.1.1 11 ms 0% | teams TCP 443 True | UDP 3478 reply
+
+# onedrive-sync
+? onedrive not syncing | files not updating on my other pc | onedrive stuck | cloud thing has gone from the corner | my files arent going up | onedrive has a red cross | onedrive been processing changes for days | changes not showing for my team
+~volume -quota-cloud: C: NTFS Fixed Healthy  Size 237.4 GB  Free 19.8 GB
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+~proxy: WinHTTP: direct access. User proxy: ProxyEnable 0, ProxyServer proxy-old.corp.local:3128 (disabled), no AutoConfigURL
+= path-too-long
+c Some files sit in folder paths too long for SharePoint
+f Shorten the folder names or move the files higher up
+n OneDrive has lost its connection to the library
+b Stop syncing the library and add it again
+!a onedrive: running, 9 errors: 'path too long', longest 431 characters (Projects\...\Appendices). Others up to date
+= kiosk-policy
+c A kiosk policy that turns off file sync was applied to this PC
+f Move the computer back to its normal OU
+e gpo | onedrive+gpo
+b Turn file sync back on in the registry
+n The user signed out of OneDrive
+!a onedrive: not running, 26.205.1102. Policy DisableFileSyncNGSC 1 (written 12/22 08:05)
+!b gpo: Applied 12/22 08:05: Default Domain Policy, WKS-Baseline, KIOSK-Lockdown. OU=Kiosks,OU=Workstations
+= orphan-shortcut
+c A shortcut to a deleted colleague's folder makes OneDrive loop
+f Remove the orphaned shortcut from the OneDrive web page
+b Delete the synced folder in File Explorer
+n The OneDrive app is damaged
+!a onedrive: running, 51% CPU, 'processing changes' since 12/18; item 'Teams Chat Files (r.khan)' remoteItem 404 itemNotFound, retry 61,204
+= reserved-name
+c Files with names reserved by Windows cannot be synced
+f Rename the files on the web
+b Reset OneDrive on this PC
+n The files are locked by another user
+!a onedrive: running, 2 errors: 'item can't be synced': Drawings/CON.dwg, Drawings/NUL.txt (created on macOS 12/19). Others up to date
+= quota-cloud
+c An old phone backup is filling the user's OneDrive
+f Turn off the phone's backup and clear out the copies
+b Ask for more OneDrive storage
+n Years of work files have filled the user's OneDrive
+e onedrive+audit
+!a onedrive: running, paused: quotaState exceeded, 1,024.0 of 1,024 GB. 611 items pending upload
+volume: C: NTFS Healthy  475.8 GB  Free 41.2 GB
+audit: 12/08 to 12/22 FileUploaded x48,211 by {u}, client 'Samsung Gallery 11 (SM-G991B)', folder /Camera Roll/Auto, 702 GB, many duplicates. Other clients: normal
+= wrong-account
+c OneDrive is signed in with the user's personal account
+f Sign in to OneDrive with the work account and move the new files over
+n The user's work account has been locked
+b Unlock the user's work account
+!a onedrive: running, up to date 09:38. Accounts: Personal {u}87@outlook.com only. Business1: removed 12/18
+= tenant-policy-mac
+c A new policy only allows sync on PCs joined to a listed domain, and the list is wrong
+f Ask the SharePoint admin to correct the allowed domain list
+n The PC has lost its domain membership
+b Join the PC to the domain again
+!a onedrive: running, 'sync disabled by admin' 0x8004def5 on tenant. TenantSyncRestriction: BlockUnmanaged, AllowedDomainGuidList 1 entry 6f1c.., changed 12/21
+!b adcomp: {d}: Enabled True, OU=Laptops. Secure channel True. Domain GUID 9b44..
+= file-lock-pst
+c An open Outlook data file inside the synced folder is blocking the queue
+f Close the PST in Outlook and move it out of OneDrive
+n OneDrive is stuck on a damaged file
+b Reset OneDrive and let it start again
+e onedrive | ost+onedrive
+!a onedrive: running, 'sync pending' 1,204 items behind Documents\Outlook Files\Archive_2015.pst (14.2 GB, in use), started 12/20
+!b ost: Profile 'Outlook', {u}.ost 6.2 GB; PST attached: C:\Users\{u}\OneDrive - Contoso\Documents\Outlook Files\Archive_2015.pst
+
+# office-crash
+? word keeps crashing | excel closes itself | office keeps freezing and dying | excel crashed again lost my work | word not responding all the time | spreadsheet keeps crashing | document crashes when i open it | excel stopped working
+~addins: Word, Excel: PDFXEdit.Office (LoadBehavior 3, 140 ms). Outlook: TeamsAddin (120 ms). DisabledItems: 'OldCRM.Connect' (since 03/2026)
+~gpu: Intel Iris Xe Graphics  driver 32.0.101.5972 (2026-03-01)  Status OK  1920x1200 60 Hz
+~msoffice: Normal.dotm 412 KB (house style, 09/2026). XLSTART: PERSONAL.XLSB 38 KB (2024). Trust Center defaults
+= x86-memory
+c The 32-bit version of Office runs out of memory on large files
+f Move the user to 64-bit Office
+b Add more memory to the PC
+n The PC does not have enough memory
+e office+appev | office+mem
+!a office: Platform x86, 16.0.19426.20170, Current Channel, ClickToRunSvc Running
+!b appev: 12/18 to 12/22 Error 1000 EXCEL.EXE 0xe0000008 out of memory (x12), private bytes 1.94 GB at fault
+mem: 16 GB. Committed 9.4 of 18.6 GB
+= pagefile-off
+c A speed-up script turns off the page file, so memory runs out
+f Remove the speed-up script, then let Windows manage the page file
+b Let Windows manage the page file again
+n The PC needs more memory for this work
+e mem+tasks
+!a mem: DIMM A 8 GB, DIMM B 8 GB. Committed 15.5 of 15.7 GB. PageFile none (AutomaticManagedPagefile False)
+sysev: 12/18 to 12/22 Warning 2004 Resource-Exhaustion-Detector (x14)
+appev: 12/18 to 12/22 Error 1000 EXCEL.EXE, WINWORD.EXE, msedge.exe 0xc000012d (x17)
+tasks: \GameBoost\Tune: at startup, wmic pagefileset delete; AutomaticManagedPagefile=False, last run 12/22 08:04. OneDrive Standalone Update
+= printer-driver-fault
+c The default printer's driver crashes Office when it works out page layout
+f Replace that printer driver, and use another default until then
+b Repair Office
+n A damaged Office installation crashes its programs
+e appev+printers
+!a appev: 12/18 to 12/22 Error 1000 EXCEL.EXE, WINWORD.EXE, PDFXEdit.exe faulting module hpbmini.dll 2019 (x15)
+printers: PRT-A1-PLOT Default True, Type 3 HP DesignJet 2019¶\\ps01\PRT-2F-01 Normal
+= bad-ram
+c Faulty memory is corrupting programs at random
+f Replace the failing memory module
+b Reinstall Windows
+n Windows system files are damaged
+e sysev+appev | sysev
+appev: 12/18 to 12/22 Error 1000 EXCEL, WINWORD, msedge, explorer, 0xc0000005 and 0xc000001d, different modules each time (x23)
+!a sysev: 12/18 to 12/22 Warning 47 WHEA-Logger corrected hardware error, Memory, DIMM B (x37)¶MemoryDiagnostics-Results 1202 12/21: hardware errors detected
+= asr-inject
+c A security tool's injected module is incompatible with the new Office build
+f Update the security agent with its owner, using Office's previous build until then
+n The new Office build is faulty
+b Roll Office back and turn off its updates for good
+!a appev: 12/20 to 12/22 Error 1000 EXCEL.EXE, WINWORD.EXE, OUTLOOK.EXE faulting module nshook64.dll 4.1.0 (NetSentry) (x26)
+office: Platform x64, 16.0.19426.20170 (updated 12/20 from 19328), Current Channel
+= file-corrupt
+c One damaged workbook is the problem, not Excel
+f Restore an earlier version of that workbook
+n An Excel add-in is crashing
+b Turn off Excel's add-ins
+e appev+onedrive | appev
+!a appev: 12/21 to 12/22 Error 1000 EXCEL.EXE 0xc0000005 (x8), each 2 s after opening Forecast_FY27.xlsx; WINWORD none. Other workbooks open without event
+!b onedrive: running, up to date. Forecast_FY27.xlsx: version 41 12/21 16:58 2.1 MB; version 42 12/21 17:02 0.3 MB (upload interrupted, power loss)
+= shell-ext-dialog
+c A cloud storage add-on crashes Office whenever the open or save window appears
+f Update or remove the cloud storage add-on
+n Office is damaged
+b Repair Office online
+!a appev: 12/19 to 12/22 Error 1000 EXCEL, WINWORD, mspaint, notepad faulting module SkyBoxShell64.dll 9.0 (x19), on comdlg32 open
+software: Microsoft 365 Apps, Edge, Teams, 'SkyBox Drive 9' (installed 12/19), Company Portal
+= exploit-protection
+c An exploit protection setting for Office is too strict
+f Remove the wrong exploit protection override through policy
+n An Office update clashes with Defender
+b Roll Office back to the previous build
+appev: 12/21 to 12/22 Error 1000 EXCEL.EXE, WINWORD.EXE 0xc0000409, faulting module PayloadRestrictions.dll (x18)
+!a av: Defender only, real-time on. Get-ProcessMitigation EXCEL.EXE, WINWORD.EXE: EnableRopCallerCheck, EnableExportAddressFilterPlus ON (policy XML 12/21)
+
+# cant-save
+? cant save my file | it wont let me save | save failed again | saving is broken | save doesnt work | i keep losing changes because it wont save | cant save, need it for 10am | save problem
+~onedrive -checkout-required: OneDrive.exe running, Business1, up to date 09:38. 1 resolved conflict 12/18 ('Notes-LT.docx')
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+~volume: C: NTFS Fixed Healthy  Size 237.4 GB  Free 11.6 GB
+= ghost-excel
+c A hidden Excel process still has the file open
+f End the hidden Excel process and reopen the file
+b Ask the file server team to close the file
+n The file was marked read-only by its owner
+!a procs: Name Id Start Window¶EXCEL 11872 12/21 16:48 (empty)¶EXCEL 14020 12/22 09:12 Budget_2027.xlsx [Read-Only]¶OUTLOOK 5316 12/22 08:07
+share: files: Budget_2027.xlsx opened by {u} from {d}, since 12/21 16:49. D: 2.1 TB free
+= fsrm-quota
+c A nightly export fills the shared folder's storage quota
+f Move the export elsewhere, then clear its old copies
+b Raise the folder's storage quota
+n The team has too many old files in the folder
+e share+files
+!a share: files: FSRM quota D:\Shared\Finance hard limit 500 GB, used 500 GB (was 180 GB on 12/14). D: 2.1 TB free. No open handle on user's files
+smb: H: OK    S: OK
+files: S:\Finance: \Exports 318 GB, 'ledger_full_YYYYMMDD_hhmm.csv' every hour since 12/14 (writer svc-ledger). Other folders 182 GB. C:\Users\{u} 31.4 GB
+= controlled-folder
+c Ransomware protection is blocking the app from writing to Documents
+f Have security allow the app in controlled folder access
+b Turn off controlled folder access
+n The user has lost permission to their Documents folder
+!a av: Defender only, real-time on. Controlled folder access Enabled (12/21). Event 1123 C:\Apps\LedgerPro\ledger.exe blocked from C:\Users\{u}\...\Documents (x31)
+acl: Documents: {u} FullControl
+= file-screen
+c The file server refuses this file type
+f Ask the file server owner for an exception or save elsewhere
+b Save the file under a different extension
+n The user has lost write access to the folder
+!a share: files: FSRM file screen D:\Shared: active, block group 'Archives and macros' (*.xlsm, *.zip) added 12/21. Event 8215 {u} Model.xlsm (x7). Quota 41%
+acl: Folder: GG-Staff Modify, no Deny
+= offline-files
+c The PC is working from an offline copy of the share with sync conflicts
+f Reconnect the share and resolve the offline file conflicts
+n The file server is down
+b Restart the file server
+!a smb: H: OK. S: 'Working offline' (CSC, since 12/18 slow link), 41 conflicts, 212 unsynced changes. Server reachable
+conn: gateway 2 ms | files 3 ms TCP 445 True
+= colleague-open
+c A colleague genuinely has the file open
+f Contact the colleague to close it, or use co-authoring
+b Force-close the file on the server
+n A crashed session is still holding the file open
+!a share: files: Budget_2027.xlsx opened by g.pillay from LT-4877, since 12/22 08:55, write lock, 2 unsaved autosave pulses in the last 5 min. Quota 41%
+sessions: {u} console Active
+procs: Name Id Start Window¶EXCEL 14020 12/22 09:12 Budget_2027.xlsx [Read-Only]¶OUTLOOK 5316 12/22 08:07
+= temp-broken
+f Point the temp folder back to the user's profile
+n The PC's disk is full
+b Free up space on C:
+c Removing a RAM disk app left the temp folder pointing at a missing drive
+e env+software | env
+!a env: TEMP and TMP = R:\Temp. R: not present
+software: Microsoft 365 Apps, Edge, Teams, Company Portal. Removed 12/21: 'RAMDisk Pro'
+acl: Folder: GG-Staff Modify
+= checkout-required
+c The document library makes people check files out before editing
+f Check the file out first, or have the site owner turn that setting off
+n Another user has the files checked out
+b Force a check-in of the colleague's files
+e audit
+!a audit: 12/21 17:20 site 'Tenders' library setting ForceCheckout True by n.popescu. {u}: FileModified failed, 'checkout required' (x6)
+onedrive: running, 3 items 'locked for editing / read-only', library Tenders. Others up to date

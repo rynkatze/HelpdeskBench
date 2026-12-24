@@ -48,10 +48,13 @@ def validate(which: str) -> list[str]:
         for f in ("cause", "fix", "bad"):
             if not t.get(f):
                 bad.append(f"{k}: no {f}")
-        if not t["need"]:
-            bad.append(f"{k}: no key evidence")
-        if len(t["need"]) > 3:
-            bad.append(f"{k}: needs {len(t['need'])} checks")
+        if not t["proofs"] or min(map(len, t["proofs"])) > 3:
+            bad.append(f"{k}: no proof, or it needs too many checks")
+        for p in t["proofs"]:
+            if set(p) - set(AREAS):
+                bad.append(f"{k}: unknown check in proof {p}")
+            elif not any(a in t["areas"] for a in p):
+                bad.append(f"{k}: proof {p} uses only healthy output")
         if len(set(t["causes"])) != 8 or len(set(t["actions"])) != 6:
             bad.append(f"{k}: repeated option")
         if len(set(t["says_pool"])) != 8:
@@ -63,10 +66,12 @@ def validate(which: str) -> list[str]:
         if len(t["decoys"]) < 1:
             bad.append(f"{k}: no false lead")
         for a, text in t["areas"].items():
+            if any((int(h), int(m)) > (9, 41) for h, m in re.findall(r"12/22(?:/2026)?,? (\d\d):(\d\d)", text)) and a != "time":
+                bad.append(f"{k}: {a} shows an event after the ticket was raised")
+            if re.search(r"12/(?:2[3-9]|3[01])/?(?:2026)? \d\d:", text):
+                bad.append(f"{k}: {a} shows a later date")
             if re.search(r"\{(?!u\}|d\}|[0-9A-Fa-f.]+[.}])", text):
                 bad.append(f"{k}: odd placeholder in {a}: {text[:60]}")
-            if a in t["need"].get(a, []) and answer(t, a) == AREAS[a][1]:
-                bad.append(f"{k}: key evidence in {a} is the healthy text")
             if len(t["cause"]) > 25 and t["cause"].lower() in text.lower():
                 bad.append(f"{k}: output states the cause")
     return bad
@@ -88,7 +93,7 @@ def bot(t: dict, kind: str, rng: random.Random) -> dict:
     elif kind == "random checks":
         plan = rng.sample(sorted(AREAS), MAX_CHECKS)
     elif kind in ("handed the evidence, word match only", "perfect"):
-        plan = [alts[0] for alts in t["need"].values()]
+        plan = min(t["proofs"], key=len)
     else:
         plan = []
     for i in range(0, len(plan), PER_TURN):

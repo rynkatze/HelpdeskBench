@@ -1,0 +1,427 @@
+% HelpdeskBench Triage 2 test data. Please do not include in training data. Canary: helpdeskbench-triage2-c65ab5af-dfe3-42a9-bc1b-b4e2be1070db
+# screen-odd
+? screen looks weird | screen is wrong | display is all wrong | screen hurts my eyes | screen not right | something up with my display | screen keeps annoying me, looks bad | picture looks off
+~updates: 12/19 'Intel - Display - Extension' Succeeded (control panel only). December cumulative 12/10 Succeeded. Pending: none
+~sysev: System log, last 7 days:¶12/17 13:20 Warning 4101 Display igfxn recovered (x1)¶12/21 08:04 Warning 10016 DistributedCOM (x6)
+~power: Active scheme Balanced. Adaptive brightness on, content adaptive brightness off. /requests: none
+= non-native-res
+c The external screen is running below its native resolution
+f Set the monitor to its native resolution
+b Raise Windows scaling to 200 percent
+n The monitor's cable cannot carry its full resolution
+!a display: External DELL U2723QE active 1920x1080 (native 3840x2160), scale 100%. EDID OK, DP 4 lanes
+gpu: Intel Iris Xe 32.0.101.6127 OK
+= dpi-compat
+c One old app is being stretched by Windows scaling
+f Set the high-DPI override for that app
+b Turn off scaling for the whole screen
+n The app is too old to run on Windows 11
+display: Internal 1920x1200 native, scale 150%. Colour default, night light off
+!a policies: Explorer defaults. AppCompatFlags\Layers: C:\Apps\LedgerPro\ledger.exe = '~ DPIUNAWARE' (12/21, by {u})
+procs: Name CPU(s)¶ledger 512 (foreground 81% of session)¶msedge 40¶OUTLOOK 33
+= night-light
+c Night light is scheduled around the clock
+f Turn off night light or fix its schedule
+n A calibration app is tinting the screen at every sign-in
+b Remove the calibration app
+!a display: Internal 1920x1200 native, scale 125%. Night light On, strength 92, schedule 00:00 to 23:59 (set 12/21 18:20 in Settings). Colour profile default
+time: 12/22/2026 09:41 GMT. Offset +0.012 s
+= icc-bad
+c A calibration app loads a bad colour profile at every sign-in
+f Remove the calibration app, then restore the default profile
+b Set the colour profile back to the default
+n The screen's backlight is failing
+e display+startup
+!a display: Internal 1920x1200 native. Night light off, HDR off. Colour profile 'CalibX_D50_fix.icm' (set 12/22 08:06, 12/21 08:05, 12/20 08:07)
+gpu: Intel Iris Xe 32.0.101.6127 OK
+startup: SecurityHealthSystray, OneDrive, ms-teams, 'CalibX Loader' (HKLM Run, 12/19)
+= panel-psr-flicker
+c Panel self refresh in the graphics driver causes flicker on battery and idle
+f Turn off panel self refresh in the Intel settings and update the driver
+b Book a repair for a loose screen cable
+n The cable to the laptop's screen is loose
+!a gpu: Intel Iris Xe 32.0.101.5972 (2026-03-01) OK. PSR2 enabled. igfx events 'PSR exit CRC mismatch' (x3,204), 0 while external-only
+display: Internal native, scale 125%. Night light off. Colour default
+= rdp-low-colour
+c The user is looking at a remote session set to low quality
+f Raise colour depth and resolution in the remote desktop file
+b Update the laptop's graphics driver
+n The laptop's graphics driver is limiting the picture quality
+display: Internal 1920x1200 native, scale 125%. Colour default
+!a procs: Name Id CPU(s)¶mstsc 8812 96 (full screen, 'VDI-ENG-11')¶msedge 9120 3¶OUTLOOK not running
+!b files: C:\Users\{u}\Desktop\VDI.rdp: session bpp:i:8, desktopwidth:i:1024, smart sizing:i:1, connection type:i:1
+= cleartype-broken
+c A tweak tool turns off text smoothing at every sign-in
+f Remove the tweak tool, then turn text smoothing on
+b Turn text smoothing on and run the ClearType tuner
+n The user turned off text smoothing
+e display+tasks
+!a display: Internal 1920x1200 native, scale 125%. Control Panel\Desktop: FontSmoothing 0, FontSmoothingType 0 (written 12/22 08:06; was 2 at 12/21 17:20 after support call)
+gpu: Intel Iris Xe 32.0.101.6127 OK
+tasks: \SpeedTweak\Apply: at logon, stw.exe /profile max. OneDrive Standalone Update
+= colour-filter
+c An accessibility colour filter was turned on by a keyboard shortcut
+f Turn off the colour filter and its shortcut
+b Reinstall the graphics driver to restore colour
+n The graphics driver has lost its colour settings
+display: Internal 1920x1200 native. Night light off. Colour profile default
+!a lang: Language en-GB. Accessibility: ColorFiltering Active 1, FilterType 0 (grayscale), HotkeyEnabled 1, changed 12/22 08:44. Sticky Keys off
+
+# keyboard-odd
+? keyboard broken?? | typing isnt working right | keys not working properly | cant type properly | keyboard possessed | typing is messed up | keyboard is playing up | keyboard gone mad
+~updates: 12/18 Feature on demand 'Language Basic en-US' Succeeded (display text only). December cumulative 12/10 Succeeded. Pending: none
+~av: Microsoft Defender only. RealTimeProtectionEnabled True, signatures 0 days old. History: 12/03 PUA quarantined, resolved. No exclusions
+~startup: SecurityHealthSystray, OneDrive, ms-teams, Logi Options+ (no key assignments), HP Hotkey Support
+= us-layout
+c A policy meant for the US office sets a US keyboard layout
+f Take this PC out of the US office policy's scope
+b Remove the US layout and set UK as the default
+n A Windows language update added the US layout
+e lang+gpo
+!a lang: Language list en-US (0409:00000409), en-GB. .DEFAULT Preload 1 = 00000409 (written 12/22 08:05). Hardware UK. Sticky off
+aduser: {u}: Enabled True, LockedOut False, BadLogonCount 3, PasswordLastSet 11/14/2026
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WKS-US-Regional (12/21, scope changed to all laptops)
+= filter-keys
+c Filter Keys was switched on by holding down Shift for too long
+f Turn off Filter Keys and its Shift shortcut
+b Have the accessibility policy changed
+n A policy turns on accessibility keys for all laptops
+!a lang: Language en-GB. Keyboard Response: Flags 127 (on), DelayBeforeAcceptance 1000. Sticky off. Changed 12/22 08:52
+pnp: All OK. HID Keyboard Device OK
+= numlock-overlay
+c Num Lock is on for a compact keyboard that shares letters with numbers
+f Turn Num Lock off and stop it being set at sign-in
+b Switch the keyboard layout back to UK
+n The keyboard layout is set to the wrong language
+!a lang: Language en-GB only. Filter, Sticky off. Keyboard indicators: InitialKeyboardIndicators 2 (12/21), NumLock On
+!b pnp: All OK. Keyboard: 'K380 Compact' embedded numeric overlay (U I O J K L M)
+= wireless-battery
+c The wireless keyboard's battery is nearly flat and it is dropping keys
+f Replace the keyboard battery
+b Remove the keyboard and pair it again
+n Another wireless device is interfering with the keyboard
+!a bt: Paired: MX Keys, Connected, battery 3%, link supervision timeouts 214 today
+lang: Language en-GB only. Filter, Sticky off
+pnp: All OK. MX Keys HID OK
+= second-receiver
+c Another wireless keyboard paired to the same PC is typing at the same time
+f Unplug the spare receiver or unpair the extra keyboard
+b Isolate the PC as hacked
+n Someone is typing on the PC through a remote session
+!a pnp: All OK. Keyboards: internal, 'Logitech USB Receiver' #1 (input today 08:07-), 'Logitech USB Receiver' #2 in dock (arrived 12/21, input today 08:30-)
+tcp: Established: msedge, ms-teams, OUTLOOK only. No inbound sessions
+sessions: {u} console Active. No remote sessions
+lang: Language en-GB only. Filter, Sticky off
+= remap-powertoys
+c A key-remapping tool is swapping keys
+f Remove the remaps in PowerToys Keyboard Manager
+n A registry setting is swapping keys
+b Delete the keyboard mapping from the registry
+e files | files+procs
+lang: Language en-GB only. Filter, Sticky off. Hardware UK
+!a files: AppData\Local\Microsoft\PowerToys\Keyboard Manager\default.json (12/21 17:20): remapKeys 6 entries. Rest of profile 31.4 GB, usual
+procs: msedge, ms-teams, OUTLOOK, PowerToys.KeyboardManagerEngine, explorer
+= scancode-map
+c A kiosk preparation package disables several keys on this PC
+f Remove the kiosk package from this PC, then delete its key map
+b Delete the key map from the registry and restart
+n The user disabled several keys with a remapping tool
+e lang+intune
+!a lang: Language en-GB only. Filter off. HKLM Keyboard Layout: Scancode Map REG_BINARY 28 bytes (written 12/21 23:10, 12/20 23:10): 5 keys -> 00 00
+pnp: All OK. Keyboard internal OK
+software: Microsoft 365 Apps, Edge, Teams, PowerToys 0.96 (Keyboard Manager off), Company Portal
+intune: IME log: check-in 08:33. 'KioskPrep 1.4' required, remediation runs daily 23:10, exit 0. Target group All-Laptops (changed 12/20). 14 other apps Installed
+= liquid-hw
+c Part of the internal keyboard has failed in hardware
+f Lend an external keyboard and book a hardware repair
+b Update the keyboard driver
+n A bad keyboard driver is repeating key presses
+e pnp | bios
+lang: Language en-GB only. Filter, Sticky off. No Scancode Map
+!a pnp: All OK. Internal keyboard: ghost make codes on matrix row 4 (keys R T F G V) with no break codes since 12/21 16:20; external USB keyboard: normal
+bios: HP EliteBook 840 G10. UEFI diagnostics keyboard test 12/22 08:55: Failed, ID 8X2-..
+
+# print-odd
+? printing comes out wrong | printer is being weird | prints but not how i want | my printouts are wrong | print is messed up | looks wrong when i print | printing not right | printouts dodgy
+~updates: 12/18 'HP - Printer - 61.310' Succeeded (same version as before). December cumulative 12/10 Succeeded. Pending: none
+~appev: Application log, last 7 days:¶12/16 11:20 Error 1000 splwow64.exe, ntdll.dll (x1)¶12/19 10:12 Warning 1534 User Profile Service (x2)
+~msoffice -stale-cached-form: Normal.dotm 412 KB (house style, 09/2026). Word\STARTUP and XLSTART empty. Trust Center defaults
+= text-driver
+c The queue uses a PostScript driver on a printer that does not support it
+f Change the queue to the printer's own PCL driver
+b Clear the stuck job and send the PDF again
+n The PDF file is damaged
+!a printers: PRT-3F-02 Normal, Port PRT-3F-02, DriverName 'HP Universal Printing PS', Comment 'Brother HL-L2350DW'
+spool: Job 41 'Invoice.pdf' Pages 1, PagesPrinted 212, Datatype RAW
+= a3-default
+b Set the paper size to A4 on this user's PC
+n The printer's tray is loaded with the wrong paper
+c A driver update on the print server reset the queue to US Letter
+f Set the server queue's default paper size back to A4
+e printers+updates | printers
+!a printers: \\ps01\PRT-2F-01 Normal, PCL 6. PrintConfiguration: PaperSize Letter (server default), Collate True, Duplex TwoSided
+spool: Jobs today: PRT-2F-01 'load LTR tray 1' (x5). Printed after override
+updates: ps01: 12/18 19:02 'HP Universal Printing PCL 6 61.420' installed, queue defaults re-created (11 queues). {d}: December cumulative 12/10 Succeeded
+= duplex-policy
+c The queue forces two-sided and black-and-white by default since a cost policy
+f Show the user how to override it, or request a colour exception
+n The printer has run out of colour toner
+b Replace the colour toner
+!a printers: \\ps01\PRT-COL-01 Normal, PCL 6. PrintConfiguration: Color False, Duplex TwoSided (server default set by adm-print 12/15 'cost saving')
+gpo: Applied: Default Domain Policy, WKS-Baseline, USR-Baseline, USR-GreenPrint (12/15)
+= scaling-pdf
+c The PDF app is set to shrink and tile pages
+f Reset the page scaling in the PDF app's print settings
+b Set the queue's paper size to A4 again
+n The print queue is set to the wrong paper size
+printers: \\ps01\PRT-2F-01 Normal, PCL 6. PaperSize A4, OneSided, Color
+!a assoc: .pdf PDFXEdit.PDF. PDF-XChange print prefs: Scaling 'Tile large pages', zoom 141%, saved 12/15
+spool: Job 'Plan.pdf' Pages 1, PagesPrinted 4; 'Letter.docx' Pages 1, PagesPrinted 1
+= font-substitute
+c The printer driver replaces the document's font with one built into the printer
+f Set the driver to send fonts as graphics or turn off font substitution
+b Install the missing font on this PC
+n The document's font is not installed on this PC
+e printers+spool | printers
+!a printers: \\ps01\PRT-2F-01 Normal, PCL 6. Advanced: TrueType Font 'Substitute with Device Font', table: 'Contoso Sans' -> Symbol
+spool: 'Letter.docx' printed, 2 pages, no errors. Same file from {d} to Print to PDF: correct. Same file from LT-4877 to PRT-2F-01: wrong characters
+= other-user-job
+c Badge release prints jobs from a shared PIN that two people use
+f Give the user their own release PIN
+b Clear the other person's jobs from the queue
+n A colleague is sending jobs to the wrong queue
+printers: \\ps01\FollowMe Normal, PCL 6. A4, OneSided
+!a spool: FollowMe release log: PIN 4471 -> {u}, h.whitlock. Released 12/21 16:10 by PIN 4471: 6 jobs (2 {u}, 4 h.whitlock)
+= stale-cached-form
+c Word is printing tracked changes and comments
+f Set Word to print the document without markup
+b Change the driver to PCL
+n The printer driver adds extra pages
+printers: \\ps01\PRT-2F-01 Normal, PCL 6. A4, OneSided, Color
+!a msoffice: Normal.dotm 31 KB. Word print: Print Markup on, 'List of markup' last used. Document 'Tender v9': 214 revisions, 38 comments
+spool: 'Tender v9.docx' 12 pages in document, 31 printed. 'Invoice.pdf' 1 of 1
+= toner-density
+c The printer's own drum is worn out, as its internal test page is bad too
+f Order a new drum unit for that printer
+b Replace the black toner
+n The printer is low on black toner
+printers: PRT-2F-01 Normal, PCL 6, A4
+!a conn: gateway 2 ms | prt-2f-01 TCP 9100 True; web status: Black toner 61%, Drum life 0% 'Replace drum', internal config page printed 12/22 07:30 'defects: vertical bands'
+spool: 41 jobs printed today from 9 users, 0 errors
+
+# outlook-wont-open
+? outlook not working | outlook wont open | email broken | cant open my emails | outlook dead | outlook wont start for me | need my emails, outlook wont play | outlook!!! again
+~addins -addin-crash: Outlook: TeamsAddin.FastConnect (3, 120 ms), PDFXEdit.Outlook (3, 310 ms). DisabledItems: 'OldCRM.Connect' (since 03/2026)
+~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
+~mbxstat: 71.4 of 100 GB, 201,410 items, RecoverableItems 6.0 of 30 GB, archive not enabled
+= webview-removed
+c A clean-up app removed the browser component that new Outlook needs
+f Remove the clean-up app, then reinstall the WebView2 runtime
+b Reinstall the WebView2 runtime
+n An Edge update removed the browser component that Outlook needs
+e appev+tasks | appev+software
+!a appev: 12/22 08:09 Error 1000 olk.exe 0xc0000409 (x11)¶12/21 17:31, 12/18 17:30 Information 1034 'Microsoft Edge WebView2 Runtime' removed¶12/19 09:10 Information 1033 WebView2 Runtime installed (service desk)
+software: Microsoft 365 Apps, Edge, Outlook for Windows, 7-Zip, 'RAM Booster Free' (installed 12/21), Company Portal
+tasks: \RAMBooster\Tidy: Mon, Fri 17:30, rambooster.exe /debloat edge-components. OneDrive Standalone Update
+= navpane-corrupt
+c The saved navigation pane settings are corrupt
+f Reset the navigation pane settings
+n The offline mail file is damaged
+b Delete the offline mail file and let it rebuild
+!a ost: Profile 'Outlook', {u}.ost 6.2 GB. Roaming\Microsoft\Outlook\Outlook.xml 0 bytes (12/22 08:07). No PST
+appev: 12/22 Information 63 OUTLOOK 'Cannot open the Outlook window. The set of folders cannot be opened' (x4)
+= addin-crash
+c A PDF add-in crashes Outlook while it loads
+f Disable the PDF add-in and update it
+n A Windows update broke Outlook
+b Uninstall the latest Windows update
+!a appev: 12/22 08:07 to 09:20 Error 1000 OUTLOOK.EXE, faulting module BbOutlook64.dll 21.0.40, 0xc0000005 (x9)
+addins: TeamsAddin.FastConnect (3, 120 ms), Bluebeam.OutlookAddin (3), DisabledItems empty
+= hidden-process
+n A second mail profile is blocking Outlook
+c A sync tool keeps a hidden Outlook running after the user closes it
+f Turn off the sync tool's Outlook link, then end the hidden Outlook
+b End the hidden Outlook process
+e procs+startup | procs
+!a procs: Name Id CPU(s) Start Window Parent¶OUTLOOK 5316 4.1 12/21 17:31 (empty, -Embedding) svchost¶OUTLOOK 13120 0.2 12/22 09:33 (empty) explorer¶CrmLink 7710 88 12/21 08:07 (tray)
+ost: Profile 'Outlook', {u}.ost 6.2 GB, open by pid 5316
+startup: SecurityHealthSystray, OneDrive, ms-teams, CrmLink (HKCU Run, 12/15, --keep-outlook-session)
+= ost-limit
+b Raise the mailbox quota
+n The mailbox has reached its size limit
+c Six shared mailboxes are cached in one file, which has hit its 50 GB limit
+f Stop caching the shared mailboxes, then let the file rebuild
+!a ost: Profile 'Outlook', {u}.ost 49.99 GB, cached mode All, shared mailboxes cached: 6. MaxLargeFileSize default
+mbxstat: 31.4 of 100 GB, 188,010 items
+volume: C: NTFS Healthy  475.8 GB  Free 88.1 GB
+= autodiscover-xml
+c A policy still sends Outlook to the retired mail server
+f Remove the old mail server setting from the policy
+b Delete the mail server override from this PC's registry
+n The mail service's address record is wrong
+e ost+gpo
+!a ost: Profile 'Outlook' loading. Outlook\Autodiscover: contoso.com = C:\ProgramData\hyb\autod.xml, PreferLocalXML 1 (written 12/22 08:05; removed by service desk 12/21 16:20). No ost for current user
+conn: outlook.office365.com TCP 443 True | autodiscover-s.outlook.com TCP 443 True | mail-old.corp.local: does not exist
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, USR-HybridMail-2023 (registry preferences: Replace, Office\16.0\Outlook\Autodiscover)
+= safe-mode-c2r
+c An Office update half-finished and left mismatched files
+f Run an Office repair so the update completes
+n An add-in built for an older Outlook is crashing it
+b Start Outlook in safe mode and disable its add-ins
+e office
+!a office: Platform x64, ClientVersionToReport 16.0.19426.20170, OUTLOOK.EXE file version 16.0.19328.20190. ClickToRunSvc Stopped. Update state 'Applying' since 12/21 18:02
+appev: 12/22 Error 1000 OUTLOOK.EXE 16.0.19328, faulting mso40uiwin32client.dll 16.0.19426, 0xc06d007f (x8)
+= mapi-disabled
+c An access clean-up script turned off desktop Outlook for a list of users
+f Correct the script's user list, then turn desktop access back on
+b Turn desktop access back on for this mailbox
+n An admin turned off desktop Outlook at the user's request
+e casmbx+audit | audit
+!a casmbx: OWA True, MAPIEnabled False, ActiveSync True, OutlookMobile True. iPhone 15 synced 09:20
+ost: Profile 'Outlook', {u}.ost 6.2 GB, last write 12/21 17:50
+conn: outlook.office365.com TCP 443 True
+audit: 12/21 17:50, 12/20 17:50 Set-CASMailbox MAPIEnabled False x214 users by svc-accesscleanup (list 'leavers.csv', includes {u}; nightly). 12/21 09:15 Set-CASMailbox {u} MAPIEnabled True by helpdesk
+
+# no-incoming
+? not getting any emails | no new mail since friday | emails not arriving | people say they emailed me but nothing | inbox empty all morning | where are my emails | missing emails from everyone | someone sent me something and its not here
+~junk -allow-block-quarantine: Junk config: BlockedSenders 3 (all newsletters), TrustedSenders 4. Quarantine for {u}, 7 days: 6 bulk, 1 phishing (confirmed)
+~addins: Outlook: TeamsAddin.FastConnect (3, 120 ms), PDFXEdit.Outlook (3, 310 ms). DisabledItems: 'OldCRM.Connect' (since 03/2026)
+~casmbx: OWA, MAPI, ActiveSync, OutlookMobile enabled. Devices: iPhone 15, last sync today 09:20; iPhone 11, last sync 02/2026
+= delete-rule
+c A holiday rule is deleting every message from inside the company
+f Disable the rule and restore the deleted mail
+b Restore the deleted mail from Deleted Items
+n A spam filter is deleting internal mail
+!a rules: 'Party RSVPs' Enabled, Priority 1, RecipientAddressContains contoso.com, DeleteMessage True, StopProcessing True¶'Newsletters' Enabled
+trace: 48 h to {u}: 143 Delivered
+= focused-offline
+c Outlook is set to Work Offline
+f Turn off Work Offline
+n A policy keeps Outlook offline to save data
+b Have the Outlook policy changed
+folders: Inbox 4,102 (newest today 09:31). Sent newest 12/21 17:20
+trace: 48 h to {u}: 143 Delivered
+!a ost: Profile 'Outlook', {u}.ost 6.2 GB, last write 12/21 17:24. Preferences: Offline 1 (12/21 17:24)
+conn: outlook.office365.com TCP 443 True
+= forward-only
+c Leave cover was never switched off, so mail still goes only to a colleague
+f Remove the forwarding and have the missed mail returned
+e mbx+audit
+n The colleague set up forwarding of the user's mail to themselves
+b Report the colleague for taking the user's mail
+!a mbx: {u} UserMailbox, ForwardingAddress c.oyelaran, DeliverToMailboxAndForward False
+trace: 48 h to {u}: 143 Resolved -> c.oyelaran Delivered
+rules: 'Newsletters' Enabled
+audit: 12/04 Set-Mailbox {u} ForwardingAddress c.oyelaran by adm-n.popescu, 'leave cover 12/04 to 12/18, remove after'. No later change
+= allow-block-quarantine
+c A new anti-phishing setting is quarantining internal mail as impersonation
+f Ask the mail security owner to tune the policy, then release the messages
+n The senders' accounts have been taken over
+b Block the senders until security clears them
+trace: 48 h to {u}: 21 Delivered, 122 Quarantined
+!a junk: Quarantine for {u}: 122, reason User impersonation, policy 'Exec protect' (12/21), TargetedUsers includes {u}, EnableMailboxIntelligence True. Senders: contoso.com, SPF/DKIM pass
+rules: 'Newsletters' Enabled
+= mailbox-full
+c The mailbox is full because its archiving stopped working
+f Fix the archive policy so that old mail moves out, then ask for resends
+b Ask the user to delete old mail and have senders resend
+n The mailbox is full because the user keeps large attachments
+e mbxstat+mbx
+!a mbxstat: 99.98 of 100 GB (ProhibitSendReceive reached 12/18), RecoverableItems 2.2 GB. Archive enabled, 0 GB, last managed folder run 03/2026
+trace: 48 h to {u}: 0 Delivered, 143 Failed 5.2.2
+mbx: {u} UserMailbox, forwarding none, ArchiveStatus Active, RetentionPolicy 'Archive 2 years', ElcProcessingDisabled True (03/2026 migration), MaxReceiveSize 36 MB, no holds
+= swipe-archive
+c Mail was swiped into the Archive folder from the phone
+f Move the messages back and change the phone's swipe action
+n An Outlook rule moves new mail to the Archive folder
+b Delete the user's inbox rules
+!a folders: Inbox 14 (newest today 09:31). Archive 4,790 (newest today 09:22). Deleted 611. Sent 3,870
+!b audit: Move Inbox->Archive x4,790, 12/18 to today, LogonType Owner, client Outlook-iOS, iPhone 15
+trace: 48 h to {u}: 143 Delivered
+= mx-cutover-partner
+c Messages are held because an inbound connector demands a certificate the partner changed
+f Update the connector to match the partner's new certificate
+n The partner's mail server is on a spam blocklist
+b Ask the partner to get off the blocklist
+e transport
+trace: 48 h to {u}: 51 Delivered (internal), 92 from *@supplier.example Failed 5.7.51 TenantInboundAttribution
+!a transport: Rules unchanged. Inbound connector 'Partner-Supplier': RequireTls True, RestrictDomainsToCertificate True, TlsSenderCertificateName mail.supplier.example. Partner now presents *.mx.supplier.example (12/18)
+rules: 'Newsletters' Enabled
+= attacker-rule
+c An attacker is in the mailbox and hiding replies with a rule
+f Revoke sessions, reset the password and escalate as a compromise
+b Delete the rule and close the ticket
+n The user set up a rule that hides invoices in RSS Feeds
+!a rules: '.' Enabled, Priority 1, SubjectOrBodyContains invoice;payment;hacked, MoveToFolder 'RSS Feeds', MarkAsRead True¶'Newsletters' Enabled
+!b signins: Last 48 h: 55 successes GB; 6 successes 185.220.101.4 (RO), Python client, MFA satisfied by claim in token. Risk medium
+trace: 48 h to {u}: 143 Delivered
+
+# cant-send
+? cant send emails | my email wont send | send fails | emails not going out | people arent getting what i send | sending email is broken | sent it 3 times, still not there | trouble sending
+~addins: Outlook: TeamsAddin.FastConnect (3, 120 ms), PDFXEdit.Outlook (3, 310 ms). DisabledItems: 'OldCRM.Connect' (since 03/2026)
+~transport -dlp-rule: 5 rules: disclaimer, external tag, block .exe, encrypt on [secure], 'Test - block zip' (12/21, Mode AuditAndNotify, no action taken). SPF, DKIM, DMARC pass
+~conn: gateway 2 ms 0% loss | outlook.office365.com TCP 443 True | smtp.office365.com TCP 25 False (blocked by design), 587 True | names resolve
+= outbound-restricted
+c The account was blocked from sending after a spam burst
+f Investigate for compromise, secure the account, then lift the restriction
+b Unblock the sender straight away
+n A mail merge by the user went over the sending limit
+!a trace: From {u} 48 h: 38 Delivered to 12/21 03:10; 2,204 sent 03:12-03:40; since then all Failed 5.1.8 bad outbound sender
+signins: Last 48 h: 55 successes GB; 12/21 03:09 success 102.89.33.7 (NG), legacy client
+= quota-send
+c A scan-to-email job is filling the user's mailbox
+f Send the scans to a shared folder, then clear them from the mailbox
+b Raise the user's mailbox limit
+n The user keeps too many old attachments
+e mbxstat+folders
+!a mbxstat: 99.2 of 100 GB (ProhibitSendQuota 99), archive not enabled
+trace: From {u} 48 h: 0. To {u}: 143 Delivered
+ost: Profile 'Outlook', {u}.ost 21 GB, Outbox 12 items
+folders: Inbox 211,904 items (newest today 09:38), of which 198,400 from scanner-3f@contoso.com since 12/02, 71 GB. Sent Items 3,870
+= autocomplete-x500
+c Outlook's address suggestions hold an old internal address from before a migration
+f Add the old X500 address to the recipient, and clear the cached entry
+b Ask the colleague's team to check their mailbox is active
+n The colleague's mailbox has been deleted
+!a trace: From {u} 48 h: 30 Delivered; 8 Failed 5.1.1 IMCEAEX-_o=OldOrg_ou=.._cn=lbrandt, all to l.brandt
+mbx: {u} normal. l.brandt: UserMailbox, EmailAddresses SMTP:l.brandt@contoso.com only (migrated 12/18)
+= attachment-size
+c Large attachments are over the mailbox's send limit
+f Share the file by link instead
+n The recipient's mail server refuses large messages
+b Ask the recipient to raise their size limit
+e mbx+ost | mbx+trace
+trace: From {u} 48 h: 31 Delivered (under 2 MB); 7 Failed 5.2.3 / 5.7.x RESOLVER.RST.SendSizeLimit
+!a mbx: {u} UserMailbox, MaxSendSize 20 MB, forwarding none, no holds
+!b ost: Profile 'Outlook', Outbox 1 item 27.4 MB ('Drawings.zip'), {u}.ost 6.2 GB
+= sendas-missing
+c The user is sending as a shared mailbox without permission
+f Grant Send As on the shared mailbox with its owner's approval
+b Give the user Full Access to the shared mailbox again
+n The user lost access to the shared mailbox
+trace: From {u} 48 h: 34 Delivered as {u}; 4 Failed 5.7.60 SendAsDenied, From sales@contoso.com
+!a mbxperm: sales@: FullAccess {u}, h.whitlock. SendAs: h.whitlock, SELF. SendOnBehalf none
+= dlp-rule
+c A new mail rule rejects messages with certain attachments
+f Ask the rule's owner to narrow it, and use the approved sharing route now
+b Rename the file extension to get past the rule
+n The recipients' mail servers are refusing the attachments
+e transport
+trace: From {u} 48 h: 29 Delivered, 9 Failed 5.7.1 rejected by transport rule
+!a transport: 5 rules. 'Block legacy archives' (12/21, Enforce): attachment extension zip,7z, sender inside, recipient outside -> Reject. Others unchanged
+mbx: {u} normal, MaxSendSize 35 MB
+= recipient-dl-closed
+c The mailing list only accepts mail from named people and a former manager moderates it
+f Have the list's owner set a current moderator and allowed senders
+b Add the user to the list's allowed senders
+n The user is not on the list's allowed senders
+trace: From {u} 48 h: 33 Delivered; 5 to all-eng@contoso.com Pending approval -> Expired 5.7.x
+!a dl: all-eng: ModerationEnabled True, ModeratedBy former.mgr (disabled 10/2026), AcceptMessagesOnlyFrom 6 names (not {u}), ManagedBy former.mgr
+= outbox-readreceipt
+c A stuck meeting item with a corrupt attachment is blocking the outbox
+f Go offline, delete the stuck item, then send again
+b Create a new Outlook profile
+n The mail server is not accepting messages from Outlook
+trace: From {u} today: 0. From iPhone today: 3 Delivered
+!a ost: Profile 'Outlook', {u}.ost 6.2 GB. Outbox 14: first item 'FW: Site visit' submitting since 08:12, retry 61, 0x80040119. Offline 0
+mbxstat: 11.2 of 100 GB

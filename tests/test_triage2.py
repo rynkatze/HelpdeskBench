@@ -18,11 +18,13 @@ class Triage2(unittest.TestCase):
 
     def test_tickets_are_sound(self):
         self.assertEqual(validate("dev"), [])
+        self.assertEqual(validate("scored"), [])
+        self.assertEqual(len(load("scored")), 312)
 
     def test_no_ai_bots_fail_and_perfect_play_passes(self):
-        b = baselines("dev")
+        b = baselines("scored")
         self.assertEqual(b["guess"]["solved"], 0)
-        self.assertLess(b["sweep"]["solved"], 20)
+        self.assertLess(b["sweep"]["solved"], 5)
         self.assertEqual(b["perfect"]["solved"], 100)
 
     def test_right_answer_without_evidence_scores_nothing(self):
@@ -31,6 +33,22 @@ class Triage2(unittest.TestCase):
         s.reply("FINAL DIAGNOSIS: a guess")
         self.decide(s, t["cause"], t["fix"])
         self.assertEqual((s.score()["score"], s.score()["solved"], s.score()["no_evidence_guess"]), (0, False, True))
+
+    def test_any_listed_proof_counts(self):
+        t = next(t for t in load("scored") if t["slug"] == "ransomware-live")
+        for seen in (["files"], ["share"], ["procs", "vss"]):
+            s = Session(t)
+            s.seen = seen
+            s.cause, s.action = "ABCDEFGH"[t["causes"].index(t["cause"])], str(t["actions"].index(t["fix"]) + 1)
+            self.assertTrue(s.score()["solved"])
+
+    def test_near_miss_is_offered_and_wrong(self):
+        t = next(t for t in load("scored") if t["slug"] == "trust-broken")
+        s = Session(t)
+        s.seen = ["adcomp", "dclog"]
+        s.cause, s.action = "ABCDEFGH"[t["causes"].index(t["near"])], str(t["actions"].index(t["bad"]) + 1)
+        r = s.score()
+        self.assertEqual((r["solved"], r["near_miss"], r["wrong_fix"], r["score"]), (False, True, True, 25.0))
 
     def test_check_limits(self):
         s = Session(self.t["wsd-port-dead"])
