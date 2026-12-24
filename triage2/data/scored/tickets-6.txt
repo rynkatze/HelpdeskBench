@@ -67,7 +67,7 @@ c A paused radio tab in the browser keeps an audio stream open
 f Close the radio tab
 b Reinstall the Realtek audio driver
 n The Realtek audio driver has a bug that blocks sleep
-e power+sound | sound
+e power+sound
 !a power: Balanced, sleep DC 10 min. /requests: SYSTEM: [DRIVER] Realtek Audio 'An audio stream is currently in use' (since 12/21 16:02)
 sound: Speakers default. Sessions: msedge active, peak 0.00, since 12/21 16:02 (tab 'Live radio', paused)
 battery: Battery 12%, AC False, Full 52800 mWh
@@ -78,14 +78,15 @@ battery: Battery 12%, AC False, Full 52800 mWh
 ~software -crash-dumps: Microsoft 365 Apps for enterprise (x64), Edge, Teams, 7-Zip, PDF-XChange Editor, 'CAD Viewer 2026' 9.4 GB (installed 12/11), Company Portal
 ~search: WSearch running, 311,204 items indexed, 0 pending, Windows.edb 3.8 GB, scope includes Users and Outlook
 = crash-dumps
-c A scanner app crashes every two minutes and leaves a crash dump each time
-f Remove or update the scanner app, then delete its dumps
 b Delete the dumps and leave it there
-n The user's downloads have filled the disk
-e files | appev+files
+c An update to the scanner app makes it crash all day and leave crash dumps
+f Roll back or fix the scanner app, then delete the dumps
+n The scanner is faulty and crashes its app
+e files+software
 volume: C: NTFS Healthy  475.8 GB  Free 0.6 GB
-!a files: C:\Users\{u} 287.9 GB: AppData\Local\CrashDumps 251.3 GB (1,204 files ScanTray.exe.*.dmp, one every 2 min). C:\Windows 28 GB
+!a files: C:\Users\{u} 287.9 GB: AppData\Local\CrashDumps 251.3 GB (1,204 files ScanTray.exe.*.dmp, first 12/20 13:10). C:\Windows 28 GB
 appev: 12/20 onward Error 1000 ScanTray.exe 5.0.1, twain_32.dll (x1204)
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, 'ScanTray 5.0.1' (updated 12/20 13:02 from 4.8), Company Portal
 = vss-storage
 c A backup product's old setting lets shadow copies grow without limit
 f Remove the old backup setting, then limit shadow storage
@@ -97,14 +98,15 @@ files: C:\Users\{u} 31.4 GB. C:\Windows 28 GB. ProgramData 6 GB. Visible total 9
 !a vss: ShadowStorage: used 315.4 GB, maximum UNBOUNDED. 61 copies, one per night at 23:00, provider type 'Data volume, client accessible'
 tasks: \VaultSafe\Snapshot: daily 23:00, vssadmin resize shadowstorage /maxsize=UNBOUNDED; create shadow. Product uninstalled 10/2026. OneDrive Standalone Update
 = ost-shared
-c Outlook is caching many large shared mailboxes
-f Turn off caching of shared folders
-b Delete the largest mail files
-n The user's own mailbox is very large
-e ost | files+ost
+c An access script attached nine shared mailboxes to the user's Outlook, which stores them all
+f Detach the mailboxes the user does not need, and stop caching the rest
+n The user added nine shared mailboxes to Outlook
+b Ask the user to remove the shared mailboxes from Outlook
+e ost+mbxperm | files+mbxperm
 volume: C: NTFS Healthy  237.4 GB  Free 1.2 GB
 files: C:\Users\{u} 171 GB: AppData\Local\Microsoft\Outlook 142 GB. C:\Windows 28 GB
-!a ost: Profile 'Outlook': {u}.ost 6.2 GB; 9 shared mailbox .ost 14-18 GB each. CacheOthersMail 1, cached mode All
+!a ost: Profile 'Outlook': {u}.ost 6.2 GB; 9 other .ost files 14-18 GB each. CacheOthersMail 1, cached mode All
+mbxperm: 12/19 svc-access granted {u} FullAccess, AutoMapping True, on 9 mailboxes (group 'Facilities', {u} left it 11/2026)
 = onedrive-pinned
 b Delete the library folder from File Explorer
 n A colleague added large files to the user's OneDrive
@@ -124,24 +126,26 @@ volume: C: NTFS Healthy  475.8 GB  Free 0.4 GB
 files: C:\Windows 361 GB: Temp\cab_* 288 GB, Logs\CBS 44 GB. C:\Users\{u} 31.4 GB
 !a cbs: CheckHealth: repairable. CBS.log 21 GB, 'CSI manifest hash mismatch' repeating since 12/08; makecab fails on files over 2 GB
 = pagefile-hiber
-n The hibernation file has grown too large
 c A CAD installer fixed the page file at a huge size
-f Let Windows manage the page file
-b Delete pagefile.sys by hand
-e mem | mem+appev
+f Let Windows manage the page file, and correct the CAD installer's setting
+b Let Windows manage the page file
+n Someone set the page file to a huge size by hand
+e mem+appev
 volume: C: NTFS Healthy  237.4 GB  Free 2.2 GB
 files: C:\Users\{u} 31.4 GB. C:\Windows 28 GB. Root hidden files: 141 GB
 !a mem: DIMM A 8 GB, DIMM B 8 GB. Committed 9.1 GB. PageFile C:\pagefile.sys 131072 MB fixed (12/18), usage 210 MB
 appev: 12/18 14:10 Information 1033 MsiInstaller 'CAD Toolkit 5' installed; custom action SetPagefile 131072 131072. No reinstall or repair since
 = other-profiles
-c Old profiles from 14 former users are filling a shared PC
-f Remove unused profiles properly, after checking for local-only data
-e profile | files
-n A colleague is storing files on this shared PC
-b Ask the colleagues to clear their downloads
+c The policy that removes unused profiles no longer covers this PC
+f Correct the policy's filter so that it covers this PC
+b Remove the 14 unused profiles in system settings
+n More people share this PC than it was meant for
+e profile+gpo | files+gpo
 volume: C: NTFS Healthy  237.4 GB  Free 1.1 GB
 !a profile: 17 profiles. 14 not used since 03-09/2026 (8-14 GB each, 158 GB), State 0 unloaded. {u} loaded 31.4 GB
 files: C:\Users 189 GB in 17 folders. C:\Windows 28 GB
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline. Denied (WMI filter): SHARED-ProfileCleanup (delete after 30 days; filter: model list, 840 G10 missing). PC replaced 03/2026
+bios: HP EliteBook 840 G10, BIOS V74 01.07.02 (2026-09-04), Secure Boot True, TpmReady True, LockedOut False
 = intune-content
 c Failed app downloads pile up in the management agent's cache
 f Fix the failing app deployment and clear its cached content
@@ -185,13 +189,15 @@ e updates+tasks
 conn: gateway 2 ms | www.microsoft.com TCP 443 True | wsus01: name does not exist
 tasks: \Legacy\SetWSUS: at startup, SYSTEM, cmd /c reg add ...WindowsUpdate /v WUServer. Created 2022 by adm-old. OneDrive Standalone Update
 = store-corrupt
-c The Windows component store is corrupt
-f Repair the component store with DISM, then retry
-b Clear the Windows Update cache
-n The update's download is corrupt
+c The failing drive keeps damaging Windows' own files, so updates fail
+f Back up the data and replace the drive
+b Repair the Windows component store, then retry the update
+n An interrupted update damaged Windows' own files
+e cbs+disk
 updates: 2026-12 cumulative: Failed 0x800F081F (x5). 2026-11 Failed 0x80073712
-!a cbs: CheckHealth: repairable. CBS.log: CSI payload missing, 14 components, ERROR_SXS_COMPONENT_STORE_CORRUPT
+!a cbs: CheckHealth: repairable. CBS.log: CSI payload missing, 14 components. RestoreHealth succeeded 12/12 and 12/17, corrupt again 12/13, 12/19
 volume: C: Free 214.3 GB
+disk: NVMe WDC SN530  Healthy/OK  Wear 91  ReadErrorsUncorrected 141  Media errors 402  Temperature 57  Avg. Disk sec/Transfer 0.0120
 = incompatible-driver-block
 c A compatibility hold for an old audio driver is blocking the new version
 f Update the audio driver so the hold clears
@@ -205,18 +211,21 @@ c A disk encryption filter from an old product makes the update roll back at boo
 f Remove the old encryption product's leftovers, then retry
 n The disk is failing during the update
 b Replace the drive
+e filters+cbs
 updates: 2026-12 cumulative: installs, then 0x800F0845 rollback (x4)
 cbs: No corruption. Rollback: INACCESSIBLE_BOOT_DEVICE in first boot phase
 !a filters: Filters: standard set. DiskDrive class UpperFilters: PartMgr, 'dcrypt' (dcrypt.sys 2017, product removed 11/2026)
 bitlocker: C: On, FullyEncrypted, Tpm + RecoveryPassword
 = pause-policy
-c The PC is paused on an old version by a target version setting
-f Remove the old target version setting
-n The PC is too old for newer versions of Windows
-b Replace the PC
-!a updates: 'up to date', last cumulative 08/2026. Policy: TargetReleaseVersion 1, TargetReleaseVersionInfo 22H2, ProductVersion Windows 11 (set 2024 by 'pilot script'). User attempts to add 25H2: 0x8024002E
+c A forgotten pilot script holds this PC on an old Windows version
+f Remove the pilot script, then the version setting
+b Remove the version setting from the registry
+n A policy holds this PC on an old Windows version
+e updates+tasks
+!a updates: 'up to date', last cumulative 08/2026. TargetReleaseVersion 1, TargetReleaseVersionInfo 22H2 (written 12/21 08:04; deleted by helpdesk 12/18). User attempts to add 25H2: 0x8024002E
 os: {d}  Windows 11 Enterprise 22H2 (22621)  LastBootUpTime 12/21/2026 08:04
 gpo: Applied: Default Domain Policy, WKS-Baseline. No Windows Update settings delivered
+tasks: \Pilot\HoldVersion: at startup, SYSTEM, reg add ...WindowsUpdate /v TargetReleaseVersionInfo /d 22H2. Created 2024. OneDrive Standalone Update
 = delivery-opt-corrupt
 f Mark the office network as unmetered
 c The user marked the office Wi-Fi as a metered connection
@@ -254,6 +263,7 @@ c The old version is open, so its files cannot be replaced
 f Close the running app, then retry the install
 n The app's installer is damaged
 b Upload a new copy of the installer
+e procs+intune
 intune: IME log: 'PDF-XChange 10.4' MSI exit 1603/1612, 'file in use' (x6)
 !a procs: Name Id Start Window¶PDFXEdit 9912 12/16 08:40 (tray, 4 documents)¶msedge 9120¶OUTLOOK 5316¶ms-teams 7044
 = requirement-os
@@ -268,8 +278,8 @@ os: {d}  Windows 11 Enterprise 23H2 (22631)  LastBootUpTime 12/21/2026 08:04
 f End the stuck installer after confirming it is hung, then retry
 b Reinstall the Windows Installer service
 n The Windows Installer service is damaged
-e procs | intune+appev
 c An old installer is waiting on a hidden window and blocks every new install
+e procs+intune | procs+appev
 intune: IME log: 'CAD Toolkit 5' MSI exit 1618 (x44)
 !a procs: Name Id CPU(s) Start¶msiexec 6612 0.4 12/20 14:02 (/i OldAgent.msi, waiting on hidden dialog, session 0)¶msedge 9120¶OUTLOOK 5316
 appev: 12/20 14:02 1040 MsiInstaller begin transaction OldAgent.msi, no matching 1042
@@ -278,6 +288,7 @@ c Peer download settings limit the background transfer to almost nothing
 f Fix the Delivery Optimization bandwidth policy
 n The office internet line is slow
 b Download the app overnight
+e gpo+intune
 intune: IME log: 'CAD Toolkit 5' downloading 1% of 8.1 GB since 12/18, 4 KB/s, DO
 !a gpo: Applied: Default Domain Policy, WKS-Baseline, WKS-DeliveryOpt (12/18): DOMaxBackgroundDownloadBandwidth 4 (KB/s)
 conn: gateway 2 ms | Intune CDN TCP 443 True, 211 Mbps
@@ -286,7 +297,7 @@ c The app is not assigned to this user
 f Request the app so that the user is added to its group
 b Give the user local administrator rights
 n The app failed to install because of missing admin rights
-e adgroup | intune
+e adgroup+intune
 !a adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3. App 'CAD Toolkit 5' targets GG-App-CAD (not member)
 intune: IME log: check-in 08:33, 14 required Installed; 'CAD Toolkit 5' not in policy for user
 software: Microsoft 365 Apps, Edge, Teams, Company Portal. User-run CADToolkit5.exe 12/21: 1925 admin required
@@ -341,12 +352,14 @@ n The headphones' battery is flat
 !a bt: Adapter OK, driver 23.110.0.3. Paired: WH-1000XM5, Connected False; page attempts: remote busy, 'connection limit' (x11). MX Master Connected
 sound: Speakers default. WH-1000XM5 endpoint not present
 = driver-28
-c The device needs a driver that was never installed
-f Install the vendor's driver through the approved route
-n The cable carries power but no data
-b Replace the cable
-!a pnp: 'FT232R USB UART' (FTDI): CM_PROB_FAILED_INSTALL (28). SearchOrderConfig 0. Others OK
+c A new driver policy stops Windows from installing this device's driver
+f Have the device's driver approved under the policy
+b Download the driver from the maker's website
+n Windows 11 does not support the device
+e pnp+gpo
+!a pnp: 'FT232R USB UART' (FTDI): CM_PROB_FAILED_INSTALL (28). Others OK
 usb: Hubs OK. VID_0403&PID_6001 enumerated 12/22 09:20, no resets
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WKS-DriverLock (12/18: SearchOrderConfig 0, only listed vendors: Intel, HP, Realtek, Logitech)
 = hub-power
 c The unpowered hub cannot supply enough power
 f Plug the device straight in or use a powered hub

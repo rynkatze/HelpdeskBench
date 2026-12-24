@@ -200,4 +200,28 @@ NOISE = {
  "bootperf": ["Event 100, last boot: MainPathBootTime 19 s, BootPostBootTime 41 s. Event 101: HPAudioSwitch.exe 2.1 s longer than usual"],
  "bios": ["HP EliteBook 840 G9, BIOS U70 01.12.00 (2025-11-19), Secure Boot True, TpmReady True, LockedOut False"],
 }
+# Network checks for PCs that are not in the office.
+_HOME = {
+ "wifi": "SSID SKY4F2  WPA2-Personal  802.11ax  channel 100  Signal 82%  Rx/Tx 780/780 Mbps  Driver Intel 23.110.0.5 (2026-05-14)\nWLAN-AutoConfig: no disconnects in the last 7 days",
+ "firewall": "All profiles on, default inbound block, outbound allow. Wi-Fi connection profile Private. No custom block rules",
+ "gpo": "Computer and user policy: last applied 12/21 17:20 in the office, cached copy in use. Applied: Default Domain Policy, WKS-Baseline, USR-Baseline",
+ "signins": "Last 48 h: 61 successes from office IP, home IP and iPhone (GB), 0 failures. Risk none",
+}
+PLACES = {
+ "home": {**_HOME,
+  "ip": "Wi-Fi  192.168.1.37/24  gateway 192.168.1.1  DNS 192.168.1.1  DHCP enabled  MTU 1500  metric 35  single default route",
+  "conn": "gateway 3 ms 0% loss | 1.1.1.1 12 ms 0% loss | www.microsoft.com, login.microsoftonline.com, outlook.office365.com resolve, TCP 443 True | dc01, files, ps01.corp.local: names do not resolve",
+  "vpn": "csc_vpnagent Running. State: Disconnected (untrusted network)",
+  "smb": "H: \\\\files.corp.local\\home$\\{u} Unavailable    S: \\\\files.corp.local\\shared Unavailable (not on the office network)",
+  "time": "12/22/2026 09:41 GMT Standard Time (UTC+00:00). Source Local CMOS Clock (dc01 not reachable). Offset to time.windows.com +0.4 s"},
+ "home on vpn": {**_HOME,
+  "ip": "Wi-Fi  192.168.1.37/24  gateway 192.168.1.1  DNS 192.168.1.1  metric 55\nVPN  172.29.14.6/22  DNS 10.20.0.10, 10.20.0.11  metric 1  MTU 1390\nRoutes: 10.20.0.0/16 via VPN, 0.0.0.0/0 via Wi-Fi"},
+ "guest": {
+  "firewall": "All profiles on, default inbound block, outbound allow. Wi-Fi connection profile Public. No custom block rules",
+  "gpo": "Computer policy: last applied 12/21 16:40, then failed: no domain controller. Cached copy in use. Applied: Default Domain Policy, WKS-Baseline, USR-Baseline",
+  "vpn": "csc_vpnagent Running. State: Disconnected (captive portal detected)",
+  "smb": "H: \\\\files.corp.local\\home$\\{u} Unavailable    S: \\\\files.corp.local\\shared Unavailable (server name does not resolve)",
+  "time": "12/22/2026 09:41 GMT Standard Time (UTC+00:00). Source Local CMOS Clock (dc01 not reachable)",
+  "signins": "Last 48 h: 44 successes from office IP and iPhone (GB), last from this PC 12/21 16:39, 0 failures. Risk none"},
+}
 USERS = "a.reid m.osei j.lindqvist p.novak k.adeyemi s.marchetti t.hollis d.fraser r.castellano l.brandt h.whitlock e.novotny o.haddad c.beaumont f.okonkwo v.petrov g.mbeki n.iqbal b.svensson i.sorensen w.akintola y.tanaka z.karimi q.durand u.jansen x.moreau a.rahman b.kowalski c.oyelaran d.ferrante e.halvorsen f.guzman g.pillay h.yilmaz i.nakamura j.reyes k.doyle l.abernathy m.dasilva n.popescu".split()

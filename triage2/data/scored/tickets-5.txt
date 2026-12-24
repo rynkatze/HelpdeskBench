@@ -5,28 +5,32 @@
 ~bitlocker: C: ProtectionStatus On, FullyEncrypted, Tpm + RecoveryPassword (escrowed). Recovery key read 12/18 by adm-tech (routine audit)
 ~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
 = account-expired
-c The contractor account reached its end date
-f Extend the account once the manager confirms the contract
-b Reset the password and unlock the account
-n The account was locked after too many attempts
+c The contract was extended, but the new end date never reached the account
+f Correct the HR link, then set the approved end date
+b Move the end date on by one week
+n The contractor's contract has ended
+e aduser+audit
 !a aduser: {u}: Enabled True, LockedOut False, PasswordExpired False, AccountExpirationDate 12/22/2026 00:00, Description 'Contractor', Manager c.beaumont
 dclog: dc01 {u}: 4768 failure 0x12 (x4). No 4740
+audit: HR case 5530 (12/15): {u} extended to 06/30/2027, approved by c.beaumont. 12/16 to 12/22 svc-hrsync {u}: skipped, 'employee number not matched'
 = trust-broken
 c Another PC was built with the same name, which broke this PC's trust with the domain
 f Rename the other PC, then repair this PC's trust
 b Repair this PC's trust with the domain
 n This PC was off the network too long and its domain password expired
-e adcomp+dclog | dclog
+e adcomp+dclog
 !a adcomp: {d}: Enabled True, PasswordLastSet 12/21/2026 23:14. Secure channel False
 !b dclog: dc01: 5722 {d}$ authentication failed from 10.20.31.44 (x14). 12/21 23:14 password for {d}$ set from 10.20.40.7 (imaging subnet, new OS install). {u}: no failures
 aduser: {u}: Enabled True, LockedOut False, BadLogonCount 0
 = logon-workstations
-c The account is only allowed to sign in to other named PCs
-f Add this PC to the account's allowed list
-n The PC has been removed from the domain
-b Join the PC to the domain again
-!a aduser: {u}: Enabled True, LockedOut False, PasswordExpired False, LogonWorkstations LT-3310,LT-3311, LogonHours all
+c The user got a new laptop, but the account may still only use the old one
+f Swap the old laptop for the new one on the account's allowed list
+b Let the account sign in to any PC
+n Security restricted the account to one PC on purpose
+e aduser+entradev
+!a aduser: {u}: Enabled True, LockedOut False, PasswordExpired False, LogonWorkstations LT-3310, LogonHours all
 dclog: dc01 {u}: 4776 failure 0xC0000070 (x5) from {d}
+entradev: {d}: Enabled True, isCompliant True, issued to {u} 12/21, replaces LT-3310 (returned)
 = deny-right
 c A policy denies local sign-in to a group the user was added to
 f Correct the group membership or the policy
@@ -40,6 +44,7 @@ c The PC is off the network and only knows the user's previous password
 f Connect to the VPN at the sign-in screen, or use the old password once
 b Reset the password again
 n The password reset did not go through
+l home
 !a aduser: {u}: Enabled True, LockedOut False, PasswordLastSet 12/21/2026 19:40 (self-service reset), PasswordExpired False
 !b conn: gateway 3 ms | 1.1.1.1 OK | dc01: name does not resolve | remote tool relay 443 True
 wifi: SSID SKY4F2  Signal 82%
@@ -53,14 +58,16 @@ b Reset the PIN from the sign-in screen
 !b dsreg: AzureAdJoined YES, NgcSet YES, KeySignTest FAILED, AzureAdPrt NO. HelloForBusiness 5205 (x6)
 aduser: {u}: Enabled True, LockedOut False, BadLogonCount 0
 = disk-full-profile
-c The user's profile cannot load because its registry file is damaged
-f Restore the user's profile hive from backup, keeping the data
-b Remove the profile in system settings and let Windows make a new one
-n The user's account is not allowed to use this PC
+c The failing drive damaged the user's profile file, so the profile cannot load
+f Back up the data, replace the drive, then restore the profile
+b Restore the user's profile file from backup
+n A power cut damaged the user's profile file
+e appev+disk
 !a appev: 12/22 08:04 Error 1508 User Profile Service unable to load registry, 'configuration registry database is corrupt' C:\Users\{u}\ntuser.dat; 1502 (x5)
 profile: S-1-5-21-..-1187  C:\Users\{u}  State 0x204 not loaded. No .bak entry
 aduser: {u}: Enabled True, LockedOut False. Last logon 12/22 09:20 success
 dclog: dc01 {u}: 4768 success (x5)
+disk: NVMe WDC SN530  Healthy/OK  Wear 88  ReadErrorsUncorrected 77 (0 on 12/18)  Media errors 212  Temperature 58
 = logon-hours
 c The HR system set the wrong shift on the account, so sign-in is refused in the mornings
 f Have HR correct the shift record, then update the hours
@@ -77,12 +84,14 @@ audit: 12/21 02:10 svc-hrsync set logonHours 'LATE' for {u} from HR record; prev
 ~casmbx -phone-wifi: ActiveSync, OutlookMobile enabled. Devices: iPhone 15, last sync today 09:20 (modern auth); iPad, last sync 07/2026
 ~tasks -service-task: Non-Microsoft tasks: OneDrive Standalone Update (0), '{u} month-end copy' (RunAs {u}, interactive only, no stored password, last run 11/30)
 = old-laptop
-c An old laptop still signs in with the previous password
-f Sign the account out on the old laptop and update its saved password
 b Block the old laptop at the firewall
+c The user's old laptop was passed to a colleague with the user still signed in on it
+f Sign the user out of the old laptop and remove their profile from it
 n Someone is guessing the user's password from inside the office
+e dclog+entradev
 aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 12/21/2026
 !a dclog: 4740 {u}: caller LT-OLD-007 (x9 since 12/21). 4776 from LT-OLD-007 every 5 min. {d}: successes only
+entradev: {d}: Enabled True, isCompliant True, owner {u}¶LT-OLD-007: owner changed {u} -> e.novotny 12/19, not reset; {u} session disconnected since 12/18
 = mfp-scan
 c An office printer uses the user's old password to scan to folder
 f Put a service account in the printer's scan settings
@@ -106,7 +115,7 @@ c A saved credential on this PC holds the old password
 f Delete that one saved credential
 b Delete every stored credential on this PC
 n A mapped drive on another PC is using the old password
-e cmdkey | cmdkey+tasks
+e cmdkey+dclog
 aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 12/21/2026
 dclog: 4740 {u}: caller {d} (x7), irregular. 4625 type 3 to files.corp.local
 !a cmdkey: MicrosoftOffice16_Data:SSPI, Domain:target=files.corp.local CORP\{u} (saved 10/2026)
@@ -131,8 +140,8 @@ signins: Last 48 h: 58 successes GB, 0 risky successes
 c A disconnected session on a server is still running with the old password
 f Sign the user out of the server session
 b Restart the server
-e sessions | dclog+sessions
 n A service on the server runs as this user
+e sessions+dclog
 aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 12/21/2026
 dclog: 4740 {u}: caller APP-SRV-04 (x9). 4776 from APP-SRV-04 every 15 min. {d}: successes
 !a sessions: {u} console Active on {d}. APP-SRV-04: {u} ID 7 Disc, idle 11 days, logon 12/11
@@ -141,6 +150,7 @@ c Outlook on this PC tries the domain password against an external mailbox with 
 f Reconfigure the external mail account so it does not use the domain sign-in
 b Clear all credentials and disable NTLM
 n The user's old phone is using the wrong password
+e ost+dclog
 aduser: {u}: LockedOut True, BadLogonCount 10, PasswordLastSet 11/14/2026
 dclog: 4740 {u}: caller {d} (x9). 4625 type 3 LSASS, workstation name WORKGROUP, only while Outlook runs
 !a ost: Profile 'Outlook': {u}@contoso.com, and {u}@jv-partner.example (Exchange, added 12/20, domain-style sign-in prompt)
@@ -152,22 +162,24 @@ cmdkey: MicrosoftOffice16_Data:SSPI, OneDrive Cached Credential
 ~time: 12/22/2026 09:41 GMT Standard Time (UTC+00:00). Offset to dc01.corp.local +0.8 s. Source dc01.corp.local
 ~ca -signin-frequency-ca: CA policies: require MFA outside office, block legacy auth, require compliant device. 'Session controls pilot' (12/21): Report-only
 = old-phone
-c The Authenticator app is registered on a phone the user no longer has
 f Verify the user's identity, then remove the old phone and register the new one
 b Send the user a new sign-in prompt
 n The user is refusing sign-in prompts
+c The user changed phones, and the sign-in app is still registered on the old one
+e mfa+casmbx
 signins: 24 h: 14 failures 50074/500121 MFA not completed, office IP. Risk none
 !a mfa: Methods: Password, Microsoft Authenticator (iPhone 13, last used 12/18). No phone number, no other method
 casmbx: Devices: iPhone 16 Pro (first sync attempt 12/20, blocked pending sign-in); iPhone 13 last sync 12/18
 = noncompliant-bitlocker
-c A BIOS update left BitLocker suspended, so the PC counts as non-compliant
 f Resume BitLocker, then sync the PC
 b Mark the PC as compliant by hand
-n BitLocker was never set up on this PC
-e bitlocker | bitlocker+entradev
+c A firmware update switched BitLocker protection off and failed to switch it back on
+n A technician turned off BitLocker protection
+e bitlocker+updates | entradev+updates
 signins: 24 h: 22 failures 53000 device not compliant. Risk none
-!a bitlocker: C: ProtectionStatus Off (suspended, RebootCount 0, since 12/19 BIOS update), FullyEncrypted, Tpm + RecoveryPassword
+!a bitlocker: C: ProtectionStatus Off (suspended, RebootCount 0, since 12/19 18:40), FullyEncrypted, Tpm + RecoveryPassword
 entradev: {d}: Enabled True, isCompliant False ('Require encryption'), last check-in 08:31
+updates: 12/19 18:41 'HP - Firmware - 01.07.02' Succeeded; post-step 'resume protection' failed 0x80310000. December cumulative 12/10 Succeeded. Pending: none
 = prt-tls-clock
 c A policy still sends system traffic to a retired proxy, which blocks token renewal
 f Remove the old proxy from the policy
@@ -188,12 +200,14 @@ e entradev+audit | audit+signins
 dsreg: AzureAdJoined YES, DeviceAuthStatus FAILED, device is either disabled or deleted, AzureAdPrt NO
 audit: 12/21 02:00 svc-devicecleanup disabled 38 devices, rule 'approximateLastSignIn older than 90 days'. 21 of them active this week
 = wam-plugin
-c The Windows sign-in component for work accounts is missing
-f Register the AAD Broker plugin package again
-b Remove the work account from Windows and add it again
-n The PC has lost its Entra registration
+c A clean-up script removes the Windows sign-in component every week
+f Take the component off the script's list, then register it again
+b Register the sign-in component again
+n A Windows update removed the sign-in component
+e appx+tasks
 !a appx: Microsoft.AAD.BrokerPlugin: not registered for {u}. MSTeams Ok, Company Portal Ok, StartMenu Ok
 dsreg: AzureAdJoined YES, DeviceAuthStatus SUCCESS, AzureAdPrt YES, WamDefaultSet ERROR (0x80070520)
+tasks: \Debloat\Weekly: Mon 08:00, Remove-AppxPackage *Broker*, *Xbox*, *Solitaire*, last run 12/21, result 0. OneDrive Standalone Update
 = signin-frequency-ca
 f Ask the policy owner to correct the sign-in frequency
 b Exclude this user from the hourly sign-in policy
@@ -214,7 +228,7 @@ c The user's sign-in name changed and the PC still uses the old one
 f Sign out of Office and Windows accounts, then sign in with the new name
 n The user's account has been deleted
 b Restore the user's account from the recycle bin
-e license | signins+office
+e license+office | signins+license
 !a license: AccountEnabled True, UPN {u}-hughes@contoso.com (changed 12/19), SPE_E3 Active
 office: x64, 16.0.19426, vNext licence user {u}@contoso.com, expired token. ClickToRunSvc Running
 signins: 24 h: 18 failures 50034 user {u}@contoso.com does not exist. Risk none
@@ -272,13 +286,15 @@ sysev: 12/21 11:10, 12/11 11:04 1074 TrustedInstaller / MoUsoCoreWorker, Operati
 gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WKS-NightShift (group NightShift-PCs, {d} added 12/09 by svc-assets)
 os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/21/2026 11:14  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
 = intune-wipe-reboot
-c An app deployment is set to force a restart after each failed install
-f Change the app's restart behaviour and fix its install
+c A wrong detection rule keeps reinstalling an app and restarting the PC
+f Correct the app's detection rule and its restart setting
 b Turn off automatic restarts on this PC
-n A Windows update keeps failing and restarting the PC
+n An app's installer keeps failing and restarting the PC
+e intune+software
 sysev: 12/20 to 12/22 1074 msiexec / Microsoft.Management.Services.IntuneWindowsAgent, Application: Installation (x7)
-!a intune: IME log: 'CAD Toolkit 4.2' install exit 1603, device restart behavior 'force', retry (x7). Other apps Installed
+!a intune: IME log: 'CAD Toolkit 4.2' install exit 3010, detection: not found, device restart behavior 'force', retry (x7). Other apps Installed
 os: {d}  Windows 11 Enterprise 24H2 (26100.7462)  LastBootUpTime 12/22/2026 08:36  TotalPhysicalMemory 15.7 GB  FreePhysicalMemory 8.4 GB  Domain corp.local
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, CAD Toolkit 4.2 (installed 12/20, repaired 6 times), Company Portal
 = psu-dock-surge
 c The dock cuts its power now and then, and the laptop has no working battery
 f Replace the dock's power supply and the dead battery
@@ -329,7 +345,7 @@ c The SSD drops off the bus, taking Windows with it
 f Back up and replace the SSD
 b Run chkdsk /r
 n Windows system files are damaged
-e disk | dump+disk
+e dump+disk
 !a dump: 122226-01, 122126-01: 0x7A KERNEL_DATA_INPAGE_ERROR, 0xC000000E; 0xEF. One crash with no dump written
 !b disk: NVMe WDC SN530  Warning  Wear 71  Media errors 1,904  Unsafe shutdowns 61  Temperature 58
 sysev: 12/20 to 12/22 1001 BugCheck (x3); 11/129 stornvme reset (x41)
@@ -393,17 +409,19 @@ c The user added a keep-awake tool, so the laptop never sleeps
 f Remove the keep-awake tool
 n A policy stops laptops from sleeping
 b Have the power policy changed
-e power | power+startup
+e power+startup
 !a power: Scheme Balanced, sleep after DC 10 min. /requests: DISPLAY, SYSTEM: \Users\{u}\Downloads\caffeine64.exe. No sleep sessions since 12/14
 battery: Battery 31%, AC False, Design 57000, Full 52100 mWh, CycleCount 160
 startup: SecurityHealthSystray, OneDrive, ms-teams, caffeine64 (HKCU Run, 12/14, by {u})
 = modern-standby-net
-c The network stays connected in sleep and keeps the PC busy
-f Set the network to disconnect during sleep
-b Turn off Wi-Fi each evening
-n The battery is worn out
+c A management profile keeps Wi-Fi connected during sleep
+f Turn off standby networking in the management profile
+b Set this PC to disconnect from Wi-Fi during sleep
+n The Wi-Fi driver stops the laptop from sleeping deeply
+e power+intune
 !a power: Scheme Balanced. /a: S0 Low Power Idle (Network Connected). SleepStudy: 14 h, 71% active, top offender Intel Wi-Fi AX211 / WNS push. /requests none
 battery: Battery 22%, AC False, Design 57000, Full 52800 mWh, CycleCount 141
+intune: IME log: check-in 08:33. Power profile 'Remote-Ready' (12/18, All-Laptops): ConnectivityInStandby On, reapplied at each sync. 14 required apps Installed
 = worn-cells
 c The battery is worn out because the laptop sits on charge all day at full
 f Replace the battery and turn on the battery-care charging setting
@@ -414,19 +432,21 @@ e battery+bios
 power: Scheme Balanced. SleepStudy: 14 h, 1% active, drain 0.4 W. /requests none
 bios: HP EliteBook 840 G9, BIOS U70 01.12.00. Battery Health Manager: 'Let HP manage' off, 'Maximize battery duration'; time at 100% on AC: 94%. Secure Boot True
 = charge-limit
-c A battery-care setting stops charging at half
-f Set the charging limit back to standard, or explain it if it is policy
-b Replace the battery
-n The battery has lost half its capacity
-!a bios: HP EliteBook 840 G10, BIOS V74 01.07.02. Battery Health Manager 'Maximize my battery health', custom limit 50% (12/18)
+c The laptop was put in the desk-PC group, whose profile stops charging at half
+f Take the laptop out of the desk-PC group
+b Set the charging limit back to standard in the BIOS
+n The user turned on battery-care charging
+e bios+intune
+!a bios: HP EliteBook 840 G10, BIOS V74 01.07.02. Battery Health Manager 'Maximize my battery health', custom limit 50% (12/18, setting locked by remote management)
 battery: Battery 50%, AC True, Charging False, Design 57000, Full 52800 mWh, CycleCount 141
 power: Scheme Balanced. SleepStudy: 14 h, 1% active. /requests none
+intune: IME log: check-in 08:33. BIOS profile 'Docked-Desks' via group Desk-PCs; {d} added 12/18 by asset import. Asset record: mobile worker, no desk
 = gpu-always-on
 c An animated wallpaper app keeps the discrete graphics chip switched on
 f Remove the wallpaper app
 b Update the NVIDIA driver
 n The NVIDIA driver never lets its chip power down
-e gpu+procs
+e procs | gpu+procs
 !a gpu: Intel Iris Xe OK¶NVIDIA RTX A500 OK, power state D0 100% of battery time, 18 W
 battery: Battery 44%, AC False, Design 57000, Full 52400 mWh, DischargeRate 39000 mW, CycleCount 150
 power: Scheme Balanced. SleepStudy: 14 h, 1% active. /requests none
@@ -441,14 +461,16 @@ e power+tasks
 battery: Battery 27%, AC False, Design 57000, Full 52800 mWh
 tasks: \VaultSafe\NightBackup WakeToRun True, every 10 min 18:00-08:00, last result 1. OneDrive Standalone Update 0
 = search-reindex
-c The search index rebuilds endlessly on battery
-f Rebuild the damaged index once and check it finishes
-b Turn off indexing while on battery
-n The battery is worn out
+c A damaged mail archive makes the search index start again and again
+f Repair or detach the damaged archive, then let the index finish
+b Rebuild the search index
+n The search index itself is damaged
+e search+ost | search
 power: Scheme Balanced. SleepStudy: 14 h, 1% active. /requests none
 battery: Battery 39%, AC False, Design 57000, Full 52400 mWh, DischargeRate 31000 mW
 procs: Name CPU(s) WS(MB)¶SearchIndexer 41204 912¶msedge 412 611¶OUTLOOK 201 388
-!a search: WSearch running, 212 items indexed (reset 61 times since 12/16), Windows.edb 41 GB, Event 3036/7040 catalog corrupt. IndexOnBattery 1
+!a search: WSearch running, 212 items indexed (reset 61 times since 12/16, each at item Archive_2015.pst), Windows.edb 41 GB. Rebuilt by helpdesk 12/18. IndexOnBattery 1
+ost: Profile 'Outlook', {u}.ost 6.2 GB. PST attached 12/16: Archive_2015.pst 14.2 GB, header check: errors found
 = bright-high-perf
 c An app sets the PC to its fastest power plan every time it starts
 f Turn off the power plan option in that app

@@ -36,7 +36,7 @@ c The SSD is failing and retrying reads
 f Back up the data now and replace the drive
 b Run chkdsk /r on C: overnight
 n An old storage driver is causing disk time-outs
-e disk+sysev
+e disk | sysev+disk
 !a disk: NVMe WDC SN530  Healthy/OK  Wear 41  ReadErrorsUncorrected 412 (0 on 12/14)  Temperature 61  Avg. Disk sec/Transfer 1.8820  Queue 31
 sysev: 12/20 to 12/22 Warning 129 stornvme  Reset to device \Device\RaidPort0 (x58)¶12/21 Warning 153 disk  IO operation retried (x77)
 cpu: Intel Core i5-1345U  LoadPercentage 6  % Processor Performance 101  % Processor Time 5.8
@@ -58,14 +58,15 @@ b Add an antivirus exclusion for the user's files
 procs: Name CPU(s) WS(MB)¶System 8120 0.2¶msedge 212 611¶ms-teams 188 702¶OUTLOOK 101 388
 !b usb: USB xHCI: port 3 (HP USB-C Dock G5) reset 18,204 times since 12/22 08:06; no resets while undocked 12/21 19:00-22:00
 = wmi-inventory-loop
-c An inventory script starts again every 5 minutes before the last copy finishes
-f Stop the extra copies and set the task to not start a new instance
-b End the 46 PowerShell processes and restart the PC
-n Malware is running dozens of hidden PowerShell processes
-e tasks
+c An inventory script hangs on a retired server, so its copies pile up
+f Point the script at the current inventory server
+b Stop the extra copies and set the task not to overlap
+n An inventory script is set to run too often
+e tasks+conn
 procs: Name Count CPU(s) WS(MB)¶powershell 46 41210 5120 (parent svchost Schedule, SYSTEM)¶WmiPrvSE 3 9902 410¶msedge 14 412 611
-!a tasks: \AssetScan Running, trigger every 5 min, MultipleInstances Parallel, ExecutionTimeLimit PT0S, action powershell -File C:\ProgramData\AssetScan\Get-Assets.ps1
+!a tasks: \AssetScan Running, trigger every 5 min, MultipleInstances Parallel, action powershell -File C:\ProgramData\AssetScan\Get-Assets.ps1 -Server inv01-old. Usual run time 20 s until 12/18
 cpu: Intel Core i5-1345U  LoadPercentage 100  % Processor Performance 118  % Processor Time 99.7
+conn: gateway 2 ms 0% loss | dc01, files TCP 445 True | www.microsoft.com TCP 443 True | inv01-old: TCP 443 no reply (retry forever) | inv02 TCP 443 True
 = covert-miner
 c Hidden mining malware is running and is relaunched through WMI
 f Isolate the PC and hand it to security with the evidence intact
@@ -109,12 +110,14 @@ n The server that stores profiles is overloaded
 !b files: C:\Users\{u} 64.2 GB: AppData\Roaming 38.8 GB (EditSuite\MediaCache 37.1 GB), Documents 6.8, Desktop 2.1
 appev: 12/22 08:04 to 08:13 Information 1530/1534 User Profile Service (x2)
 = wait-network-wifi
-c Sign-in waits for the network because the Wi-Fi profile only connects after a user signs in
-f Deploy a machine-authenticated Wi-Fi profile so the network is up before sign-in
 b Turn off "always wait for the network" on this PC
 n The Wi-Fi driver is slow to start after a boot
+c This floor still gets an old Wi-Fi profile that only connects after sign-in
+f Assign the current Wi-Fi profile, which connects before sign-in
+e wifi+intune
 gpo: Logon 12/22: 08:03:02 waiting for network; 08:05:31 network available; policies 6 s. AlwaysWaitForNetwork 1
 !a wifi: SSID CORP-WIFI  Signal 88%. Profile authMode user, singleSignOn none. 8001 connected 08:05:29 (after shell start), every morning
+intune: IME log: check-in 08:33. Wi-Fi profile 'CORP-WIFI v5 (user sign-in)' via group 2F-Laptops; all other floors: v6 (device sign-in), since 11/2026
 = startup-app-hang
 c An old conferencing app at startup hangs while looking for its server
 f Remove the retired app from startup and uninstall it
@@ -138,9 +141,9 @@ conn: gateway 2 ms | dc01, files TCP 445 True | old-fin01: DNS resolves 10.20.4.
 c A feature update is still installing in stages at every sign-in
 f Free the disk space the update needs so it can finish, then reboot once
 b Delete the Windows.old and update folders by hand
-e updates | volume+bootperf
-n A policy installs software at every sign-in
-!a updates: 'Windows 11 25H2' Pending, 0x80070070 on 12/16-12/22 (daily retry at sign-in). December cumulative update Succeeded 12/10
+n A feature update is waiting for the user to restart
+e updates+volume
+!a updates: 'Windows 11 25H2' Pending, stage 2 of 4, restarts from stage 1 at every sign-in since 12/16. December cumulative update Succeeded 12/10
 !b volume: C: NTFS Healthy  Size 237.4 GB  Free 3.1 GB
 gpo: Computer and user policy applied 12/22 08:05, total 6 s
 bootperf: Event 100: MainPathBootTime 241 s, BootPostBootTime 60 s
@@ -316,8 +319,10 @@ c A removed access client left a DNS rule sending every lookup to a dead local r
 f Delete the leftover DNS policy rule
 b Set the DNS servers to 8.8.8.8
 n The company's DNS servers are not answering this PC
+e dnscache+software | dnscache
 conn: gateway 2 ms | 1.1.1.1 TCP 443 True | any name: timeout | same name with -Server 10.20.0.10: resolves
 !a dnscache: Cache empty. NRPT rules: {7C1B..} Namespace '.' NameServers 127.77.0.1 Comment 'ZenGate'
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, Company Portal. Removed 12/21/2026: 'ZenGate Access Client'
 = static-dns-cafe
 c A travel app keeps setting outside DNS servers that the office firewall blocks
 f Remove the travel app, then set DNS back to automatic
@@ -345,19 +350,21 @@ n The time server gave out the wrong date
 tls: No overrides. CAPI2 Error 11 build chain CERT_E_EXPIRED for every site (x340)
 conn: gateway 2 ms | names resolve | www.microsoft.com TCP 443 True, TLS handshake: certificate expired
 = duplicate-static-ip
-c The PC has a fixed IP address that another device is also using
-f Return the adapter to DHCP
-b Block the other device's network address on the switch
-n Another device is pretending to be this PC
+c A set-up script from a till gives this PC the same fixed address as the till
+f Remove the script, then return the adapter to DHCP
+b Return the adapter to DHCP
+n Someone typed in an address that was already in use
+e ip+tasks
 conn: gateway 74% loss | 1.1.1.1 81% loss | names intermittent
-!a ip: Wi-Fi  10.20.31.200/24 (Manual, AddressState Duplicate)  gateway 10.20.31.1  DNS 10.20.0.10  DHCP disabled
+!a ip: Wi-Fi  10.20.31.200/24 (Manual, AddressState Duplicate; set 12/22 08:04, 12/21 08:04)  gateway 10.20.31.1  DNS 10.20.0.10  DHCP disabled
 sysev: 12/22 08:58 Error 4199 Tcpip  address conflict for 10.20.31.200 with 00-1B-A9-4C-77-02 (x19)
+tasks: \Till\SetIP: at startup, netsh interface ip set address Wi-Fi static 10.20.31.200, copied from image TILL-07. OneDrive Standalone Update
 = port-exhaustion
 b Widen the range of outgoing ports
 n The firewall is limiting how many connections this PC may open
 c A build agent retries a dead server without pause and uses up all network ports
 f Correct the build agent's server address
-e tcp | tcp+conn
+e tcp+conn
 conn: gateway 2 ms 0% loss | names resolve | any TCP 443: WSAENOBUFS 10055 | artifacts-old.corp.local TCP 443: reset at once
 !a tcp: 16,381 sockets TIME_WAIT/Bound, owner pid 4412 (build-agent), remote artifacts-old.corp.local:443. Others 190
 procs: Name Id CPU(s)¶build-agent 4412 6120¶msedge 9120 412¶ms-teams 7044 388
@@ -367,6 +374,7 @@ f Restore the PC's directory account and its Wi-Fi access
 b Connect the PC to the corporate Wi-Fi by hand
 n The PC prefers the guest network over the corporate one
 e wifi+adcomp
+l guest
 !a wifi: SSID CORP-GUEST  Open  channel 11  Signal 90%. CORP-WIFI tried first at each connect: 802.1X 'explicit EAP failure' (x31 since 12/21 17:00). CORP-WIFI Signal 88%
 conn: gateway 3 ms | every name resolves 172.16.99.1 | HTTP 302 to http://guest.contoso.com/login
 ip: Wi-Fi  172.16.99.143/22  gateway 172.16.99.1  DNS 172.16.99.1  DHCP
@@ -390,6 +398,7 @@ c The home network uses the same address range as the office
 f Change the home router's range, or use a phone hotspot meanwhile
 b Add a persistent route for the office range
 n The VPN is not sending office routes to this PC
+l home
 !a ip: Wi-Fi 10.20.0.37/24 gw 10.20.0.1 (DHCP)¶VPN 172.29.14.6/22 DNS 10.20.0.10¶Routes: 10.20.0.0/16 VPN, 10.20.0.0/24 on-link Wi-Fi
 conn: 10.20.0.10 unreachable (reply from 10.20.0.37) | 10.20.4.12 TCP 445 True | files: DNS timeout
 vpn: State Connected, tunnel DTLS, group Staff
@@ -399,6 +408,7 @@ c Large packets are lost in the tunnel because the path MTU is smaller than the 
 f Lower the VPN adapter MTU to fit the path
 b Ask the broadband provider to unblock the faster VPN tunnel
 n The home router blocks the VPN's faster tunnel
+l home
 vpn: State Connected, tunnel TLS (DTLS failed), group Staff. 11/29 csc_vpnagent crash 1000 (x1)
 ip: Wi-Fi 192.168.1.37/24¶VPN 172.29.14.6/22 MTU 1500, DNS 10.20.0.10
 !a conn: files resolves, ping 28 ms, TCP 445 True | ping -f -l 1200 OK, -l 1332 OK, -l 1400 lost | SMB session setup times out
@@ -409,6 +419,7 @@ f Give the VPN's DNS priority over the home IPv6 DNS
 b Turn off IPv6 on the home router
 e ip+conn
 n The office DNS server has lost its record for the file server
+l home
 vpn: State Connected, tunnel DTLS, group Staff
 !a ip: Wi-Fi 192.168.1.37/24, IPv6 2a02:c7f::37, DNS 2a02:c7f::1 metric 25¶VPN 172.29.14.6/22 DNS 10.20.0.10 metric 55
 conn: files: NXDOMAIN (answered by 2a02:c7f::1) | files -Server 10.20.0.10 resolves | 10.20.4.12 TCP 445 True
@@ -419,6 +430,7 @@ f Remove the old proxy setting, then update Defender and reconnect
 b Update Defender by hand and reconnect
 n The VPN restricts the PC because it was switched off for three weeks
 e vpn+av+proxy
+l home
 !a vpn: State Connected, tunnel DTLS, group Quarantine-ACL. Posture: AV definition age > 7 days, Non-compliant
 !b av: Defender only. RealTimeProtectionEnabled True, signatures 23 days old, last update error 0x80072EE2
 conn: files resolves, TCP 445 False | remediation.corp.local TCP 443 True
@@ -429,25 +441,30 @@ c Receive coalescing on the Wi-Fi adapter is corrupting tunnel throughput
 f Turn off receive segment coalescing on the Wi-Fi adapter
 b Ask the user to get faster broadband
 n The home broadband line is too slow for the VPN
+l home
 vpn: State Connected, tunnel DTLS, group Staff, throughput rx 0.3 Mbps tx 88 Mbps
 !a nic: Wi-Fi AX211 Up 866 Mbps RSC on: CoalescedSegments 4.1M, CoalescingExceptions 1.9M¶VPN Up. Off-VPN throughput 210 Mbps
 conn: files resolves, 28 ms, TCP 445 True | -f -l 1332 OK (VPN MTU 1390) | copy from files 38 KB/s
 wifi: SSID SKY4F2  Signal 82%
 = token-no-group
-c The user was removed from the group that grants VPN access to internal servers
-f Get the group removal reviewed, then restore membership
+c The user's manager missed an access review, so VPN access was removed automatically
+f Have the manager approve the access, then restore the group
 b Add the user straight back to the VPN group
-n The user's VPN account has expired
+n The manager rejected the user's VPN access in a review
+e adgroup+audit
+l home
 vpn: State Connected, tunnel DTLS, group Default-NoAccess (LDAP map: no match). Yesterday: Staff
 !a adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3. Removed from GG-VPN-Staff 12/21 18:00 by svc-accessreview
 conn: files: resolves, TCP 445 False | any 10.20.0.0/16 TCP False
 wifi: SSID SKY4F2  Signal 82%
+audit: Access review 'VPN Q4': {u}, reviewer c.beaumont, reminders 12/07, 12/14, no response by 12/21, auto-apply 'remove'. {u}: normal activity
 = split-kerberos-clock
 c A policy turned off the time service, so the clock drifted and sign-in to servers fails
 f Have the policy corrected so the time service runs, then resync
 b Start the time service and set the clock
 n The laptop's clock battery is flat
 e time+gpo
+l home
 vpn: State Connected, tunnel DTLS, group Staff
 conn: files resolves, TCP 445 True | dc01 TCP 88 True
 !a time: 12/22/2026 09:25 GMT. W32Time Stopped (Disabled). Offset to dc01 +961 s
@@ -456,12 +473,15 @@ sysev: 12/22 Error 5 Security-Kerberos  KRB_AP_ERR_SKEW cifs/files (x22)
 wifi: SSID SKY4F2  Signal 82%
 gpo: Computer and user policy applied 12/21 17:20 (cached). Applied: Default Domain Policy, WKS-Baseline, WKS-ServiceTrim (12/14: W32Time startup Disabled, Fax Disabled, enforced)
 = umbrella-conflict
-c A second VPN app has taken over the default route
 f Disconnect and remove the personal VPN app
-n The company VPN has stopped sending office traffic through its tunnel
-b Reinstall the Cisco VPN client
+c A personal VPN app starts at sign-in and takes over the route to the office
+n The home router is sending office traffic the wrong way
+b Restart the home router
+e ip+software | ip+startup
+l home
 vpn: State Connected, tunnel DTLS, group Staff
-!a ip: Wi-Fi 192.168.1.37/24¶Cisco 172.29.14.6/22 metric 55¶'FreeShield Tunnel' 10.8.0.2/24 metric 1¶Routes: 0.0.0.0/1 and 128.0.0.0/1 via 10.8.0.1
+!a ip: Wi-Fi 192.168.1.37/24¶Cisco 172.29.14.6/22 metric 55¶'Local Area Connection 2' 10.8.0.2/24 metric 1¶Routes: 0.0.0.0/1 and 128.0.0.0/1 via 10.8.0.1
 conn: files: timeout | 10.20.4.12 unreachable via 10.8.0.1 | www.microsoft.com TCP 443 True (exit NL)
 wifi: SSID SKY4F2  Signal 82%
 software: Microsoft 365 Apps, Edge, Teams, Cisco Secure Client 5.1, 'FreeShield VPN 2.2' (installed 12/21), Company Portal
+startup: SecurityHealthSystray, OneDrive, ms-teams, 'FreeShield' (HKCU Run, 12/21, --connect nl-04)
