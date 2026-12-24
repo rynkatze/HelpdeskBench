@@ -7,7 +7,7 @@
 | `dev` | 16 (2 complaint groups) | In this repo, answers included. For trying things out, never for ranking |
 | `private` | 312 (39 complaint groups) | Not in this repo. Put the files in `triage2/private/` or point `TRIAGE2_PRIVATE` at them |
 
-Scored set fingerprint: `bc8282d35f201ce1921a1c92f8fda99aa2ee3ca483d00a335f7d6098be3f6cb0`. Results made with a different fingerprint are not comparable. It covers the tickets, `base.py` and `core.py`.
+Scored set fingerprint: run `python3 -m triage2 validate --set private` after installing `triage2/private/` (fingerprint covers the tickets, `base.py` and `core.py`; results made with a different fingerprint are not comparable).
 
 ## What makes it hard
 

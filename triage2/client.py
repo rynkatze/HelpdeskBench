@@ -18,10 +18,14 @@ class Chat:
                     d = json.load(r)
                 for k in self.usage:
                     self.usage[k] += (d.get("usage") or {}).get(k) or 0
-                text = d["choices"][0]["message"].get("content") or ""
+                msg = d["choices"][0]["message"]
+                text = msg.get("content") or ""
                 if text.strip():
                     return text
-                why = "empty reply"
+                if (msg.get("reasoning") or msg.get("reasoning_content") or "").strip():
+                    why = "empty content (reasoning exhausted max_tokens)"
+                else:
+                    why = "empty reply"
             except urllib.error.HTTPError as e:
                 why = f"HTTP {e.code}: {e.read()[:300]!r}"
                 if e.code in (400, 401, 403, 404):
