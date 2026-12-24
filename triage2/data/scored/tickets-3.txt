@@ -147,18 +147,20 @@ bios: HP EliteBook 840 G10. UEFI diagnostics keyboard test 12/22 08:55: Failed, 
 ~appev: Application log, last 7 days:¶12/16 11:20 Error 1000 splwow64.exe, ntdll.dll (x1)¶12/19 10:12 Warning 1534 User Profile Service (x2)
 ~msoffice -stale-cached-form: Normal.dotm 412 KB (house style, 09/2026). Word\STARTUP and XLSTART empty. Trust Center defaults
 = text-driver
-c The queue uses a PostScript driver on a printer that does not support it
-f Change the queue to the printer's own PCL driver
 b Clear the stuck job and send the PDF again
 n The PDF file is damaged
-!a printers: PRT-3F-02 Normal, Port PRT-3F-02, DriverName 'HP Universal Printing PS', Comment 'Brother HL-L2350DW'
+c The printer was swapped for another make, but its queue kept the old driver
+f Change the queue to the new printer's driver
+e printers+conn
+!a printers: PRT-3F-02 Normal, Port PRT-3F-02, DriverName 'HP Universal Printing PS', Comment 'HP LaserJet M507, 3rd floor'
 spool: Job 41 'Invoice.pdf' Pages 1, PagesPrinted 212, Datatype RAW
+conn: gateway 2 ms | ps01 TCP 445 True | prt-3f-02 TCP 9100 True; web page: Brother HL-L2350DW, first powered on 12/18, languages PCL6
 = a3-default
 b Set the paper size to A4 on this user's PC
 n The printer's tray is loaded with the wrong paper
 c A driver update on the print server reset the queue to US Letter
 f Set the server queue's default paper size back to A4
-e printers+updates | printers
+e printers+updates
 !a printers: \\ps01\PRT-2F-01 Normal, PCL 6. PrintConfiguration: PaperSize Letter (server default), Collate True, Duplex TwoSided
 spool: Jobs today: PRT-2F-01 'load LTR tray 1' (x5). Printed after override
 updates: ps01: 12/18 19:02 'HP Universal Printing PCL 6 61.420' installed, queue defaults re-created (11 queues). {d}: December cumulative 12/10 Succeeded
@@ -231,18 +233,20 @@ b Delete the offline mail file and let it rebuild
 !a ost: Profile 'Outlook', {u}.ost 6.2 GB. Roaming\Microsoft\Outlook\Outlook.xml 0 bytes (12/22 08:07). No PST
 appev: 12/22 Information 63 OUTLOOK 'Cannot open the Outlook window. The set of folders cannot be opened' (x4)
 = addin-crash
-c A PDF add-in crashes Outlook while it loads
-f Disable the PDF add-in and update it
-n A Windows update broke Outlook
-b Uninstall the latest Windows update
+c A PDF app was updated, but its Outlook add-in stayed on the old version and crashes
+f Reinstall the PDF app so that its add-in matches
+b Turn off the PDF add-in
+n A Windows update broke Outlook's add-ins
+e appev+software | appev+addins
 !a appev: 12/22 08:07 to 09:20 Error 1000 OUTLOOK.EXE, faulting module BbOutlook64.dll 21.0.40, 0xc0000005 (x9)
 addins: TeamsAddin.FastConnect (3, 120 ms), Bluebeam.OutlookAddin (3), DisabledItems empty
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, Bluebeam Revu 21.5.0 (updated 12/21 from 21.0.40), Company Portal
 = hidden-process
 n A second mail profile is blocking Outlook
 c A sync tool keeps a hidden Outlook running after the user closes it
 f Turn off the sync tool's Outlook link, then end the hidden Outlook
 b End the hidden Outlook process
-e procs+startup | procs
+e procs+startup
 !a procs: Name Id CPU(s) Start Window Parent¶OUTLOOK 5316 4.1 12/21 17:31 (empty, -Embedding) svchost¶OUTLOOK 13120 0.2 12/22 09:33 (empty) explorer¶CrmLink 7710 88 12/21 08:07 (tray)
 ost: Profile 'Outlook', {u}.ost 6.2 GB, open by pid 5316
 startup: SecurityHealthSystray, OneDrive, ms-teams, CrmLink (HKCU Run, 12/15, --keep-outlook-session)
@@ -264,13 +268,15 @@ e ost+gpo
 conn: outlook.office365.com TCP 443 True | autodiscover-s.outlook.com TCP 443 True | mail-old.corp.local: does not exist
 gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, USR-HybridMail-2023 (registry preferences: Replace, Office\16.0\Outlook\Autodiscover)
 = safe-mode-c2r
-c An Office update half-finished and left mismatched files
-f Run an Office repair so the update completes
-n An add-in built for an older Outlook is crashing it
-b Start Outlook in safe mode and disable its add-ins
-e office
+c An Office update stopped half-way because the disk was full
+f Free up disk space, then run an Office repair
+b Run an Office repair
+n An Office update stopped half-way when the PC was shut down
+e office+volume | office+files
 !a office: Platform x64, ClientVersionToReport 16.0.19426.20170, OUTLOOK.EXE file version 16.0.19328.20190. ClickToRunSvc Stopped. Update state 'Applying' since 12/21 18:02
 appev: 12/22 Error 1000 OUTLOOK.EXE 16.0.19328, faulting mso40uiwin32client.dll 16.0.19426, 0xc06d007f (x8)
+volume: C: NTFS Fixed Healthy  Size 237.4 GB  Free 0.3 GB
+files: C:\Users\{u} 188 GB, of which Videos 151 GB (12/19 to 12/21). C:\Windows 28.1 GB
 = mapi-disabled
 c An access clean-up script turned off desktop Outlook for a list of users
 f Correct the script's user list, then turn desktop access back on
@@ -288,12 +294,14 @@ audit: 12/21 17:50, 12/20 17:50 Set-CASMailbox MAPIEnabled False x214 users by s
 ~addins: Outlook: TeamsAddin.FastConnect (3, 120 ms), PDFXEdit.Outlook (3, 310 ms). DisabledItems: 'OldCRM.Connect' (since 03/2026)
 ~casmbx: OWA, MAPI, ActiveSync, OutlookMobile enabled. Devices: iPhone 15, last sync today 09:20; iPhone 11, last sync 02/2026
 = delete-rule
-c A holiday rule is deleting every message from inside the company
-f Disable the rule and restore the deleted mail
-b Restore the deleted mail from Deleted Items
-n A spam filter is deleting internal mail
+c A party-planning app keeps creating a rule that deletes all internal mail
+f Remove the app's access, then delete the rule and restore the mail
+b Delete the rule and restore the mail
+n The user set up a holiday rule that deletes all internal mail
+e rules+audit
 !a rules: 'Party RSVPs' Enabled, Priority 1, RecipientAddressContains contoso.com, DeleteMessage True, StopProcessing True¶'Newsletters' Enabled
 trace: 48 h to {u}: 143 Delivered
+audit: New-InboxRule 'Party RSVPs' by {u}, 12/18 16:24 and 12/20 09:02, client AppId 'PartyPlanner' (consent Mail.ReadWrite 12/18). 12/19 17:10 Remove-InboxRule by {u}, OWA
 = focused-offline
 c Outlook is set to Work Offline
 f Turn off Work Offline
@@ -314,13 +322,15 @@ trace: 48 h to {u}: 143 Resolved -> c.oyelaran Delivered
 rules: 'Newsletters' Enabled
 audit: 12/04 Set-Mailbox {u} ForwardingAddress c.oyelaran by adm-n.popescu, 'leave cover 12/04 to 12/18, remove after'. No later change
 = allow-block-quarantine
-c A new anti-phishing setting is quarantining internal mail as impersonation
-f Ask the mail security owner to tune the policy, then release the messages
-n The senders' accounts have been taken over
-b Block the senders until security clears them
+c All staff were loaded into the executive protection list, so internal mail is quarantined
+f Correct the protection list, then release the mail
+b Release the quarantined mail
+n Attackers are sending mail that imitates colleagues
+e junk+audit
 trace: 48 h to {u}: 21 Delivered, 122 Quarantined
-!a junk: Quarantine for {u}: 122, reason User impersonation, policy 'Exec protect' (12/21), TargetedUsers includes {u}, EnableMailboxIntelligence True. Senders: contoso.com, SPF/DKIM pass
+!a junk: Quarantine for {u}: 122, reason User impersonation, policy 'Exec protect'. Senders: contoso.com, SPF/DKIM pass
 rules: 'Newsletters' Enabled
+audit: 12/21 17:40 adm-sec: anti-phish policy 'Exec protect' TargetedUsers 12 -> 412, import 'exec list.csv' (rows = All-Staff). {u}: normal activity
 = mailbox-full
 c The mailbox is full because its archiving stopped working
 f Fix the archive policy so that old mail moves out, then ask for resends
@@ -343,9 +353,9 @@ c Messages are held because an inbound connector demands a certificate the partn
 f Update the connector to match the partner's new certificate
 n The partner's mail server is on a spam blocklist
 b Ask the partner to get off the blocklist
-e transport
-trace: 48 h to {u}: 51 Delivered (internal), 92 from *@supplier.example Failed 5.7.51 TenantInboundAttribution
-!a transport: Rules unchanged. Inbound connector 'Partner-Supplier': RequireTls True, RestrictDomainsToCertificate True, TlsSenderCertificateName mail.supplier.example. Partner now presents *.mx.supplier.example (12/18)
+e transport+trace
+trace: 48 h to {u}: 51 Delivered (internal), 92 from *@supplier.example Failed 5.7.51; certificate presented: *.mx.supplier.example since 12/18, valid
+!a transport: Rules unchanged. Inbound connector 'Partner-Supplier': RequireTls True, RestrictDomainsToCertificate True, TlsSenderCertificateName mail.supplier.example
 rules: 'Newsletters' Enabled
 = attacker-rule
 c An attacker is in the mailbox and hiding replies with a rule
@@ -362,10 +372,11 @@ trace: 48 h to {u}: 143 Delivered
 ~transport -dlp-rule: 5 rules: disclaimer, external tag, block .exe, encrypt on [secure], 'Test - block zip' (12/21, Mode AuditAndNotify, no action taken). SPF, DKIM, DMARC pass
 ~conn: gateway 2 ms 0% loss | outlook.office365.com TCP 443 True | smtp.office365.com TCP 25 False (blocked by design), 587 True | names resolve
 = outbound-restricted
-c The account was blocked from sending after a spam burst
 f Investigate for compromise, secure the account, then lift the restriction
 b Unblock the sender straight away
 n A mail merge by the user went over the sending limit
+c An attacker used the account to send spam, so it was blocked from sending
+e trace+signins
 !a trace: From {u} 48 h: 38 Delivered to 12/21 03:10; 2,204 sent 03:12-03:40; since then all Failed 5.1.8 bad outbound sender
 signins: Last 48 h: 55 successes GB; 12/21 03:09 success 102.89.33.7 (NG), legacy client
 = quota-send
@@ -383,6 +394,7 @@ c Outlook's address suggestions hold an old internal address from before a migra
 f Add the old X500 address to the recipient, and clear the cached entry
 b Ask the colleague's team to check their mailbox is active
 n The colleague's mailbox has been deleted
+e trace+mbx
 !a trace: From {u} 48 h: 30 Delivered; 8 Failed 5.1.1 IMCEAEX-_o=OldOrg_ou=.._cn=lbrandt, all to l.brandt
 mbx: {u} normal. l.brandt: UserMailbox, EmailAddresses SMTP:l.brandt@contoso.com only (migrated 12/18)
 = attachment-size
@@ -399,6 +411,7 @@ c The user is sending as a shared mailbox without permission
 f Grant Send As on the shared mailbox with its owner's approval
 b Give the user Full Access to the shared mailbox again
 n The user lost access to the shared mailbox
+e mbxperm+trace
 trace: From {u} 48 h: 34 Delivered as {u}; 4 Failed 5.7.60 SendAsDenied, From sales@contoso.com
 !a mbxperm: sales@: FullAccess {u}, h.whitlock. SendAs: h.whitlock, SELF. SendOnBehalf none
 = dlp-rule
@@ -406,17 +419,19 @@ c A new mail rule rejects messages with certain attachments
 f Ask the rule's owner to narrow it, and use the approved sharing route now
 b Rename the file extension to get past the rule
 n The recipients' mail servers are refusing the attachments
-e transport
+e transport+trace
 trace: From {u} 48 h: 29 Delivered, 9 Failed 5.7.1 rejected by transport rule
 !a transport: 5 rules. 'Block legacy archives' (12/21, Enforce): attachment extension zip,7z, sender inside, recipient outside -> Reject. Others unchanged
 mbx: {u} normal, MaxSendSize 35 MB
 = recipient-dl-closed
-c The mailing list only accepts mail from named people and a former manager moderates it
-f Have the list's owner set a current moderator and allowed senders
-b Add the user to the list's allowed senders
-n The user is not on the list's allowed senders
+c The mailing list's only moderator has left, so messages are never approved
+f Give the list a current owner and moderator
+n The moderator turned down the user's messages
+b Ask the moderator to approve the messages
+e dl+aduser | dl+trace
 trace: From {u} 48 h: 33 Delivered; 5 to all-eng@contoso.com Pending approval -> Expired 5.7.x
-!a dl: all-eng: ModerationEnabled True, ModeratedBy former.mgr (disabled 10/2026), AcceptMessagesOnlyFrom 6 names (not {u}), ManagedBy former.mgr
+!a dl: all-eng: ModerationEnabled True, ModeratedBy r.khan, ManagedBy r.khan, AcceptMessagesOnlyFrom Everyone
+aduser: {u}: Enabled True, LockedOut False¶r.khan: Enabled False, 'Leaver 10/2026'
 = outbox-readreceipt
 c A stuck meeting item with a corrupt attachment is blocking the outbox
 f Go offline, delete the stuck item, then send again

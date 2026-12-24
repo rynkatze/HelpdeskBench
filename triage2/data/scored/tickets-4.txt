@@ -9,7 +9,7 @@ c Automatic time zone put the PC in the wrong zone after a VPN sign-in abroad
 f Set the time zone back to UK and turn off automatic detection
 b Move the clock back by five hours
 n The PC's clock is running five hours fast
-e time+vpn | time
+e time+vpn
 !a time: 12/22/2026 14:41 Pakistan Standard Time (UTC+05:00), tzautoupdate Start 3 (auto on). Offset to dc01 +0.01 s
 vpn: csc_vpnagent Running. Disconnected (trusted network). Last session 12/21 19:02-22:10, exit gateway Karachi (GB gateway in maintenance)
 mbx: {u} normal. Regional: GMT Standard Time
@@ -27,7 +27,7 @@ c A former assistant still gets the user's invites and answers them
 f Remove the old delegate and restore invite delivery to the user
 b Turn off all calendar sharing
 n The user accepts meetings on their phone by accident
-e audit | mbxperm+audit
+e mbxperm+audit
 !a mbxperm: Calendar: Default AvailabilityOnly; h.whitlock Editor, SharingPermissionFlags Delegate. Meeting messages: delegate only
 !b audit: 12/14 to 12/22 h.whitlock accepted or moved 31 meeting requests for {u}. Role change for h.whitlock 12/12
 = ios-corrupt
@@ -49,21 +49,24 @@ c New meetings are being saved in a second calendar instead of the main one
 f Set the main account's calendar as default and move the meetings across
 b Turn off the old archive file's calendar reminders
 n The calendar has stopped syncing with the server
+e ost+folders
 !a ost: Profile 'Outlook': {u}@contoso.com, and 'Archive_2023.pst' (default delivery and calendar store, set 12/18)
 folders: Calendar (mailbox) 2,204 items, newest created 12/18 15:02
 = room-policy-external
-c A room was set to refuse requests from this user's department
-f Ask the room owner to correct the booking policy
+c A change meant for the executive boardroom also locked this room
+f Restore this room's booking policy and correct the script's room name
 b Give the user Full Access to the room's mailbox
-n The room's mailbox is full
-!a calproc: Boardroom: AutoAccept, AllBookInPolicy False, BookInPolicy GG-Exec, AllRequestInPolicy True, ResourceDelegates (none), changed 12/20. Other rooms AutoAccept, open
-trace: From {u}: 6 meeting requests to boardroom Delivered, 0 responses
+n This room is now kept for executives on purpose
+e calproc+audit
+!a calproc: Boardroom-2F: AutoAccept, AllBookInPolicy False, BookInPolicy GG-Exec, AllRequestInPolicy True, ResourceDelegates (none). Other rooms AutoAccept, open
+trace: From {u}: 6 meeting requests to boardroom-2f Delivered, 0 responses
+audit: 12/20 CHG-9001 'restrict Boardroom-Exec only': Set-CalendarProcessing by svc-rooms, filter 'Boardroom*', 3 rooms changed. {u}: normal activity
 = horizon-window
 b Turn off conflict checking for the room
 n The room is already booked for part of the series
-e calproc | calproc+trace
 c A new yearly rule cut the room's booking window to 90 days
 f Ask the room owner to extend the window, or book the series in parts
+e calproc+trace
 !a calproc: Rooms: AutoAccept, AllBookInPolicy True, BookingWindowInDays 90, EnforceSchedulingHorizon True, MaximumDurationInMinutes 1440
 !b trace: From {u}: 4 series requests to room-2f, end date 12/2027: Declined. Single requests: Accepted
 
@@ -97,13 +100,15 @@ n The Teams cache is corrupt
 !a appx: MSTeams 26305.804 Status Modified, NeedsRemediation. AppXDeployment 12/21 18:04 0x80073CF6
 teams: LocalCache 310 MB. No log written since 12/21 17:58
 = webview-policy
-c A policy blocks the browser component Teams runs on
-f Remove the WebView2 block from the policy
-n The WebView2 runtime is missing
-b Reinstall the WebView2 runtime
-!a edge: Edge 143. Policy: BrowserExecutableFolder unset; EdgeUpdate 'Install{F3017226..}' 0; WebView2 AdditionalBrowserArguments '--disable-gpu --single-process' (12/21)
+c A browser policy for kiosks was linked to laptops and breaks the component Teams runs on
+f Take laptops out of the kiosk browser policy
+b Delete the browser component's setting from this PC's registry
+n The WebView2 runtime is damaged
+e edge+gpo
+!a edge: Edge 143. WebView2 AdditionalBrowserArguments '--disable-gpu --single-process' (written 12/22 08:05). Extensions: PDF. Notifications allowed: teams.microsoft.com
 teams: LocalCache 310 MB. Log: WebView2 creation failed 0x80070057 (x14)
 appx: MSTeams 26305.804 Status Ok
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, KIOSK-Browser (link added to OU=Laptops 12/21)
 = teams-license
 c The user was moved to a licence group that leaves out Teams
 f Have the licence owner move the user back to the full licence group
@@ -159,6 +164,7 @@ c Teams media is being sent through the VPN instead of directly
 f Restore the Teams addresses to the VPN split-tunnel list
 n The home broadband line is overloaded
 b Ask the user to pause other devices at home
+l home
 !a vpn: State Connected, group Staff. Split-exclude list: 13.107.6.0/24, 40.96.0.0/13 (52.112.0.0/14 removed 12/20)
 teamspol: Call quality 7 days: poor 54% since 12/20, RTT 310 ms, UDP via 172.29.14.6
 wifi: SSID SKY4F2  802.11ax  channel 100  Signal 90%
@@ -199,13 +205,15 @@ e teamspol+audit
 wifi: CORP-WIFI  802.11ax  channel 44  Signal 88%
 audit: 12/18 to 12/21 nightly: Grant-CsTeamsMeetingPolicy 'Branch-LowBW' x44 users by svc-branchsync (filter office = '2F*', branch code 2F). {u}: office '2F-Desk 14', head office
 = cpu-saver
-c Battery saver is limiting the processor during calls
-f Run on mains power or turn off the aggressive power plan
-b Turn off background effects in Teams
-n Teams background effects overload the processor
+c A battery app sets a slow power plan at every sign-in
+f Remove the battery app, then go back to the Balanced plan
+b Switch the PC to the Balanced plan
+n The user chose a low-power plan
+e power+startup
 teamspol: Call quality 7 days: network good; device: 'insufficient CPU' 58% of minutes, video 5 fps
-!a power: Active scheme 'Max Battery'. Max processor state AC 45 / DC 30, processor boost disabled (12/18)
+!a power: Active scheme 'Max Battery' (activated 12/22 08:06, 12/21 08:05, 12/18 08:06). Max processor state AC 45 / DC 30, processor boost disabled
 cpu: Intel Core i5-1345U  LoadPercentage 96  % Processor Performance 41  % Processor Time 95.2
+startup: SecurityHealthSystray, OneDrive, ms-teams, 'BatterySaver+' (HKLM Run, 12/18, --apply-profile cpu=low)
 = third-party-av-inspect
 c A security agent inspects Teams media traffic
 f Exempt the Teams media ranges from the agent's inspection
@@ -222,19 +230,22 @@ conn: gateway 2 ms 0% loss | 1.1.1.1 11 ms 0% | teams TCP 443 True | UDP 3478 re
 ~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
 ~proxy: WinHTTP: direct access. User proxy: ProxyEnable 0, ProxyServer proxy-old.corp.local:3128 (disabled), no AutoConfigURL
 = path-too-long
-c Some files sit in folder paths too long for SharePoint
-f Shorten the folder names or move the files higher up
-n OneDrive has lost its connection to the library
-b Stop syncing the library and add it again
+c A colleague moved the project folder several levels down, which made its paths too long
+f Move the project folder back up
+b Shorten the names of the 9 files
+n The user gave the files very long names
+e onedrive+audit
 !a onedrive: running, 9 errors: 'path too long', longest 431 characters (Projects\...\Appendices). Others up to date
+audit: 12/18 17:20 FolderMoved 'Projects' -> 'Archive and Reference Material 2019-2026/Engineering and Facilities/Projects' by n.popescu. {u}: normal activity
 = kiosk-policy
-c A kiosk policy that turns off file sync was applied to this PC
 f Move the computer back to its normal OU
-e gpo | onedrive+gpo
 b Turn file sync back on in the registry
 n The user signed out of OneDrive
+c The PC was moved into the kiosk OU by mistake, which turns off file sync
+e gpo+onedrive | adcomp+onedrive | gpo+adcomp
 !a onedrive: not running, 26.205.1102. Policy DisableFileSyncNGSC 1 (written 12/22 08:05)
 !b gpo: Applied 12/22 08:05: Default Domain Policy, WKS-Baseline, KIOSK-Lockdown. OU=Kiosks,OU=Workstations
+adcomp: {d}: Enabled True, OU=Kiosks,OU=Workstations (moved 12/21 16:44 by svc-assets; asset type 'Laptop'). Secure channel True
 = orphan-shortcut
 c A shortcut to a deleted colleague's folder makes OneDrive loop
 f Remove the orphaned shortcut from the OneDrive web page
@@ -323,6 +334,7 @@ c A security tool's injected module is incompatible with the new Office build
 f Update the security agent with its owner, using Office's previous build until then
 n The new Office build is faulty
 b Roll Office back and turn off its updates for good
+e appev+office
 !a appev: 12/20 to 12/22 Error 1000 EXCEL.EXE, WINWORD.EXE, OUTLOOK.EXE faulting module nshook64.dll 4.1.0 (NetSentry) (x26)
 office: Platform x64, 16.0.19426.20170 (updated 12/20 from 19328), Current Channel
 = file-corrupt
@@ -338,6 +350,7 @@ c A cloud storage add-on crashes Office whenever the open or save window appears
 f Update or remove the cloud storage add-on
 n Office is damaged
 b Repair Office online
+e appev+software
 !a appev: 12/19 to 12/22 Error 1000 EXCEL, WINWORD, mspaint, notepad faulting module SkyBoxShell64.dll 9.0 (x19), on comdlg32 open
 software: Microsoft 365 Apps, Edge, Teams, 'SkyBox Drive 9' (installed 12/19), Company Portal
 = exploit-protection
@@ -354,12 +367,14 @@ appev: 12/21 to 12/22 Error 1000 EXCEL.EXE, WINWORD.EXE 0xc0000409, faulting mod
 ~updates: December cumulative update 12/20 18:20 Succeeded, restart 12/21 08:04. Pending: none
 ~volume: C: NTFS Fixed Healthy  Size 237.4 GB  Free 11.6 GB
 = ghost-excel
-c A hidden Excel process still has the file open
-f End the hidden Excel process and reopen the file
-b Ask the file server team to close the file
-n The file was marked read-only by its owner
+c A reporting job opens the file in a hidden Excel and never closes it
+f Stop the job's hidden Excel and correct the job so that it closes the file
+b End the hidden Excel process and reopen the file
+n Excel crashed yesterday and left a hidden process behind
+e procs+tasks
 !a procs: Name Id Start Window¶EXCEL 11872 12/21 16:48 (empty)¶EXCEL 14020 12/22 09:12 Budget_2027.xlsx [Read-Only]¶OUTLOOK 5316 12/22 08:07
 share: files: Budget_2027.xlsx opened by {u} from {d}, since 12/21 16:49. D: 2.1 TB free
+tasks: \Finance\RptRunner: daily 16:45, as {u}, opens Budget_2027.xlsx through Excel, last run 12/21 16:45, result 0x41301 (still running). OneDrive Standalone Update
 = fsrm-quota
 c A nightly export fills the shared folder's storage quota
 f Move the export elsewhere, then clear its old copies
@@ -370,40 +385,48 @@ e share+files
 smb: H: OK    S: OK
 files: S:\Finance: \Exports 318 GB, 'ledger_full_YYYYMMDD_hhmm.csv' every hour since 12/14 (writer svc-ledger). Other folders 182 GB. C:\Users\{u} 31.4 GB
 = controlled-folder
-c Ransomware protection is blocking the app from writing to Documents
-f Have security allow the app in controlled folder access
-b Turn off controlled folder access
-n The user has lost permission to their Documents folder
-!a av: Defender only, real-time on. Controlled folder access Enabled (12/21). Event 1123 C:\Apps\LedgerPro\ledger.exe blocked from C:\Users\{u}\...\Documents (x31)
+c An app update moved the program, so its ransomware-protection exception no longer matches
+f Update the exception to the app's new location
+n The app was never allowed through ransomware protection
+b Turn off ransomware protection for this PC
+e av+software | av
+!a av: Defender only, real-time on. Controlled folder access Enabled (03/2026). Allowed apps: C:\Program Files\LedgerPro\ledger.exe. Event 1123 since 12/21: C:\Apps\LedgerPro\ledger.exe blocked from Documents (x31)
 acl: Documents: {u} FullControl
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, LedgerPro 8.0 (12/21, C:\Apps\LedgerPro; replaced 7.4 in C:\Program Files\LedgerPro), Company Portal
 = file-screen
-c The file server refuses this file type
-f Ask the file server owner for an exception or save elsewhere
-b Save the file under a different extension
-n The user has lost write access to the folder
+c A block on macro files meant for one public share was applied to every share
+f Limit the block to the public share
+b Give this user an exception for macro files
+n Macro files are now blocked on every share on purpose
+e share+audit
 !a share: files: FSRM file screen D:\Shared: active, block group 'Archives and macros' (*.xlsm, *.zip) added 12/21. Event 8215 {u} Model.xlsm (x7). Quota 41%
 acl: Folder: GG-Staff Modify, no Deny
+audit: File server changes 12/21 17:30, adm-files, CHG-9020 'block *.xlsm, *.zip on Shared\Public only': FSRM screen applied to D:\Shared\* (14 folders). {u}: normal activity
 = offline-files
-c The PC is working from an offline copy of the share with sync conflicts
-f Reconnect the share and resolve the offline file conflicts
-n The file server is down
-b Restart the file server
-!a smb: H: OK. S: 'Working offline' (CSC, since 12/18 slow link), 41 conflicts, 212 unsynced changes. Server reachable
+c A policy treats the fast office network as slow, so the share works offline
+f Correct the slow-network limit in the policy, then resolve the conflicts
+b Reconnect the share and resolve the conflicts
+n The share went offline because the office network is slow
+e smb+gpo
+!a smb: H: OK. S: 'Working offline' (CSC, slow-link mode, since 12/18), 41 conflicts, 212 unsynced changes. Server reachable, 3 ms
 conn: gateway 2 ms | files 3 ms TCP 445 True
+gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WKS-BranchFiles (12/18: slow-link mode on, latency limit 1 ms, all laptops)
 = colleague-open
-c A colleague genuinely has the file open
-f Contact the colleague to close it, or use co-authoring
-b Force-close the file on the server
-n A crashed session is still holding the file open
-!a share: files: Budget_2027.xlsx opened by g.pillay from LT-4877, since 12/22 08:55, write lock, 2 unsaved autosave pulses in the last 5 min. Quota 41%
+c A colleague left the file open on their PC and is now on leave
+f Close the file on the server, as the colleague has nothing unsaved
+b Ask the colleague to close the file
+n A colleague is editing the file right now
+e share+mbx
+!a share: files: Budget_2027.xlsx opened by g.pillay from LT-4877, since 12/21 16:55, write lock, last write 12/21 16:58, no temp or autosave copy since. Quota 41%
 sessions: {u} console Active
 procs: Name Id Start Window¶EXCEL 14020 12/22 09:12 Budget_2027.xlsx [Read-Only]¶OUTLOOK 5316 12/22 08:07
+mbx: {u}@contoso.com UserMailbox, no holds. g.pillay@contoso.com: AutoReply Enabled 12/21 17:00 to 01/04/2027 'on leave, no laptop'
 = temp-broken
 f Point the temp folder back to the user's profile
 n The PC's disk is full
 b Free up space on C:
 c Removing a RAM disk app left the temp folder pointing at a missing drive
-e env+software | env
+e env+software
 !a env: TEMP and TMP = R:\Temp. R: not present
 software: Microsoft 365 Apps, Edge, Teams, Company Portal. Removed 12/21: 'RAMDisk Pro'
 acl: Folder: GG-Staff Modify

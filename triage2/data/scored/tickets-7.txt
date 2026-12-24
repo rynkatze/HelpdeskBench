@@ -22,18 +22,20 @@ appx: StartMenuExperienceHost Ok, Client.CBS Ok
 search: WSearch not running. Windows.edb 1.1 GB, last write 12/18
 tasks: \SpeedTweak\Apply: at logon, stw.exe /profile max. OneDrive Standalone Update
 = appx-broken
-c The Start menu package is not registered for this user
-f Register the Start menu packages again for the user
-n The user's profile is damaged
-b Create a new profile for the user
+c A clean-up script removes the Start menu's components every week
+f Take the Start menu off the script's list, then register it again
+b Register the Start menu packages again
+n A Windows update damaged the Start menu
+e appx+tasks
 !a appx: StartMenuExperienceHost: not registered for {u}; MicrosoftWindows.Client.CBS NeedsRemediation. MSTeams Ok
 search: WSearch running, 84,112 items indexed, 0 pending
+tasks: \Debloat\Weekly: Mon 08:00, Remove-AppxPackage *StartExperiences*, *Client.CBS*, *Xbox*, last run 12/21. OneDrive Standalone Update
 = uptime-splitbrain
 c Updates have replaced system files while the old ones stay loaded, as the PC has not restarted for months
 f Save work and restart the PC to finish the updates
 b Run the component store repair
 n Windows system files are damaged
-e os | os+updates
+e os+updates
 !a os: {d}  Windows 11 Enterprise 24H2  LastBootUpTime 06/07/2026 08:12  RebootPending True  FreePhysicalMemory 3.9 GB
 appev: 12/18 to 12/22 Error 1000 PickerHost.exe, SearchHost.exe, ShellExperienceHost.exe 0xc0000005 (x61)
 updates: December, November, October cumulative: Pending restart
@@ -43,7 +45,7 @@ f Remove or update the archive tool
 n Windows system files are damaged
 b Run the component store repair
 c An archive tool that was updated on 18 December crashes File Explorer
-e appev+software | appev
+e appev+software
 !a appev: 12/18 to 12/22 Error 1000 explorer.exe, faulting module ArchShellExt64.dll 2.1 (x57). None before 12/18
 software: Microsoft 365 Apps, Edge, Teams, 'ArchivePro 2.1' (12/18), Company Portal
 appx: StartMenuExperienceHost Ok, Client.CBS Ok
@@ -69,7 +71,7 @@ c File Explorer is waiting on a network folder set as the user's desktop
 f Point the desktop folder back to a reachable location
 n The file server is down
 b Restart the file server
-e profile+conn | profile
+e profile+conn
 !a profile: S-1-5-21-..-1187 loaded. Shell folders: Desktop \\old-fin01\redir\{u}\Desktop, Documents OneDrive - Contoso
 conn: gateway 2 ms | files TCP 445 True | old-fin01 resolves 10.20.4.9, no reply
 appev: 12/22 Error 1002 Application Hang explorer.exe, SearchHost.exe (x9)
@@ -80,29 +82,34 @@ appev: 12/22 Error 1002 Application Hang explorer.exe, SearchHost.exe (x9)
 ~dsreg: [run as {u}] AzureAdJoined YES  DomainJoined YES  DeviceAuthStatus SUCCESS  AzureAdPrt YES, updated 08:06, one failed attempt 12/21 22:14 (offline)
 ~cmdkey: [run as {u}] Stored credentials: MicrosoftOffice16_Data:SSPI (x3, two from 2025), OneDrive Cached Credential
 = group-license-count
-n The user was removed from the licence group
-c Leavers' accounts still hold licences, so none are left for this user
-f Take the licences back from the leavers, then reprocess the group
+c The leavers' job is failing, so old accounts still hold licences
+f Fix the leavers' job and take back the old accounts' licences
 b Buy more licences
+n The company has grown past its number of licences
+e license+audit
 office: x64, 16.0.19426. vNext licence: none, expired 12/19
-!a license: AccountEnabled True, GB. SPE_E3 via GG-M365-E3: Error CountViolation. Tenant: 450 of 450 used, 7 held by disabled users
+!a license: AccountEnabled True, GB. SPE_E3 via GG-M365-E3: Error CountViolation. Tenant: 450 of 450 used
+audit: svc-hrsync 'leavers' job: failed every night since 10/02, insufficient privileges. 23 leavers still in GG-M365-E3. {u}: normal activity
 = kms-away
 c Windows has been off the company network too long to renew its activation
 f Connect to the VPN and renew activation
-b Buy a retail Windows key
-n The laptop came without a Windows licence
+n The company's activation server is down
+b Restart the activation server
+e os+conn
+l home
 !a os: {d}  Windows 11 Enterprise 24H2  LastBootUpTime 12/22/2026 07:50. SoftwareLicensing: VOLUME_KMSCLIENT, Notification 0xC004F056, last renewal 06/20/2026
 conn: gateway 3 ms | 1.1.1.1 OK | kms01.corp.local: does not resolve (home network)
 office: x64, 16.0.19426, O365ProPlusRetail licensed to {u}@contoso.com
 license: SPE_E3 Active, all plans Success
 = usage-location
-c The new user has no usage location, so the licence could not be assigned
-f Set the usage location, then reprocess the licence
-n The company has run out of licences
-b Buy more licences
+c The new-starter form leaves the country blank for remote staff, so licensing fails
+f Correct the form's remote option, then set this user's country
+b Set the country for this user
+n An admin forgot to give the new user a licence
+e license+aduser
 office: x64, 16.0.19426. vNext licence: none
 !a license: AccountEnabled True, UsageLocation (blank), SPE_E3 via GG-M365-E3: Error ProhibitedInUsageLocationViolation. Tenant 412 of 450 used
-aduser: {u}: Enabled True, whenCreated 12/21/2026
+aduser: {u}: Enabled True, whenCreated 12/21/2026 by svc-onboarding, Office 'Remote', Country (blank). Other starters 12/21: Office 'Leeds', Country GB
 = apps-plan-off
 c The user was moved to a lighter licence group that leaves out the desktop apps
 f Have the licence owner move the user back to the full group
@@ -113,26 +120,31 @@ office: x64, 16.0.19426. vNext: 'account doesn't allow editing on a PC'
 !a license: GB. SPE_E3 via GG-M365-E3-Lite Active; OFFICESUBSCRIPTION Disabled (as designed for Lite since 2025), EXCHANGE, SHAREPOINT, TEAMS Success
 audit: 12/20 02:10 svc-hrsync moved {u} from GG-M365-E3 to GG-M365-E3-Lite (job code typed 'FL1'; HR record: 'EN1'). No other changes
 = old-volume-key
-c A leftover Office 2019 trial licence is being used instead of the subscription
-f Remove the old Office key and activate with the subscription
-n The user's subscription has expired
-b Renew the user's subscription
+c A set-up script puts an old Office key back at every start
+f Remove the set-up script, then remove the old key
+b Remove the old Office key and activate again
+n A trial copy of Office 2019 was left on the PC
+e office+tasks
 !a office: x64, 16.0.19426. ospp: Office 19, ProPlus2019VL_MAK trial, NOTIFICATIONS, 0 days. ProductReleaseIds: ProPlus2019Volume,O365ProPlusRetail
 license: SPE_E3 Active, all plans Success
+tasks: \Deploy\OfficeKey: at startup, SYSTEM, cscript ospp.vbs /inpkey (ProPlus2019VL), last run 12/22 08:04. OneDrive Standalone Update
 = shared-activation
-b Sign Office out on the user's other PCs
 n The user's account has been shared with colleagues
 c This shared desktop was built from the wrong image, without shared activation
 f Turn on shared activation in the image and on this host
+b Turn on shared activation on this host only
+e office+software
 !a office: x64, 16.0.19426. SharedComputerLicensing 0. Error 0xD0000022 device limit reached. {u} activated devices: VDI-01..VDI-10
 os: VDI-07  Windows 11 Enterprise multi-session 24H2  LastBootUpTime 12/22/2026 02:00
 sessions: 9 active users on this host
 license: SPE_E3 Active
+software: Host image VDI-GOLD-11 (2025). Other hosts in the pool: VDI-GOLD-14, SharedComputerLicensing 1. Microsoft 365 Apps, Edge, Teams
 = wrong-office-account
 c Office is signed in with a personal account that has no subscription
 f Sign in to Office with the work account
 b Assign the user another licence
 n The user's work licence has been removed
+e office+license
 !a office: x64, 16.0.19426. vNext identity: {u}87@outlook.com, no subscription. Work identity: removed 12/20
 license: SPE_E3 Active, all plans Success. 412 of 450 used
 = hardware-swap
@@ -151,13 +163,14 @@ office: x64, licensed to {u}@contoso.com
 ~vss: ShadowStorage: used 3.1 GB, maximum 14.3 GB. 2 restore points (12/10, 12/17)
 ~av: Microsoft Defender only. RealTimeProtectionEnabled True, signatures 0 days old. History: 12/03 PUA quarantined, resolved. No ransomware alerts
 = temp-profile
-c Windows signed the user in to a temporary profile
-f Fix the profile registry entry so the real profile loads, saving nothing locally first
-b Copy the old files into the profile that is open now
-n The user's profile was deleted
-e profile | files+appev
+c A backup agent locks the user's profile at sign-in, so Windows loads a temporary one
+f Stop the agent from copying open profiles, then restore the profile entry
+b Repair the profile's registry entry and sign in again
+n The user's profile file is damaged
+e profile+appev | files+appev
 !a profile: S-1-5-21-..-1187 -> C:\Users\TEMP State 2052; S-1-5-21-..-1187.bak -> C:\Users\{u} State 32772
 files: C:\Users: TEMP (12/22 08:14), {u} 31.4 GB (Desktop 412 files)
+appev: 12/22 08:13 Information VaultSafe: open-file copy of C:\Users started¶12/22 08:14 Error 1508 User Profile Service: ntuser.dat is being used by another process¶12/22 08:14 Error 1511 temporary profile
 = kfm-moved
 c A tune-up app stopped OneDrive and moved the desktop back to an empty folder
 f Remove the tune-up app, then restore OneDrive and its desktop folder
@@ -176,13 +189,15 @@ b Have the desktop policy changed
 files: C:\Users\{u}\OneDrive - Contoso\Desktop 412 files, newest 12/21 17:33
 profile: State 0 loaded
 = cloud-deleted
-c The files were deleted from another synced computer
-f Restore them from the OneDrive recycle bin and unlink the old computer
+c The user's old laptop was cleared while still syncing, which deleted the files everywhere
+f Unlink the old laptop, then restore the files from the recycle bin
+b Restore the files from the recycle bin
 n The user deleted the files by accident
-b Restore the files and warn the user
+e audit+entradev
 files: C:\Users\{u}\OneDrive - Contoso\Documents 0 files (12/21 19:12)
-!a audit: 12/21 19:11 FileRecycled x1,904, {u}, client OneDrive Sync, device LT-3320 (previous laptop, being cleared by adm-tech). All in recycle bin
+!a audit: 12/21 19:11 FileRecycled x1,904 by {u}, client OneDrive Sync, device LT-3320. All in recycle bin. No other changes
 onedrive: running, up to date 09:38
+entradev: {d}: Enabled True, isCompliant True, owner {u}¶LT-3320: owner {u}, replaced 12/18; 12/21 19:05 clean-up job by adm-tech (profile folders emptied), OneDrive still linked
 = wrong-user-signin
 c The user is signed in to a different local account
 f Sign out and sign in with the work account

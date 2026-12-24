@@ -23,13 +23,15 @@ conn: intranet resolves 10.24.10.20, TCP 443 True, HTTP 400 Request Header Field
 !a whoami: Token groups: 214 including nested (SG-Archive-*, SG-Proj-*). Logon 12/22 08:05
 klist: 6 tickets, all valid. HTTP/intranet ticket size 47,820 bytes
 = umbrella-category
-c The web filter now blocks the site as a new category
-f Ask security to review the site's category
 b Switch the PC to a public DNS server
 n Someone has hijacked the site's DNS record
-!a conn: site resolves 146.112.61.106 (via 127.0.0.1 resolver) | public DNS answer 198.51.100.20 | TCP 443 True, certificate CN=block page
+c The site moved to a new address, which the web filter blocks as unknown
+f Ask security to approve the site's new address
+e conn+audit
+!a conn: portal resolves 146.112.61.106 (via 127.0.0.1 resolver) | public DNS answer 198.51.100.20 | TCP 443 True, certificate CN=block page
 services: csc_umbrellaagent Running. Audiosrv, Spooler, Dnscache, Dhcp, WlanSvc Running
 hosts: hosts: comments only
+audit: 12/20 change: portal alias moved from portal.contoso.com to contoso-hr.example (new host, registered 12/15). 12/21 web filter log: contoso-hr.example 'Newly seen domain', blocked. {u}: normal activity
 = tls12-disabled
 c A hardening tool keeps turning off TLS 1.2, which this server needs
 f Correct the hardening tool's profile, then turn TLS 1.2 back on
@@ -40,12 +42,14 @@ conn: intranet resolves 10.24.10.20, TCP 443 True, handshake fails (0x80072F7D).
 !a tls: SCHANNEL\Protocols\TLS 1.2\Client: Enabled 0, DisabledByDefault 1 (last written 12/22 08:06, 12/21 08:06, 12/18 11:02). TLS 1.3 default. Event 36871 (x44)
 tasks: \HardenKit\ApplyProfile: at startup, SYSTEM, hardenkit.exe apply 'strict-2027', last result 0. OneDrive Standalone Update
 = proxy-bypass
-c The proxy exception for internal sites is missing, so the request goes to the internet proxy
-f Restore the internal bypass list through policy
-b Ask the network team to allow the intranet on the internet proxy
 n The internet proxy has started blocking internal sites
-!a proxy: ProxyEnable 1, ProxyServer proxy.corp.local:8080, ProxyOverride (empty). Policy baseline: *.contoso.com;<local> (last written by {u} 12/21)
+c An ad blocker wipes the proxy's list of internal sites at every sign-in
+f Remove the ad blocker, then restore the internal list
+b Restore the internal list in the user's proxy settings
+e proxy+startup
+!a proxy: ProxyEnable 1, ProxyServer proxy.corp.local:8080, ProxyOverride (empty; written 12/22 08:07, restored by policy 08:05). Policy baseline: *.contoso.com;<local>
 conn: intranet resolves 10.24.10.20, TCP 443 True | via proxy: 502 Bad Gateway | www.microsoft.com via proxy 200
+startup: SecurityHealthSystray, OneDrive, ms-teams, 'AdStop' (HKCU Run, 12/19, --takeover-proxy --clear-bypass)
 = edge-extension
 c An extension forced by a test policy strips the site's sign-in cookie
 f Have the test policy's extension rule corrected
@@ -70,6 +74,7 @@ c The user has no access to the site after moving department
 f Request the correct access group with the owner's approval
 b Put the user back in their old finance group
 n An access review removed the user's access by mistake
+e adgroup+conn
 conn: intranet resolves 10.24.10.20, TCP 443 True, HTTP 403 for {u}, 200 for test account
 !a adgroup: {u}: Domain Users, GG-Staff, GG-M365-E3, GG-Facilities. Removed 12/18: GG-Finance-Portal (ticket CHG-8841, department move)
 whoami: Token groups match directory. Logon 12/22 08:05
@@ -84,6 +89,7 @@ c A memory card has taken the drive letter
 f Give the card another letter and map the share again
 b Run the drive-mapping script again
 n The drive-mapping script did not run this morning
+e volume+smb
 smb: H: OK. S: not mapped. HKCU\Network\S -> \\files.corp.local\shared
 !a volume: C: NTFS Healthy  475.8 GB  Free 214.3¶S: exFAT Removable 'NIKON D750'  59.5 GB  Free 12.2
 = stale-cred
@@ -116,6 +122,7 @@ c The logon script now maps the drive as administrator, so the user's session ca
 f Run the mapping as the signed-in user, not elevated
 b Set EnableLinkedConnections on every PC
 n The drive-mapping script fails because the share rejects the user
+e tasks+smb
 smb: [run as {u}] H: OK. S: none. [elevated token] S: \\files.corp.local\shared OK
 !a tasks: \Corp\MapDrives: at logon of {u}, RunLevel Highest (changed 12/21 by svc-intune), last result 0. OneDrive Standalone Update
 = gpo-target-ou
@@ -129,10 +136,11 @@ smb: H: OK. S: none. HKCU\Network\S: not present
 gpo: Applied 12/22 08:05: Default Domain Policy, WKS-Staging. Loopback Replace
 audit: Directory changes 12/21 16:44: svc-imaging moved 9 computers Laptops -> Staging, job 'rebuild-queue.csv', includes {d}. {u}: normal activity
 = smb-signing-guest
-c The share lives on an old NAS that only allows guest access, which Windows 11 blocks
 f Set up authenticated access on the NAS, or move the share
 b Allow insecure guest access on this PC only
 n The old NAS only speaks SMB version 1
+c The Windows upgrade blocks guest access, which is all the old NAS offers
+e smb+os
 !a smb: H: \\files OK. S: \\nas-3f\shared Unavailable. SmbClient/Security 31017 Rejected an insecure guest logon. EnableInsecureGuestLogons False, signing required
 os: {d}  Windows 11 Enterprise 24H2 (upgraded from 23H2 on 12/21/2026)  LastBootUpTime 12/22/2026 07:58  FreePhysicalMemory 7.9 GB
 conn: nas-3f resolves 10.20.9.12, TCP 445 True
@@ -165,11 +173,12 @@ c The share's own permissions leave out the user's group, whatever the folder al
 f Add the user's project group to the share permissions
 b Give the project group Full Control on the folder
 n The user's access to the folder has not reached their current sign-in yet
-e share+acl | share
+e share+whoami | share+adgroup | share+acl
 acl: Folder: GG-Staff Modify, GG-Projects-RW Modify, inheritance on. {u} effective NTFS: Modify
 !a share: 'projects': GG-Projects-2025 Change, Administrators Full (Everyone Change until server move 12/20). D: 2.1 TB free. No quota
-whoami: Token groups: Domain Users, GG-Staff, GG-Projects-RW
+whoami: Token groups: Domain Users, GG-Staff, GG-M365-E3, GG-Projects-RW
 smb: H: OK    S: OK    P: \\files\projects Access denied (5)
+adgroup: Directory membership for {u}: Domain Users, GG-Staff, GG-Projects-RW, GG-M365-E3. No changes in 30 days
 = inheritance-move
 c The folder was moved within the volume and kept its old, private permissions
 f Reset inheritance on the moved folder so it takes its new parent's permissions
@@ -177,7 +186,7 @@ b Give the user direct access to the moved folder
 n The folder's owner removed the team's access on purpose
 !a acl: 'Bid Pack': inheritance on, inherited from (none), CREATOR OWNER, n.popescu FullControl. Parent 'Projects': GG-Staff Modify
 !b share: files Security 4663: 'Bid Pack' renamed D:\Private\n.popescu -> D:\Shared\Projects 12/21 16:10 by n.popescu
-whoami: Token groups: Domain Users, GG-Staff
+whoami: Token groups: Domain Users, GG-Staff, GG-M365-E3
 = sid-history
 c The folder is still permissioned to the user's old account from before their name change
 f Grant the user's current account or group on the folder with owner approval
@@ -194,7 +203,7 @@ b Ask the colleague to decrypt the files
 e files+aduser
 acl: Folder and files: GG-Staff Modify, inheritance on, no Deny. {u} effective: Modify
 !a files: 'Contract*.docx' (18 files) Attributes Archive, Encrypted. cipher /c: users who can decrypt: l.brandt(l.brandt@CORP). Copied to share 12/19
-whoami: Token groups: Domain Users, GG-Staff
+whoami: Token groups: Domain Users, GG-Staff, GG-M365-E3
 aduser: {u}: Enabled True. l.brandt: Enabled False, 'Leaver 12/19/2026', mailbox and profile removed 12/21. EFS recovery agent: CORP\efs-dra (valid to 2031)
 = group-expired
 c An access package ran out because its approver left before the renewal
@@ -280,12 +289,15 @@ sound: Default recording: Microphone Array, 85%, not muted, peak 0.31
 !a teams: Log 12/22: selected mic 'Headset (Plantronics C3220)' state NotPresent, autoSelect false; capture frames 0. Signed in, no other errors
 privacy: ConsentStore microphone Allow
 = intel-sst-driver
-c The microphone array driver is missing after a rebuild
-f Install the vendor's Smart Sound driver package
-b Turn the microphone on in the BIOS
 n The microphone is switched off in the BIOS
+c The new Windows image has the wrong driver pack for this model, so the microphone has no driver
+f Add the right driver pack to the image, then install it here
+b Install the microphone driver on this PC
+e pnp+software
 sound: Default playback Speakers OK. Recording: no devices
-!a pnp: Unknown device INTELAUDIO\DSP_CTLR_DEV_A7D0: CM_PROB_FAILED_INSTALL (28). Realtek Audio OK. PC imaged 12/21
+!a pnp: Unknown device INTELAUDIO\DSP_CTLR_DEV_A7D0: CM_PROB_FAILED_INSTALL (28). Realtek Audio OK. Others OK
+software: Image W11-24H2-R7, applied 12/21, driver pack 'HP 840 G9'. Microsoft 365 Apps, Edge, Teams, 7-Zip, Company Portal
+bios: HP EliteBook 840 G10, BIOS V74 01.07.02 (2026-09-04), internal microphone Enabled, Secure Boot True, TpmReady True, LockedOut False
 = other-app-exclusive
 c A dictation tool is holding the microphone in exclusive mode
 f Close the dictation tool and turn off exclusive mode for the mic
@@ -352,12 +364,14 @@ privacy: ConsentStore webcam Allow
 appev: 12/22 no application errors. Camera app 0xA00F429F <WindowShowFailed> 0x80070422 (x4)
 gpo: Computer and user policy applied 12/22 08:05. Applied: Default Domain Policy, WKS-Baseline, WKS-ServiceTrim (12/21: FrameServer, FrameServerMonitor Disabled, refresh 90 min)
 = virtual-cam
-c Teams is using a virtual camera from an app that is not running
-f Select the real camera in Teams
-b Start the virtual camera app before each call
 n The laptop's camera is not being detected
+c The virtual camera app was removed, but Teams still uses its camera
+f Choose the laptop's own camera in Teams
+b Install the virtual camera app again
+e teams+software
 !a teams: Log: selected camera 'OBS Virtual Camera', first frame black, producer not running. HP 5MP Camera available. Signed in
 pnp: All OK. HP 5MP Camera OK, privacy switch open. OBS Virtual Camera OK
+software: Microsoft 365 Apps, Edge, Teams, 7-Zip, Company Portal. Removed 12/21/2026: 'OBS Studio 31' (camera component left in place)
 = usb-bandwidth
 c The external webcam and a capture stick share one USB 2 hub with too little bandwidth
 f Plug the webcam directly into the laptop
@@ -394,7 +408,7 @@ c The dock's DisplayLink driver is too old for this Windows build
 f Install the current DisplayLink driver
 b Replace the dock
 n The dock has failed
-e pnp+os | pnp
+e pnp+os
 display: Internal panel only. Topology extend. External: none detected
 !a pnp: DisplayLink USB Device: CM_PROB_FAILED_POST_START (43), driver 10.2 (2022-03-09). Others OK
 os: {d}  Windows 11 Enterprise 24H2 (upgraded 12/20/2026 from 22H2)  LastBootUpTime 12/22/2026 07:58
