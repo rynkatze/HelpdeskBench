@@ -89,7 +89,7 @@ python3 -m triage2 judge --set scored --results results/triage2/MODEL.jsonl --mo
 ## Known limits
 
 - Claude (Opus 5.6) wrote the tickets and answers. An experienced engineer should review them before scores are published, and Claude models may find the style familiar.
-- No model has been scored on this version, so its real difficulty is unknown. In 40-ticket pilots on earlier, easier versions, solving from the list, one Haiku 5.5 subagent got 32.5% (it stopped after one round of checks on 39 tickets) and one Sonnet 5.6 subagent got 75%.
+- This version has one trial run and no publishable score, so its real difficulty is still uncertain. In the trial, Sonnet 5.6 subagents got 70.2% SOLVED (one run, Claude judges). In 40-ticket pilots on earlier, easier versions, solving from the list, one Haiku 5.5 subagent got 32.5% (it stopped after one round of checks on 39 tickets) and one Sonnet 5.6 subagent got 75%.
 - The judge has been tested for plumbing only, not yet for accuracy against a person's marking.
 - The simulator only knows the commands in `base.py`. Unknown ones cost nothing, and are listed in the report so the fair ones can be added.
 - Output is condensed, not a copy of real console output. The device never changes, so carrying out a fix is not tested.

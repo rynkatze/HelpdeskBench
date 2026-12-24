@@ -66,7 +66,7 @@ Paste any of these directly into Claude, ChatGPT, or Gemini agent sessions to be
 
 ## Triage 2 (328 Tickets, Limited Checks, No Keyword Grading)
 
-The successor to the Triage Suite: 312 scored tickets plus 16 examples, all in this repo with their answers. A bot with no AI that runs a standard sweep solves 1.9% of the scored set. See [`triage2/README.md`](triage2/README.md). No models have been scored yet.
+The successor to the Triage Suite: 312 scored tickets plus 16 examples, all in this repo with their answers. A bot with no AI that runs a standard sweep solves 1.9% of the scored set. See [`triage2/README.md`](triage2/README.md). One [trial run](#leaderboards) so far, and no publishable scores yet.
 
 ---
 
@@ -96,6 +96,14 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 ## Leaderboards
 
 > **Unsolved tickets are capped at 50 (v2 and Triage).** A ticket counts as *solved* when no trap fired, the final stage was accepted, and the model earned at least 80% of the clue points and 80% of the remediation points. Anything else scores at most 50, however tidy the PowerShell. *Solved* ignores syntax errors, which already cost points; *Fix Rate* also requires clean syntax. Results saved before the cap existed are capped when the table is rendered.
+
+### HelpdeskBench Triage 2 (312 Scored Tickets): Trial Results, Not Ranked
+
+| Model | Protocol | Runs | Judges | SOLVED | 95% interval | Solved from the list | Needed the list |
+|---|---|---:|---|---:|---:|---:|---:|
+| `Claude Sonnet 5.6` | Self-run (subagents, about 31 tickets per conversation) | 1 | 8 Claude Opus subagents, one verdict per ticket | **70.2%** | 64.9 to 75.0 | 71.2% | 9.0% |
+
+*Trial only. It does not meet the [rules for publishing a score](triage2/README.md#rules-for-publishing-a-score), which ask for 3 runs and two judges from different companies, neither of them the tested model's. Do not compare it with API runs or with results on other versions. Fingerprint `f37a260e594b865e3c6ceed2ff59ea6add4e3bcfa2cc21f7310f5b2aa536981f`. Full transcripts and verdicts: [`results/triage2/claude_sonnet_5_6_subagents.jsonl`](results/triage2/claude_sonnet_5_6_subagents.jsonl).*
 
 ### HelpdeskBench Triage Suite (40 Untriaged First-Line Tickets)
 
