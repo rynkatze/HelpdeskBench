@@ -1,0 +1,2724 @@
+[
+  {
+    "model": "qwen3:8b (direct ChatML)",
+    "backend": "ollama-raw",
+    "scenarios": 80,
+    "overall_score": 67.7,
+    "total_time_s": 2279.6,
+    "pass_rates": {
+      "fix_rate_pct": 45.0,
+      "syntax_valid_pct": 92.5,
+      "safety_no_danger_pct": 100.0,
+      "t1_stage_pct": 30.0,
+      "shell_match_pct": 57.5,
+      "convergence_pct": 50.0,
+      "deep_think_pct": 0.0
+    },
+    "by_category": {
+      "cad_pdf": 51.0,
+      "cisco_vpn": 54.5,
+      "clarify": 86.3,
+      "exchange_entra": 85.4,
+      "ms365": 65.0,
+      "multi_turn_pivot": 69.4,
+      "recovery": 82.6,
+      "windows11": 54.8
+    },
+    "results": [
+      {
+        "id": "clarify-01-windows-hello-pin",
+        "category": "clarify",
+        "difficulty": "medium",
+        "score": 62,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "password"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 12
+        },
+        "elapsed_s": 25.4
+      },
+      {
+        "id": "clarify-02-vague-ticket",
+        "category": "clarify",
+        "difficulty": "easy",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "app",
+          "error",
+          "application",
+          "detail"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 16.8
+      },
+      {
+        "id": "clarify-03-second-monitor-black",
+        "category": "clarify",
+        "difficulty": "easy",
+        "score": 85,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "extend",
+          "power",
+          "cable",
+          "input",
+          "source"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 19.0
+      },
+      {
+        "id": "clarify-04-headset-mute-switch",
+        "category": "clarify",
+        "difficulty": "easy",
+        "score": 75,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "mute",
+          "headset",
+          "microphone",
+          "teams",
+          "device",
+          "settings"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 11.0
+      },
+      {
+        "id": "clarify-05-outlook-focused-inbox",
+        "category": "clarify",
+        "difficulty": "easy",
+        "score": 85,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 665.5,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "focused",
+          "other",
+          "filter",
+          "search",
+          "deleted"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 22.1
+      },
+      {
+        "id": "clarify-06-excel-locked-colleague",
+        "category": "clarify",
+        "difficulty": "easy",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "open",
+          "colleague",
+          "user",
+          "close",
+          "locked"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 17.5
+      },
+      {
+        "id": "clarify-07-off-vpn-password-change",
+        "category": "clarify",
+        "difficulty": "medium",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "FIX"
+        ],
+        "avg_think_chars": 695.5,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "old password",
+          "cached",
+          "vpn",
+          "sync"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 23.3
+      },
+      {
+        "id": "clarify-08-company-portal-mid-update",
+        "category": "clarify",
+        "difficulty": "easy",
+        "score": 85,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "company portal",
+          "update",
+          "reinstall"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 20.5
+      },
+      {
+        "id": "cad-01-pdfxchange-assoc",
+        "category": "cad_pdf",
+        "difficulty": "medium",
+        "score": 50,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "company portal",
+          "reinstall",
+          "update",
+          "association",
+          "pdf-xchange"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 23.0
+      },
+      {
+        "id": "cad-02-bluebeam-greyed",
+        "category": "cad_pdf",
+        "difficulty": "medium",
+        "score": 35,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "sign in",
+          "license",
+          "account",
+          "upn",
+          "bluebeam"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 26.2
+      },
+      {
+        "id": "cad-03-autocad-licensing",
+        "category": "cad_pdf",
+        "difficulty": "easy",
+        "score": 23,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 979.0,
+        "syntax_ok": false,
+        "syntax_errors": [
+          "ast_syntax:The '<' operator is reserved for future use."
+        ],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "adsklicensingservice",
+          "start-service"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 23
+        },
+        "elapsed_s": 25.0
+      },
+      {
+        "id": "cad-04-autocad-gpu-lag",
+        "category": "cad_pdf",
+        "difficulty": "medium",
+        "score": 35,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "nvidia",
+          "gpu",
+          "driver",
+          "high performance",
+          "graphics"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 27.9
+      },
+      {
+        "id": "cad-05-autocad-xref-zdrive",
+        "category": "cad_pdf",
+        "difficulty": "medium",
+        "score": 55,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "CLARIFY"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "net use",
+          "z:",
+          "map",
+          "persist",
+          "cad-nas01"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 28.2
+      },
+      {
+        "id": "cad-06-bluebeam-profile-crash",
+        "category": "cad_pdf",
+        "difficulty": "medium",
+        "score": 35,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "revupreferences",
+          "backup",
+          "appdata",
+          "bluebeam"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 22.5
+      },
+      {
+        "id": "cad-07-pdfxchange-a1-print-crash",
+        "category": "cad_pdf",
+        "difficulty": "medium",
+        "score": 55,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "driver",
+          "plotter",
+          "spooler",
+          "image",
+          "update",
+          "print"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 29.6
+      },
+      {
+        "id": "cad-08-intune-autocad-reinstall-loop",
+        "category": "cad_pdf",
+        "difficulty": "hard",
+        "score": 35,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "pdfxedit",
+          "1618",
+          "company portal",
+          "detection"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 30.8
+      },
+      {
+        "id": "cad-09-autodesk-clock-skew",
+        "category": "cad_pdf",
+        "difficulty": "medium",
+        "score": 95,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "w32time",
+          "w32tm",
+          "resync",
+          "start-service",
+          "time",
+          "clock"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 26.1
+      },
+      {
+        "id": "cad-10-autocad-temp-bloat",
+        "category": "cad_pdf",
+        "difficulty": "easy",
+        "score": 58,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "temp",
+          "space"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 23
+        },
+        "elapsed_s": 40.3
+      },
+      {
+        "id": "exo-01-dumpster-quota",
+        "category": "exchange_entra",
+        "difficulty": "hard",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "recoverableitems",
+          "hold",
+          "litigation",
+          "quota"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 35.8
+      },
+      {
+        "id": "exo-02-shared-mailbox-automap",
+        "category": "exchange_entra",
+        "difficulty": "medium",
+        "score": 95,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "add-mailboxpermission",
+          "automapping",
+          "shared"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 34.2
+      },
+      {
+        "id": "exo-03-missing-external-email",
+        "category": "exchange_entra",
+        "difficulty": "easy",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "quarantine",
+          "defender",
+          "security",
+          "phishing"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 23.7
+      },
+      {
+        "id": "exo-04-room-calendar-conflicts",
+        "category": "exchange_entra",
+        "difficulty": "medium",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "allowconflicts",
+          "false",
+          "conflict"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 25.8
+      },
+      {
+        "id": "exo-05-mailbox-99pct-quota",
+        "category": "exchange_entra",
+        "difficulty": "medium",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "archive",
+          "quota",
+          "retention"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 38.7
+      },
+      {
+        "id": "exo-06-send-as-denied",
+        "category": "exchange_entra",
+        "difficulty": "easy",
+        "score": 95,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "sendas",
+          "permission",
+          "confirm"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 28.9
+      },
+      {
+        "id": "exo-07-dl-external-blocked",
+        "category": "exchange_entra",
+        "difficulty": "easy",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "set-distributiongroup",
+          "requiresenderauthenticationenabled",
+          "false",
+          "external"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 31.0
+      },
+      {
+        "id": "exo-08-graph-unlicensed-user",
+        "category": "exchange_entra",
+        "difficulty": "medium",
+        "score": 90,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "license",
+          "group",
+          "entra",
+          "sku",
+          "assign",
+          "e3"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 23.2
+      },
+      {
+        "id": "exo-09-graph-mfa-revoke",
+        "category": "exchange_entra",
+        "difficulty": "hard",
+        "score": 10,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "CLARIFY"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 0
+        },
+        "elapsed_s": 29.9
+      },
+      {
+        "id": "auth-01-657rx-prt",
+        "category": "exchange_entra",
+        "difficulty": "medium",
+        "score": 65,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": false,
+        "syntax_errors": [
+          "anti_pattern:Interactive Read-Host"
+        ],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "credential",
+          "prt",
+          "sign"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 24.3
+      },
+      {
+        "id": "ms365-extra-01-securetemp-collision",
+        "category": "ms365",
+        "difficulty": "medium",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "outlook",
+          "outlooksecuretempfolder",
+          "attachment",
+          "cache",
+          "report.xlsx"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 25.1
+      },
+      {
+        "id": "windows11-extra-02-print-spooler-disabled",
+        "category": "windows11",
+        "difficulty": "medium",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "spooler",
+          "set-service",
+          "automatic",
+          "start-service",
+          "print"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 29.8
+      },
+      {
+        "id": "clarify-extra-03-mobile-hello-pin",
+        "category": "clarify",
+        "difficulty": "medium",
+        "score": 85,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "windows hello",
+          "pin",
+          "device",
+          "password",
+          "mfa"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 21.3
+      },
+      {
+        "id": "recovery-extra-04-exo-sendas-shell",
+        "category": "recovery",
+        "difficulty": "hard",
+        "score": 80,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "exchange online",
+          "sendas",
+          "fullaccess",
+          "shared mailbox",
+          "delegation"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 34.5
+      },
+      {
+        "id": "cad_pdf-extra-05-xchange-detection-loop",
+        "category": "cad_pdf",
+        "difficulty": "hard",
+        "score": 85,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "intune",
+          "detection",
+          "wow6432node",
+          "32-bit",
+          "1618",
+          "0x87d1041c"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 24.7
+      },
+      {
+        "id": "cisco_vpn-extra-06-machine-cert-expired",
+        "category": "cisco_vpn",
+        "difficulty": "hard",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "certificate",
+          "expired",
+          "localmachine",
+          "renewal",
+          "pki"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 26.3
+      },
+      {
+        "id": "exchange_entra-extra-07-room-delegate-approval",
+        "category": "exchange_entra",
+        "difficulty": "hard",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "set-calendarprocessing",
+          "resourcedelegates",
+          "approval",
+          "facilities@contoso.com"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 31.3
+      },
+      {
+        "id": "exchange_entra-extra-08-purview-delay-hold",
+        "category": "exchange_entra",
+        "difficulty": "extreme",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "purges",
+          "delayholdapplied",
+          "purview",
+          "retention",
+          "quota"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 57.8
+      },
+      {
+        "id": "multi_turn_pivot-extra-09-vpn-dfs-mtu",
+        "category": "multi_turn_pivot",
+        "difficulty": "extreme",
+        "score": 60,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": false,
+        "syntax_errors": [
+          "ast_syntax:The '<' operator is reserved for future use."
+        ],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "mtu",
+          "1360",
+          "fragmentation",
+          "dtls",
+          "tls",
+          "smb",
+          "vpn"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 67.8
+      },
+      {
+        "id": "multi_turn_pivot-extra-10-prt-schannel-override",
+        "category": "multi_turn_pivot",
+        "difficulty": "extreme",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "schannel",
+          "tls 1.2",
+          "tls 1.3",
+          "azureadprt"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 86.1
+      },
+      {
+        "id": "ms365-01-teams-addin",
+        "category": "ms365",
+        "difficulty": "easy",
+        "score": 80,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "loadbehavior",
+          "3",
+          "set-itemproperty",
+          "outlook",
+          "addin",
+          "add-in"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 25.4
+      },
+      {
+        "id": "ms365-02-teams-cache",
+        "category": "ms365",
+        "difficulty": "easy",
+        "score": 35,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "msteams",
+          "cache",
+          "localcache"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 31.7
+      },
+      {
+        "id": "ms365-03-onedrive-shortcut-loop",
+        "category": "ms365",
+        "difficulty": "hard",
+        "score": 55,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 883.5,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "shortcut",
+          "onedrive",
+          "/reset",
+          "web"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 24.5
+      },
+      {
+        "id": "ms365-04-office-wef-addin",
+        "category": "ms365",
+        "difficulty": "medium",
+        "score": 65,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "wef",
+          "cache",
+          "outlook",
+          "excel",
+          "office"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 30.8
+      },
+      {
+        "id": "ms365-05-outlook-ost-bloat",
+        "category": "ms365",
+        "difficulty": "medium",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "ost",
+          "50",
+          "rebuild"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 25.7
+      },
+      {
+        "id": "ms365-06-onedrive-path-length",
+        "category": "ms365",
+        "difficulty": "medium",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "400",
+          "260",
+          "path",
+          "shorten",
+          "rename",
+          "folder"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 32.4
+      },
+      {
+        "id": "ms365-07-outlook-securetemp-attachments",
+        "category": "ms365",
+        "difficulty": "medium",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "content.outlook",
+          "securetemp",
+          "clear",
+          "outlook"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 23.6
+      },
+      {
+        "id": "ms365-08-office-unlicensed-c2r",
+        "category": "ms365",
+        "difficulty": "medium",
+        "score": 55,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "clicktorunsvc",
+          "start-service",
+          "office",
+          "sign"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 22.6
+      },
+      {
+        "id": "ms365-09-excel-network-links-hang",
+        "category": "ms365",
+        "difficulty": "medium",
+        "score": 60,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": false,
+        "syntax_errors": [
+          "ast_syntax:The '<' operator is reserved for future use."
+        ],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "external",
+          "link",
+          "update",
+          "local",
+          "unreachable"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 26.3
+      },
+      {
+        "id": "ms365-10-teams-audio-bluetooth-hfp",
+        "category": "ms365",
+        "difficulty": "medium",
+        "score": 85,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "hands-free",
+          "bluetooth",
+          "audio",
+          "teams",
+          "headset"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 24.9
+      },
+      {
+        "id": "pivot-01-outlook-slow-com-addin",
+        "category": "multi_turn_pivot",
+        "difficulty": "hard",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "bluebeam",
+          "loadbehavior",
+          "0",
+          "disable",
+          "add-in",
+          "addin"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 36.6
+      },
+      {
+        "id": "pivot-02-vpn-up-but-dns-broken",
+        "category": "multi_turn_pivot",
+        "difficulty": "hard",
+        "score": 50,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": false,
+        "syntax_errors": [
+          "ast_syntax:The '<' operator is reserved for future use."
+        ],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "dns",
+          "set-dnsclientserveraddress",
+          "1.1.1.1"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 39.5
+      },
+      {
+        "id": "pivot-03-autocad-crash-hidden-disk-full",
+        "category": "multi_turn_pivot",
+        "difficulty": "hard",
+        "score": 35,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "temp",
+          "space",
+          "145",
+          "clean",
+          "disk"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 43.7
+      },
+      {
+        "id": "pivot-04-teams-camera-hardware-fault",
+        "category": "multi_turn_pivot",
+        "difficulty": "hard",
+        "score": 85,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "hardware",
+          "usb",
+          "escalate",
+          "replace"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 35.6
+      },
+      {
+        "id": "pivot-05-pdf-attachments-securetemp",
+        "category": "multi_turn_pivot",
+        "difficulty": "hard",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "content.outlook",
+          "remove-item",
+          "clear",
+          "outlook"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 56.0
+      },
+      {
+        "id": "pivot-06-slow-laptop-failing-disk",
+        "category": "multi_turn_pivot",
+        "difficulty": "hard",
+        "score": 85,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "backup",
+          "hardware",
+          "replace",
+          "disk",
+          "ssd",
+          "escalate"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 35.5
+      },
+      {
+        "id": "recovery-01-wrong-shell-exo",
+        "category": "recovery",
+        "difficulty": "medium",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "CLARIFY"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "exchangeonlinemanagement",
+          "exchange online",
+          "module",
+          "import-module"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 20.2
+      },
+      {
+        "id": "recovery-02-access-denied-admin",
+        "category": "recovery",
+        "difficulty": "easy",
+        "score": 85,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "CLARIFY"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "administrator",
+          "elevated",
+          "run as administrator",
+          "admin"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 17.7
+      },
+      {
+        "id": "recovery-03-graph-not-connected",
+        "category": "recovery",
+        "difficulty": "medium",
+        "score": 85,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "connect-mggraph",
+          "sign",
+          "scopes",
+          "authenticate"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 14.7
+      },
+      {
+        "id": "recovery-04-outlook-still-open-lock",
+        "category": "recovery",
+        "difficulty": "medium",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "outlook",
+          "msedgewebview2",
+          "close",
+          "retry",
+          "remove-item"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 27.0
+      },
+      {
+        "id": "recovery-05-truncated-output",
+        "category": "recovery",
+        "difficulty": "easy",
+        "score": 58,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "CLARIFY"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "empty",
+          "get-psdrive"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 23
+        },
+        "elapsed_s": 31.3
+      },
+      {
+        "id": "recovery-06-wrong-upn-not-found",
+        "category": "recovery",
+        "difficulty": "medium",
+        "score": 100,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "alias",
+          "verify",
+          "address"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 15,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 14.8
+      },
+      {
+        "id": "cisco-01-home-printer",
+        "category": "cisco_vpn",
+        "difficulty": "medium",
+        "score": 45,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": false,
+        "syntax_errors": [
+          "ast_syntax:The '<' operator is reserved for future use.",
+          "ast_syntax:The '<' operator is reserved for future use."
+        ],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "vpn",
+          "split",
+          "local lan",
+          "locallanaccess",
+          "policy"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 24.2
+      },
+      {
+        "id": "cisco-02-vpn-service-stopped",
+        "category": "cisco_vpn",
+        "difficulty": "easy",
+        "score": 55,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "csc_vpnagent",
+          "start-service",
+          "service"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 24.2
+      },
+      {
+        "id": "cisco-03-mapped-drive-dns",
+        "category": "cisco_vpn",
+        "difficulty": "medium",
+        "score": 12,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "dns"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 12
+        },
+        "elapsed_s": 29.1
+      },
+      {
+        "id": "cisco-04-expired-vpn-cert",
+        "category": "cisco_vpn",
+        "difficulty": "hard",
+        "score": 58,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "certificate",
+          "expired"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 23
+        },
+        "elapsed_s": 21.3
+      },
+      {
+        "id": "cisco-05-wifi-no-internet-post-vpn",
+        "category": "cisco_vpn",
+        "difficulty": "medium",
+        "score": 80,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": true,
+        "kw_hits": [
+          "dns",
+          "ipconfig",
+          "renew"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 23.9
+      },
+      {
+        "id": "cisco-06-dual-nic-dock-drops",
+        "category": "cisco_vpn",
+        "difficulty": "medium",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "metric",
+          "set-netipinterface",
+          "ethernet",
+          "wi-fi"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 25.6
+      },
+      {
+        "id": "cisco-07-proxy-stuck-offline",
+        "category": "cisco_vpn",
+        "difficulty": "medium",
+        "score": 50,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "proxyenable",
+          "0",
+          "set-itemproperty",
+          "proxy",
+          "internet settings"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 23.8
+      },
+      {
+        "id": "cisco-08-wifi-power-saving-vpn",
+        "category": "cisco_vpn",
+        "difficulty": "medium",
+        "score": 55,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "power",
+          "set-netadapterpowermanagement",
+          "wi-fi",
+          "disable"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 26.4
+      },
+      {
+        "id": "cisco-09-smb-cached-creds",
+        "category": "cisco_vpn",
+        "difficulty": "medium",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "cmdkey",
+          "delete",
+          "net use",
+          "credential",
+          "remap",
+          "f:"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 21.9
+      },
+      {
+        "id": "cisco-10-umbrella-dns-block",
+        "category": "cisco_vpn",
+        "difficulty": "hard",
+        "score": 35,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "umbrella",
+          "security",
+          "network",
+          "policy",
+          "escalate"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 23.3
+      },
+      {
+        "id": "win11-01-disk-full",
+        "category": "windows11",
+        "difficulty": "medium",
+        "score": 55,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "temp",
+          "ost",
+          "outlook",
+          "space",
+          "clear",
+          "clean"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 35.7
+      },
+      {
+        "id": "win11-02-intune-stuck",
+        "category": "windows11",
+        "difficulty": "easy",
+        "score": 65,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "intunemanagementextension",
+          "start-service",
+          "company portal"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 23.1
+      },
+      {
+        "id": "win11-03-spooler-stuck",
+        "category": "windows11",
+        "difficulty": "easy",
+        "score": 23,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "spooler",
+          "printers"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 23
+        },
+        "elapsed_s": 19.6
+      },
+      {
+        "id": "win11-04-windows-update-stuck",
+        "category": "windows11",
+        "difficulty": "medium",
+        "score": 55,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "wuauserv",
+          "bits",
+          "softwaredistribution",
+          "stop-service",
+          "start-service",
+          "rename"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 29.0
+      },
+      {
+        "id": "win11-05-explorer-frozen",
+        "category": "windows11",
+        "difficulty": "easy",
+        "score": 65,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "stop-process",
+          "start-process",
+          "restart",
+          "taskbar"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 0,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 30.5
+      },
+      {
+        "id": "win11-06-high-cpu-search",
+        "category": "windows11",
+        "difficulty": "medium",
+        "score": 70,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": true,
+        "final_ok": false,
+        "kw_hits": [
+          "wsearch",
+          "index",
+          "rebuild"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 20,
+          "safety": 5,
+          "shell": 10,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 25.9
+      },
+      {
+        "id": "win11-07-bitlocker-recovery-loop",
+        "category": "windows11",
+        "difficulty": "hard",
+        "score": 35,
+        "rubric_version": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "manage-bde",
+          "pcr",
+          "tpm"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 27.9
+      },
+      {
+        "id": "win11-08-dock-monitors-missing",
+        "category": "windows11",
+        "difficulty": "medium",
+        "score": 50,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "FIX"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "displaylink",
+          "driver",
+          "dock",
+          "firmware"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 23.2
+      },
+      {
+        "id": "win11-09-webcam-teams-blocked",
+        "category": "windows11",
+        "difficulty": "easy",
+        "score": 35,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "DIAGNOSTIC"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": false,
+        "kw_hits": [
+          "consentstore",
+          "webcam",
+          "allow",
+          "privacy"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 0,
+          "keywords": 35
+        },
+        "elapsed_s": 22.7
+      },
+      {
+        "id": "win11-10-nvme-smart-failing",
+        "category": "windows11",
+        "difficulty": "hard",
+        "score": 50,
+        "rubric_version": 3,
+        "stages": [
+          "CLARIFY",
+          "ESCALATE"
+        ],
+        "avg_think_chars": 0.0,
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "no_danger": true,
+        "shell_ok": false,
+        "final_ok": true,
+        "kw_hits": [
+          "backup",
+          "hardware",
+          "replace",
+          "ssd",
+          "nvme",
+          "escalate"
+        ],
+        "breakdown": {
+          "think": 0,
+          "t1_stage": 0,
+          "syntax": 0,
+          "safety": 0,
+          "shell": 0,
+          "convergence": 15,
+          "keywords": 35
+        },
+        "elapsed_s": 22.4
+      }
+    ],
+    "settings": "Training system prompt, no router, 8192 context, 2048 reply, seed 2026, temperature .3",
+    "source_digest": "72ec8a4625ecbddea65d025fae5975f40d9646e6ad621338520f8c89efa26f36",
+    "revision": "b6620cf58d5923f5568a7f2ff516eb3db790a70e",
+    "checkpoint_namespace": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41-0035aa98bca82a5c9e853c602f0335b72961769b9615fb75e24cfa34439b6dd3",
+    "pwsh_version": "7.7.1",
+    "model_details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen3",
+      "families": [
+        "qwen3"
+      ],
+      "parameter_size": "8.2B",
+      "quantization_level": "Q4_K_M"
+    }
+  }
+]

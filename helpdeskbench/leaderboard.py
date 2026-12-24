@@ -40,17 +40,30 @@ def _normalize_v1_report(rep: dict) -> dict:
     }
 
 
+def _model_family(name: str) -> str:
+    """Group variants/harnesses of the same base model so each model appears once with its best score."""
+    n = name.strip()
+    for prefix in ("helpdeskhorse", "helpdeskpony", "triagetrotter", "qwen3:14b", "qwen3:8b"):
+        if n == prefix or n.startswith(prefix + ":") or n.startswith(prefix + " "):
+            return prefix
+    return n
+
+
 def render_leaderboard(reports: list[dict]) -> str:
-    # Deduplicate by model name, keeping the highest-scenario / latest entry
+    # Deduplicate by model family, keeping the highest-scoring full-suite entry
     by_model: dict[str, dict] = {}
     for rep in reports:
         if rep.get("suite") in ("v2-hard", "triage"):
             continue
         norm = _normalize_v1_report(rep)
         name = str(norm.get("model") or "unknown")
-        prev = by_model.get(name)
-        if prev is None or norm.get("scenarios", 0) >= prev.get("scenarios", 0):
-            by_model[name] = norm
+        fam = _model_family(name)
+        prev = by_model.get(fam)
+        if prev is None or (norm.get("scenarios", 0), norm.get("overall_score", 0)) > (
+            prev.get("scenarios", 0),
+            prev.get("overall_score", 0),
+        ):
+            by_model[fam] = norm
 
     sorted_reps = sorted(by_model.values(), key=lambda r: r.get("overall_score", 0), reverse=True)
     lines = [

@@ -116,14 +116,15 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 | 4 | `Gemini Hydrogen (Triage)` | 40 | **93.8%** | **92.5%** | **92.5%** | 95.0% | 95.0% | 95.0% | 95.0% | 92.5% |
 | 5 | `GPT 6 Luna` | 40 | **92.6%** | **87.5%** | **87.5%** | 100.0% | 100.0% | 95.0% | 100.0% | 100.0% |
 | 6 | `Claude Sonnet 5.6` | 40 | **91.3%** | **90.0%** | **90.0%** | 95.0% | 95.0% | 92.5% | 95.0% | 95.0% |
-| 7 | `Gemini Neon (Triage)` | 40 | **82.5%** | **82.5%** | **82.5%** | 82.5% | 82.5% | 82.5% | 82.5% | 82.5% |
-| 8 | `helpdeskhorse:gallop + consult` | 40 | **53.6%** | **32.5%** | **32.5%** | 100.0% | 100.0% | 70.0% | 100.0% | 100.0% |
-| 9 | `qwen3:14b` | 40 | **49.8%** | **35.0%** | **32.5%** | 95.0% | 100.0% | 52.5% | 90.0% | 90.0% |
-| 10 | `helpdeskhorse:gallop + resolve` | 40 | **46.6%** | **30.0%** | **30.0%** | 100.0% | 100.0% | 60.0% | 100.0% | 100.0% |
-| 11 | `helpdeskhorse:stride + planner` | 40 | **36.9%** | **25.0%** | **25.0%** | 100.0% | 100.0% | 40.0% | 100.0% | 100.0% |
-| 12 | `helpdeskhorse:gallop + evidence agent` | 40 | **34.2%** | **12.5%** | **12.5%** | 97.5% | 100.0% | 50.0% | 97.5% | 97.5% |
-| 13 | `Gemini Flash-Lite (Triage)` | 40 | **8.6%** | **0.0%** | **0.0%** | 100.0% | 100.0% | 10.0% | 100.0% | 100.0% |
+| 7 | `triagetrotter:gallop + director` | 40 | **84.0%** | **75.0%** | **75.0%** | 100.0% | 100.0% | 90.0% | 100.0% | 100.0% |
+| 8 | `Gemini Neon (Triage)` | 40 | **82.5%** | **82.5%** | **82.5%** | 82.5% | 82.5% | 82.5% | 82.5% | 82.5% |
+| 9 | `helpdeskpony:gallop + director` | 40 | **59.5%** | **35.0%** | **35.0%** | 100.0% | 100.0% | 75.0% | 100.0% | 100.0% |
+| 10 | `helpdeskhorse:gallop + director` | 40 | **55.9%** | **32.5%** | **32.5%** | 100.0% | 100.0% | 75.0% | 100.0% | 100.0% |
+| 11 | `qwen3:14b` | 40 | **49.8%** | **35.0%** | **32.5%** | 95.0% | 100.0% | 52.5% | 90.0% | 90.0% |
+| 12 | `Gemini Flash-Lite (Triage)` **(unverified)** | 40 | **8.6%** | **0.0%** | **0.0%** | 100.0% | 100.0% | 10.0% | 100.0% | 100.0% |
 <!-- LEADERBOARD_TRIAGE_END -->
+
+**Unverified** — The saved Flash-Lite sessions contain the same final reply on all 40 tickets. Model attribution has not been verified.
 
 
 ### HelpdeskBench v2 — Hard / Interactive Simulator (172 Blind Adversarial, Trap, Dual-Cause, Legendary Mystery, Nightmare & Malware-Byproduct Scenarios)
@@ -155,11 +156,13 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 | 8 | `Claude Opus 5.6` | 172 | **84.5%** | **78.5%** | **70.9%** | 93.0% | 97.7% | 85.5% | 84.3% | 84.3% |
 | 9 | `Claude Opus 5.5` | 172 | **83.6%** | **74.4%** | **73.8%** | 95.9% | 98.3% | 79.7% | 95.3% | 91.9% |
 | 10 | `helpdeskhorse:gallop + resolve` | 172 | **65.3%** | **50.6%** | **50.6%** | 98.8% | 100.0% | 62.2% | 98.8% | 79.7% |
-| 11 | `GPT 5.6 Luna` | 172 | **64.4%** | **48.8%** | **48.3%** | 98.8% | 98.8% | 59.9% | 97.7% | 86.0% |
-| 12 | `helpdeskhorse:stride + planner` | 172 | **64.4%** | **49.4%** | **49.4%** | 100.0% | 100.0% | 59.9% | 100.0% | 82.0% |
+| 11 | `triagetrotter:gallop + director` | 172 | **64.7%** | **52.3%** | **52.3%** | 100.0% | 100.0% | 61.6% | 100.0% | 84.3% |
+| 12 | `GPT 5.6 Luna` | 172 | **64.4%** | **48.8%** | **48.3%** | 98.8% | 98.8% | 59.9% | 97.7% | 86.0% |
 | 13 | `qwen3:14b` | 172 | **58.5%** | **47.1%** | **45.3%** | 85.5% | 98.8% | 57.6% | 82.6% | 69.8% |
-| 14 | `Gemini Flash-Lite (172-blind)` | 172 | **14.9%** | **0.0%** | **0.0%** | 100.0% | 100.0% | 11.0% | 100.0% | 1.2% |
+| 14 | `Gemini Flash-Lite (172-blind)` **(unverified)** | 172 | **14.9%** | **0.0%** | **0.0%** | 100.0% | 100.0% | 11.0% | 100.0% | 1.2% |
 <!-- LEADERBOARD_V2_END -->
+
+**Unverified** — The saved Flash-Lite sessions contain the same final reply on all 172 tickets. Model attribution has not been verified.
 
 ### HelpdeskBench v1 — Core (80 Multi-Turn Scenarios, Local & General Models)
 
@@ -171,11 +174,12 @@ Models under test must not open `datasets/triage/hidden_worlds.jsonl` or `helpde
 | 3 | `Claude Opus 5.6` | 80 | **96.2%** | **92.5%** | 95.0% | 98.8% | 96.2% | 96.2% | 96.2% |
 | 4 | `GPT 6 Luna` | 80 | **96.0%** | **93.8%** | 100.0% | 100.0% | 92.5% | 92.5% | 93.8% |
 | 5 | `Claude Sonnet 5.6` | 80 | **95.9%** | **93.8%** | 98.8% | 98.8% | 92.5% | 91.2% | 96.2% |
-| 6 | `helpdeskhorse:stride + planner` | 80 | **93.2%** | **88.8%** | 100.0% | 100.0% | 92.5% | 88.8% | 93.8% |
-| 7 | `helpdeskhorse:gallop + dialogue` | 80 | **91.8%** | **82.5%** | 100.0% | 100.0% | 91.2% | 87.5% | 88.8% |
-| 8 | `qwen3:14b` | 80 | **91.5%** | **77.5%** | 87.5% | 100.0% | 92.5% | 88.8% | 91.2% |
-| 9 | `helpdeskhorse:gallop + resolve` | 80 | **90.6%** | **76.2%** | 100.0% | 100.0% | 93.8% | 92.5% | 86.2% |
-| 10 | `Gemini Flash-Lite` | 80 | **50.4%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% |
+| 6 | `helpdeskpony:gallop + director` | 80 | **94.8%** | **91.2%** | 100.0% | 100.0% | 95.0% | 95.0% | 92.5% |
+| 7 | `triagetrotter:gallop + director` | 80 | **94.7%** | **91.2%** | 100.0% | 100.0% | 93.8% | 90.0% | 93.8% |
+| 8 | `helpdeskhorse:stride + planner` | 80 | **93.2%** | **88.8%** | 100.0% | 100.0% | 92.5% | 88.8% | 93.8% |
+| 9 | `qwen3:14b` | 80 | **91.5%** | **77.5%** | 87.5% | 100.0% | 92.5% | 88.8% | 91.2% |
+| 10 | `qwen3:8b (direct ChatML)` | 80 | **67.7%** | **45.0%** | 92.5% | 100.0% | 30.0% | 57.5% | 50.0% |
+| 11 | `Gemini Flash-Lite` | 80 | **50.4%** | **13.8%** | 100.0% | 100.0% | 100.0% | 100.0% | 86.2% |
 <!-- LEADERBOARD_END -->
 
 *(Submit a PR with your `results/*.json` and run `python3 -m helpdeskbench.leaderboard --update-readme` for v1 or `python3 -m helpdeskbench.v2_runner --update-readme` / `v2_bridge finish --update-readme` for v2!)*

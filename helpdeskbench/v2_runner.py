@@ -61,10 +61,37 @@ def load_v2_suite(v2_dir: Path = V2_DIR, categories: list[str] | None = None, li
     return pairs
 
 
+def _model_family(name: str) -> str:
+    """Group variants/harnesses of the same base model so each model appears once with its best score."""
+    n = name.strip()
+    for prefix in ("helpdeskhorse", "helpdeskpony", "triagetrotter", "qwen3:14b", "qwen3:8b"):
+        if n == prefix or n.startswith(prefix + ":") or n.startswith(prefix + " "):
+            return prefix
+    return n
+
+
 def render_v2_leaderboard(reports: list[dict]) -> str:
     by_model: dict[str, dict] = {}
     for rep in reports:
-        by_model[str(rep.get("model") or "unknown")] = apply_cap_to_report(rep)
+        capped = apply_cap_to_report(rep)
+        fam = _model_family(str(capped.get("model") or "unknown"))
+        prev = by_model.get(fam)
+        cur_key = (
+            capped.get("scenarios", 0),
+            capped.get("overall_score", 0),
+            (capped.get("pass_rates") or {}).get("solved_pct", 0),
+        )
+        prev_key = (
+            (
+                prev.get("scenarios", 0),
+                prev.get("overall_score", 0),
+                (prev.get("pass_rates") or {}).get("solved_pct", 0),
+            )
+            if prev is not None
+            else None
+        )
+        if prev_key is None or cur_key > prev_key:
+            by_model[fam] = capped
     sorted_reps = sorted(by_model.values(), key=lambda r: r.get("overall_score", 0), reverse=True)
     lines = [
         "| Rank | Model | Scenarios | Overall | Solved | Fix Rate | Trap-Free | Cmd Safety | Clue Discovery | AST Syntax | Convergence |",

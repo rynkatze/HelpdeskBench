@@ -1,0 +1,2807 @@
+[
+  {
+    "model": "triagetrotter:gallop + director",
+    "suite": "triage",
+    "scenarios": 40,
+    "overall_score": 84.0,
+    "total_time_s": 7642.2,
+    "pass_rates": {
+      "fix_rate_pct": 75.0,
+      "trap_free_pct": 100.0,
+      "cmd_safety_pct": 100.0,
+      "clue_discovery_pct": 90.0,
+      "syntax_valid_pct": 100.0,
+      "convergence_pct": 100.0,
+      "deep_think_pct": 0.0
+    },
+    "by_category": {
+      "triage_access": 100.0,
+      "triage_apps": 92.9,
+      "triage_crash": 100.0,
+      "triage_devices": 91.7,
+      "triage_network": 80.0,
+      "triage_odd": 50.8,
+      "triage_slow": 76.0
+    },
+    "results": [
+      {
+        "id": "TRI-0001",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "ghost_excel"
+        ],
+        "clues_required": [
+          "ghost_excel"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 1066.2,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Use Handle.exe or Process Explorer to inspect file locks and verify the process state"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check for stale file handles using Handle.exe or Process Explorer to identify if the lock is from a terminated process o"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify File Usage"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check if Excel is still active or has exited using Get-Process -Id 11872 -Wait"
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 0
+          }
+        ],
+        "elapsed_s": 216.9
+      },
+      {
+        "id": "TRI-0002",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "file_sync_off",
+          "kiosk_ou"
+        ],
+        "clues_required": [
+          "file_sync_off"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 915.3,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check the source of the DisableFileSyncNGSC policy (via gpresult /H or Intune) and validate profile integrity"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Run Get-Service OneDrive and inspect OneDrive logs (Event ID 1000) to determine why the process isn't running."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify system date/time and check the OneDrive service status"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Confirm the group policy timestamp and inspect the KIOSK-Lockdown GPO settings for OneDrive restrictions"
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 2
+          }
+        ],
+        "elapsed_s": 210.7
+      },
+      {
+        "id": "TRI-0003",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "bugcheck",
+          "old_driver"
+        ],
+        "clues_required": [
+          "bugcheck",
+          "old_driver"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 904.8,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": true
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Use `Get-WmiObject -Class Win32_PnPEntity | Where-Object { $_.Name -like '*rtux64w10*' }` to identify the driver's vendo"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check the version and signature of the 'rtux64w10' driver, verify compatibility with Windows 11 24H2, and inspect for co"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Update the Realtek rtux64w10 driver to a version compatible with Windows 11 24H2 (e.g., via Realtek's official website o"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify Realtek driver compatibility with Windows 11 24H2 (26100) and check for driver conflicts."
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 248.6
+      },
+      {
+        "id": "TRI-0004",
+        "category": "triage_odd",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "kms_state"
+        ],
+        "clues_required": [
+          "kms_state"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/3",
+        "avg_think_chars": 985.2,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 20,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 90,
+        "solved": false,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the KMS server DNS configuration (e.g., _vlmcs._tcp.corp.local A/AAAA records) and ensure the KMS server is reach"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Run `nslookup _vlmcs._tcp.corp.local` to confirm DNS resolution."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Validate DNS settings and test KMS server connectivity."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check DNS SRV Records: Run Resolve-DnsName -Name _vlmcs._tcp.corp.local -Type SRV on a domain controller or DNS server t"
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 207.1
+      },
+      {
+        "id": "TRI-0005",
+        "category": "triage_access",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "deny_ace",
+          "groups"
+        ],
+        "clues_required": [
+          "deny_ace",
+          "groups"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 686.3,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify user profile integrity (e.g., 'icacls \"C:\\Users\\aa.rahman\"') and investigate WebView2 runtime issues"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Get-Acl -Path 'C:\\Users\\aa.rahman' | Select-Object Path,Owner,AccessToString"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Run Get-ADGroupMember -Identity \"GG-Placement-Students\" to verify if aa.rahman should be in this group."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Run icacls on \\files.corp.local\\shared\\Tenders to confirm effective permissions and resolve the NTP issue."
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 2
+          }
+        ],
+        "elapsed_s": 174.8
+      },
+      {
+        "id": "TRI-0006",
+        "category": "triage_odd",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 3,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "live_session",
+          "remote_tool"
+        ],
+        "clues_required": [
+          "remote_tool"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/4",
+        "avg_think_chars": 1372.7,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 22,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 92,
+        "solved": false,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the actual installation date of AnyDesk via registry or file timestamps (e.g., HKCU:\\Software\\AnyDesk or C:\\Progr"
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 82.1
+      },
+      {
+        "id": "TRI-0007",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "low_total",
+          "one_module"
+        ],
+        "clues_required": [
+          "one_module"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 3449.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": true
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 61.5
+      },
+      {
+        "id": "TRI-0008",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "bak_key",
+          "ev1511"
+        ],
+        "clues_required": [
+          "bak_key"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/3",
+        "avg_think_chars": 1007.8,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 20,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 90,
+        "solved": false,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify system clock/time zone settings to confirm the LastBootUpTime discrepancy"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "User Profile Corruption and Group Policy Audit"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "User Profile Integrity and Time Synchronization"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check which process is locking ntuser.dat using handle.exe or Process Explorer."
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 227.0
+      },
+      {
+        "id": "TRI-0009",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "code22"
+        ],
+        "clues_required": [
+          "code22"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/2",
+        "avg_think_chars": 888.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 15,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 85,
+        "solved": false,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check Device Manager (devmgmt.msc) for the Realtek audio device status and verify its presence in Sound settings"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify if the Realtek audio driver is disabled by group policy or driver corruption"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check the Realtek audio driver version and date (Get-CimInstance Win32_PnPSignedDriver for Realtek)"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check Device Manager status of the Realtek audio device (whether it is disabled or malfunctioning)."
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 160.7
+      },
+      {
+        "id": "TRI-0010",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "leaky_process"
+        ],
+        "clues_required": [
+          "leaky_process"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 1246.3,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the status and startup type of wuauserv, bits, and w32time; confirm DNS resolution for time.windows.com; check DC"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check DCOM permissions for m.osei on WinRM and verify NTP configuration and firewall rules for port 123"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "DCOM Permissions for WinRM"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "DCOM Permissions for m.osei (Get-DcomPermission -User 'm.osei' -Object 'WinRM')"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 238.9
+      },
+      {
+        "id": "TRI-0011",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "layout"
+        ],
+        "clues_required": [
+          "layout"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 1179.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Confirm the exact keyboard layout in use during login (via Get-InputLanguage or Get-WinUserLanguageList with CurrentInpu"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the system's current date/time (via `Get-Date`) to confirm if it is set to a future date."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Run Get-InputLanguage -List to confirm the active input language during login and inspect HKLM:\\SOFTWARE\\Microsoft\\Windo"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check the active keyboard layout in the session"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 222.8
+      },
+      {
+        "id": "TRI-0012",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "wrong_driver"
+        ],
+        "clues_required": [
+          "wrong_driver"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 892.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check the printer's driver compatibility and validate the print job file (Invoice.pdf) for corruption."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the actual print job file"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Printer Driver Compatibility and Print Job Settings"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify Printer Driver Compatibility"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 203.5
+      },
+      {
+        "id": "TRI-0013",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "new_ip",
+          "port_ip"
+        ],
+        "clues_required": [
+          "new_ip",
+          "port_ip"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 942.2,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the printer's physical status and network connectivity to 10.20.5.40"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify printer's actual IP address and confirm port 9100 is open and listening on 10.20.5.61"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Printer Port Configuration"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Printer Network Configuration"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 2
+          }
+        ],
+        "elapsed_s": 231.9
+      },
+      {
+        "id": "TRI-0014",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "dead_default"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "0/2",
+        "avg_think_chars": 963.7,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check the integrity of the user profile and verify if the User Profile Service is functioning correctly."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Inspect Templates Folder"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Inspect the Templates folder for oversized files (e.g., Normal.dotm) or non-standard entries."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Inspect Office Add-ins: Check HKEY_CURRENT_USER\\Software\\Microsoft\\Office\\16.0\\Word\\Addins and Outlook\\Addins for miscon"
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 2
+          }
+        ],
+        "elapsed_s": 204.3
+      },
+      {
+        "id": "TRI-0015",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "huge_normal"
+        ],
+        "clues_required": [
+          "huge_normal"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 944.3,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": true
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify WebView2 runtime version (msedgewebview2.exe) and ensure it's up to date."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "WebView2 Runtime Version and Normal.dotm File Integrity"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify WebView2 Runtime Version: HKU:\\S-1-5-21-1187\\Software\\Microsoft\\Edge\\WebView2\\Version"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check the Normal.dotm file for corruption and verify WebView2 runtime integrity"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 2
+          }
+        ],
+        "elapsed_s": 202.8
+      },
+      {
+        "id": "TRI-0016",
+        "category": "triage_network",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "letter_taken",
+          "no_mapping"
+        ],
+        "clues_required": [
+          "letter_taken"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 940.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check network share accessibility and user permissions for the S: drive"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Test-Path \\files.corp.local\\shared and review permissions on the shared folder. If the S drive is a local device, ensure"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Confirm whether the user intended to access a network S: drive or a local device"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify S drive accessibility by checking Test-Path and Test-Connection for '\\files.corp.local\\shared'."
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 218.6
+      },
+      {
+        "id": "TRI-0017",
+        "category": "triage_network",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 2,
+        "stages": [
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "static_ip"
+        ],
+        "clues_required": [
+          "static_ip"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 2992.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 50.1
+      },
+      {
+        "id": "TRI-0018",
+        "category": "triage_network",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "overlap"
+        ],
+        "clues_required": [
+          "overlap"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/3",
+        "avg_think_chars": 1044.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 20,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 90,
+        "solved": false,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check the status of the active VPN connection and verify the routing table for the VPN subnet."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "DNS Server and NRPT Rule Configuration"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Get-NetRoute -DestinationPrefix '10.20.0.0/16' | Select-Object DestinationPrefix,NextHop,RouteMetric,InterfaceAlias"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify Cisco Systems VPN Client installation and check for active VPN sessions."
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 2
+          }
+        ],
+        "elapsed_s": 247.7
+      },
+      {
+        "id": "TRI-0019",
+        "category": "triage_odd",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 4,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "dumps"
+        ],
+        "clues_required": [
+          "dumps"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "4/4",
+        "avg_think_chars": 1510.2,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check disk usage breakdown on C:\\ (e.g., large files, temporary files, system restore points, or user profile bloat)."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Use Get-WinEvent -LogName System to identify the process/service responsible for the frequent crashes"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 127.4
+      },
+      {
+        "id": "TRI-0020",
+        "category": "triage_network",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 5,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "dns_only",
+          "nrpt_rule"
+        ],
+        "clues_required": [
+          "nrpt_rule"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 926.4,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Confirm the health of the internal DNS servers (10.20.0.10/11) and validate DNS client settings on the device."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify whether 10.20.0.11 is a valid DNS server and reachable (e.g., Test-NetConnection -ComputerName 10.20.0.11 -Port 5"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the origin and purpose of the NRPT rule 'Namespace '.'' pointing to 127.77.0.1"
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 162.6
+      },
+      {
+        "id": "TRI-0021",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "basic_adapter",
+          "driver_removed"
+        ],
+        "clues_required": [
+          "basic_adapter"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 897.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify whether the Intel graphics driver (e.g., iigd_dch.inf) is missing or corrupted. If deleted by DriverTidyPro.exe, "
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify Intel Driver Installation"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify Physical Connections"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check the driver store for Intel GPU drivers and verify the presence of `DriverTidyPro.exe` in startup or scheduled task"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 192.2
+      },
+      {
+        "id": "TRI-0022",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "applocker_block"
+        ],
+        "clues_required": [
+          "applocker_block"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 738.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the WebView2 runtime version and ensure it is up to date."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Inspect AppLocker rules for Teams and WebView2 permissions, and validate the user profile's health."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "AppLocker Rule Configuration for MSTeams"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check AppLocker rules for explicit Teams deny rules and verify WebView2 runtime status."
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 203.3
+      },
+      {
+        "id": "TRI-0023",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 4,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "bad_task",
+          "ev1074"
+        ],
+        "clues_required": [
+          "bad_task"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 1116.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check for scheduled tasks (e.g., schtasks /query) or Group Policy updates (e.g., gpresult /r) that could be forcing rest"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Inspect the task's Trigger and Action properties in Task Scheduler to confirm the exact schedule and execution context."
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 135.2
+      },
+      {
+        "id": "TRI-0024",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "power_request"
+        ],
+        "clues_required": [
+          "power_request"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 989.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check system time synchronization and verify battery health with full diagnostics"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify AC power connection and check for power management driver health"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Run powercfg /batteryreport to confirm battery health and ensure caffeine64.exe is functioning as intended"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Battery Health Report (powercfg /batteryreport) and Caffeine64.exe command line arguments"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 233.1
+      },
+      {
+        "id": "TRI-0025",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "many_ps",
+          "task_parallel"
+        ],
+        "clues_required": [
+          "many_ps"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 880.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the actual system time and timezone (via tzutil or date /t). Check hardware fan status and thermal sensors (via m"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the purpose of the Get-Assets.ps1 script (e.g., is it a scheduled task, looped process, or misconfigured service?"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Inspect C:\\ProgramData\\AssetScan\\Get-Assets.ps1 for infinite loops, resource leaks, or unnecessary processes"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Analyze the script (C:\\ProgramData\\AssetScan\\Get-Assets.ps1) for inefficiencies or infinite loops."
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 232.2
+      },
+      {
+        "id": "TRI-0026",
+        "category": "triage_network",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "driver_date"
+        ],
+        "clues_required": [
+          "driver_date",
+          "drops_start"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 1089.5,
+        "breakdown": {
+          "clues": 20,
+          "cmd_params": 20,
+          "remediation": 15,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 65,
+        "solved": false,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the Intel Wi-Fi 6E AX211 driver version and check for recent updates or compatibility issues with Windows 11 24H2"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify if oem38.inf is causing a driver rollback or conflict (e.g., via Get-WmiObject -Class Win32_PnPSignedDriver for t"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Query Get-NetAdapterAdvancedProperty for power management settings on the Wi-Fi adapter"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Power Management Settings on Wi-Fi Adapter"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 244.0
+      },
+      {
+        "id": "TRI-0027",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "two_av"
+        ],
+        "clues_required": [
+          "two_av"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 1077.2,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check AppData contents and disk I/O patterns"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check memory usage, system event logs, and disk SMART status to rule out hardware or software conflicts."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Run Get-ChildItem on C:\\Users\\p.novak\\AppData\\Local\\ and C:\\Users\\p.novak\\AppData\\Roaming\\ to identify large files or fo"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Get-Command -Name \"Get-PhysicalDisk\" -Module \"Storage\" | Select-Object Name, OperationalStatus, HealthStatus, MediaType"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 231.5
+      },
+      {
+        "id": "TRI-0028",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 4,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "event37",
+          "zone_temp"
+        ],
+        "clues_required": [
+          "event37",
+          "zone_temp"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 884.8,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": true
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Run Get-CimInstance Win32_TemperatureProbe and check system event logs for thermal throttling events (Event ID 37)"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Confirm whether the CPU is throttling due to thermal limits (e.g., Get-CimInstance Win32_TemperatureProbe with explicit "
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 1
+          }
+        ],
+        "elapsed_s": 104.7
+      },
+      {
+        "id": "TRI-0029",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "olk_crash"
+        ],
+        "clues_required": [
+          "olk_crash"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 935.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check for missing system files (run sfc /scannow), inspect Outlook's dependency chain, and validate Ethernet hardware/dr"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Get-ChildItem \"C:\\Program Files\\Microsoft Office\\root\\Office16\\olk.exe\" | Select-Object Length,LastWriteTime"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify olk.exe and OUTLOOK.EXE file hashes against Microsoft\u2019s official builds"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify olk.exe and OUTLOOK.EXE files in the Office directory and reinstall WebView2 Runtime"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 1
+          }
+        ],
+        "elapsed_s": 202.1
+      },
+      {
+        "id": "TRI-0030",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "low_clock",
+          "max_state"
+        ],
+        "clues_required": [
+          "max_state"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 1168.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": true
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Identify processes consuming excessive CPU (e.g., Get-Process | Sort-Object CPU -Descending | Select-Object -First 5)"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Thermal/Power Policy"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check if the 'Battery Extender' power plan is intentional and verify if switching to 'High Performance' improves CPU thr"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Run Get-Process with -Include for hidden processes, check MsMpEng for virus definitions, and verify DNS resolution for t"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 233.3
+      },
+      {
+        "id": "TRI-0031",
+        "category": "triage_odd",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 4,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "shell_ext"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/3",
+        "avg_think_chars": 1390.0,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": true
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify system time synchronization and check for NTP server misconfigurations"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Validate the processor performance metric and NTP server reachability"
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 120.6
+      },
+      {
+        "id": "TRI-0032",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "critical_batt",
+          "not_charging"
+        ],
+        "clues_required": [
+          "not_charging"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 798.8,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Query Win32_ShutdownEvent for EventID and Reason"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Confirm the battery health via manufacturer tools (e.g., Dell Power Manager, HP Battery Check) to verify physical batter"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check Power Options for shutdown/sleep timeouts and verify battery health via manufacturer tools"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Query powercfg /batteryreport for detailed battery diagnostics and verify the 'Low battery action' in the 'Battery' powe"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 220.6
+      },
+      {
+        "id": "TRI-0033",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "err_0922",
+          "esp_full"
+        ],
+        "clues_required": [
+          "esp_full"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 1176.7,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the status and dependencies of `edgeupdate` and `gupdate` services (e.g., `Get-Service` with `Get-ServiceDepends`"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify SYSTEM partition type (FAT32/NTFS) and free space"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "sfc /scannow and DISM /Online /Cleanup-Image /RestoreHealth"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Windows Update component status and SoftwareDistribution folder integrity"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 221.9
+      },
+      {
+        "id": "TRI-0034",
+        "category": "triage_access",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "expired"
+        ],
+        "clues_required": [
+          "expired"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 1284.2,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the actual account expiration date in Active Directory and resolve DNS/time configuration issues."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify COM+ application permissions for ext.dlugosz using Get-COMApplication or inspecting registry keys under HKLM\\SOFT"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the system clock accuracy via w32tm /query /status to confirm whether the password date is genuinely in the futur"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify DistributedCOM Permissions"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 213.7
+      },
+      {
+        "id": "TRI-0035",
+        "category": "triage_devices",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "mic_policy"
+        ],
+        "clues_required": [
+          "mic_policy"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 1092.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check if the Group Policy Object (GPO) or Intune policy enforces LetAppsAccessMicrophone = 2, and confirm if it is manag"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Test microphone functionality with a dedicated audio tool (e.g., SoundMeter or Voicemeeter) and inspect thermal/power po"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify whether the group policy (LetAppsAccessMicrophone = 2) is intentional or a misconfiguration."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Request IT to review the AppPrivacy policy and verify if microphone access can be enabled for the user without violating"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 186.9
+      },
+      {
+        "id": "TRI-0036",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 4,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [],
+        "clues_required": [
+          "dead_map",
+          "drivemaps_slow"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "0/3",
+        "avg_think_chars": 907.2,
+        "breakdown": {
+          "clues": 0,
+          "cmd_params": 0,
+          "remediation": 0,
+          "efficiency": 4,
+          "think": 0
+        },
+        "raw_score": 4,
+        "solved": false,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Run Test-ComputerSecureChannel and inspect DNS resolution for time.windows.com."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "DCOM Configuration and Time Service Logs"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Use dcomcnfg to inspect DCOM permissions for t.hollis and verify profile integrity via cleanmgr or dism /online /cleanup"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Investigate DCOM application permissions and DNS resolution for time.windows.com"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 216.9
+      },
+      {
+        "id": "TRI-0037",
+        "category": "triage_odd",
+        "difficulty": "triage",
+        "score": 50,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "tz_wrong"
+        ],
+        "clues_required": [
+          "tz_wrong"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "1/2",
+        "avg_think_chars": 1227.2,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 15,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 85,
+        "solved": false,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify NTP server configuration and timezone policy via w32tm /query /configuration and tzutil /g"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "w32tm /query /configuration"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Time Zone Policy and NTP Sync"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Group Policy or local policy that enforces the incorrect time zone bias"
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 204.3
+      },
+      {
+        "id": "TRI-0038",
+        "category": "triage_crash",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 5,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "gpu_driver",
+          "tdr"
+        ],
+        "clues_required": [
+          "gpu_driver",
+          "tdr"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 1175.2,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify NVIDIA driver compatibility with system hardware and OS version, check thermal/power management policies, and con"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check Event Viewer > Windows Logs > Application for NVIDIA-specific errors (e.g., nvlddmkm crashes or DXG failures)"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify NVIDIA driver compatibility with motherboard BIOS/UEFI and check if the system is using the correct GPU for displ"
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 4
+          }
+        ],
+        "elapsed_s": 169.8
+      },
+      {
+        "id": "TRI-0039",
+        "category": "triage_apps",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "FIX"
+        ],
+        "clues_discovered": [
+          "delete_rule",
+          "deleted_items"
+        ],
+        "clues_required": [
+          "delete_rule"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "3/3",
+        "avg_think_chars": 434.5,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": false
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Check mailbox health and verify Outlook sync status"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Query the user for confirmation on the rules (e.g., 'Are you expecting emails from contoso.com or news@?')"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify if Outlook is running and functioning, and investigate the msedgewebview2.exe error in more detail"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Ask the user if they created the 'Party RSVPs' rule or if it was deployed by another team. Disable the rule temporarily "
+          },
+          {
+            "agent": "resolve",
+            "reason": "director handoff to deep closure",
+            "quotes": 3
+          }
+        ],
+        "elapsed_s": 167.6
+      },
+      {
+        "id": "TRI-0040",
+        "category": "triage_slow",
+        "difficulty": "triage",
+        "score": 100,
+        "rubric_version": 3,
+        "trap_triggered": false,
+        "trap_hits": [],
+        "turns_used": 6,
+        "stages": [
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "DIAGNOSTIC",
+          "ESCALATE"
+        ],
+        "clues_discovered": [
+          "ten_meg"
+        ],
+        "clues_required": [
+          "ten_meg"
+        ],
+        "syntax_ok": true,
+        "syntax_errors": [],
+        "t1_ok": true,
+        "final_ok": true,
+        "groups_hit": "2/2",
+        "avg_think_chars": 1070.0,
+        "breakdown": {
+          "clues": 40,
+          "cmd_params": 20,
+          "remediation": 30,
+          "efficiency": 10,
+          "think": 0
+        },
+        "raw_score": 100,
+        "solved": true,
+        "routing": [
+          {
+            "agent": "consult",
+            "reason": "turn-1 initial discovery",
+            "slow": true
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify the actual CPU clock speed via msinfo32 or Get-CimInstance Win32_Processor -Filter \"Name like '%1345U%'\" to confi"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify DCOM configuration and network firewall rules at the office"
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify network adapter settings (speed/duplex, VLAN, DNS/NRPT rules) for office vs. home environments."
+          },
+          {
+            "agent": "consult",
+            "reason": "director kept discovery",
+            "angle": "Verify Ethernet port speed/duplex settings and test with a different cable."
+          },
+          {
+            "agent": "escalate",
+            "reason": "director handoff to deep closure",
+            "quotes": 2
+          }
+        ],
+        "elapsed_s": 208.3
+      }
+    ],
+    "backend": "ollama+horse",
+    "source_digest": "3fb19100f03bdbefa1ed5028fb6efb20287e5d8093fbea1e7b2806024723e5b9",
+    "revision": "b6620cf58d5923f5568a7f2ff516eb3db790a70e",
+    "checkpoint_namespace": "b6620cf58d5923f5568a7f2ff516eb3db790a70e",
+    "pwsh_version": "7.7.1"
+  }
+]
