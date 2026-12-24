@@ -1,0 +1,135 @@
+# print-none
+? cant print | printer not working | nothing comes out when i print | pls fix printer | i press print and nothing | printing broken AGAIN | need to print something urgently and it wont | printer!!!
+~updates: 12/21 17:58 'HP - Printer - 61.420' offered, not installed (declined by policy). December cumulative 12/10 Succeeded. Pending: none
+~services: Spooler Running since 12/21 08:04, one restart 12/02. Fax Stopped (Manual). Audiosrv, Dnscache, Dhcp, WlanSvc, WSearch Running
+~appev: Application log, last 7 days:¶12/16 11:20 Error 1000 splwow64.exe, ntdll.dll (x1)¶12/19 10:12 Warning 1534 User Profile Service (x2)
+= stale-port-ip
+c The printer moved to a new IP address and the PC's port still points at the old one
+f Repoint the printer port to the printer's current address or hostname
+b Restart the print spooler and clear the queue so the 9 waiting jobs go through
+w The jobs are stuck because the port is dead; clearing them changes nothing.
+!a printers: PRT-2F-01 (default) Offline, Port IP_10.20.5.40 (HostAddress 10.20.5.40), driver HP Universal Printing PCL 6¶\\ps01: not connected
+spool: 9 jobs queued on PRT-2F-01, oldest 12/21 16:02, status Error, Printing
+!b conn: gateway 2 ms 0% loss | 10.20.5.40 100% loss, TCP 9100 False | prt-2f-01.corp.local resolves 10.20.5.61, TCP 9100 True | ps01 TCP 445 True
+= snmp-false-offline
+c SNMP status polling on the port marks a reachable printer as offline, so Windows holds the jobs
+f Turn off SNMP status on the port, then resume the held jobs
+b Repoint the port to a new IP address because the printer shows as offline
+w The printer answers on 9100 at the configured address; only the SNMP flag is unhealthy.
+!a printers: PRT-2F-01 (default) Offline, Port IP_10.20.5.61 (HostAddress 10.20.5.61, SNMPEnabled True, SNMPCommunity public), driver HP Universal Printing PCL 6
+spool: 3 jobs queued on PRT-2F-01, oldest today 08:40. Admin log 12/02 Event 7031 spooler restart (x1)
+!b conn: gateway 2 ms 0% loss | 10.20.5.61 3 ms 0% loss, TCP 9100 True, UDP 161 no reply | prt-2f-01.corp.local resolves 10.20.5.61
+= wrong-default
+c Windows changed the default printer to a disconnected home printer, so jobs go there
+f Set the office printer as default and turn off Windows managing the default printer
+b Reinstall the office printer's driver on this PC
+w The office queue is healthy and empty; the jobs are on another queue.
+!a printers: \\ps01\PRT-2F-01 Normal, driver HP Universal Printing PCL 6¶Canon TS5350 Offline, Default True, Port USB002¶Microsoft Print to PDF¶HKCU Windows: LegacyDefaultPrinterMode 0
+!a spool: \\ps01\PRT-2F-01 0 jobs. Canon TS5350 6 jobs, all submitted today by {u}. PrintService/Admin no errors
+= pointandprint-block
+c A newer driver on the print server needs admin rights to install, so the queue cannot connect
+f Deploy the new driver package to the PC as an administrator, then reconnect the queue
+b Set RestrictDriverInstallationToAdministrators to 0 so users can install print drivers
+w Weakening Point and Print reopens PrintNightmare.
+!a printers: \\ps01\PRT-2F-01 'Driver update needed'. Local driver HP Universal Printing PCL 6 61.310, server reports 61.420¶Microsoft Print to PDF
+!a spool: PrintService/Admin today 08:12, 08:40, 09:31 Event 215 driver install failed, 0x80070BCB. PointAndPrint policy: RestrictDriverInstallationToAdministrators 1. 0 jobs queued
+updates: 12/10/2026 December cumulative update Succeeded. .NET update Succeeded. Pending: none
+= spooler-crash-driver
+c A legacy print driver crashes the spooler each time a job is rendered
+f Remove the old Kyocera driver and move that queue to a current Type 4 or universal driver
+b Set the Spooler service recovery option to restart after every failure
+w Restarting is already happening; the same module faults every time.
+services: Spooler Stopped (Automatic), last exit 0xc0000005. Audiosrv, Dnscache, Dhcp, WlanSvc, WSearch Running
+!a appev: Application log, last 7 days:¶12/22 08:22, 08:31, 09:14 Error 1000 spoolsv.exe, faulting module kyomuui.dll 5.0.1.2, 0xc0000005¶12/19 10:12 Warning 1534 User Profile Service (x2)
+sysev: System log, last 7 days:¶12/22 08:22 to 09:14 Error 7031 Print Spooler terminated unexpectedly (x3)¶12/21 08:04 Warning 10016 DistributedCOM (x6)
+printers: Error: the spooler service is not running¶Registry list: \\ps01\PRT-2F-01 (HP Universal Printing PCL 6), KYO-ARCHIVE (Kyocera Classic, Type 3, 2016)
+= stuck-corrupt-job
+c One corrupt job at the head of the queue is blocking everything behind it
+f Stop the spooler, clear the corrupt spool file, start it again and reprint
+b Repoint the printer port, as jobs are not reaching the printer
+w The printer replies on its port and printed fine until 08:51.
+printers: PRT-2F-01 (default) Normal, Port IP_10.20.5.61 (SNMPEnabled False), driver HP Universal Printing PCL 6
+!a spool: 7 jobs on PRT-2F-01. Job 88 'Plan_A1.pdf' submitted 08:51, status Deleting, 0 of 1 pages, Size 0. Jobs 89-94 Spooling/Waiting. spool\PRINTERS: 00088.SPL 0 bytes, 00088.SHD 0 bytes. Last Event 307 printed: 08:49
+conn: gateway 2 ms 0% loss | 10.20.5.61 TCP 9100 True | ps01 TCP 445 True
+= firewall-9100
+c A new outbound firewall rule on the PC blocks the printer port
+f Have the firewall policy owner scope the rule so TCP 9100 to the printer subnet is allowed
+b Turn off Windows Firewall for the domain profile
+w Ping works and other PCs print, so the printer and its address are fine.
+printers: PRT-2F-01 (default) Error, Port IP_10.20.5.61 (HostAddress 10.20.5.61, SNMPEnabled False), driver HP Universal Printing PCL 6
+spool: 4 jobs queued on PRT-2F-01, status Error, retrying. No 307 events today
+conn: gateway 2 ms 0% loss | 10.20.5.61 ping 3 ms 0% loss, TCP 9100 False, TCP 443 True | ps01 TCP 445 True | prt-2f-01.corp.local resolves 10.20.5.61
+!a firewall: All profiles on, outbound allow. Rule 'Restrict raw egress' (GPO WKS-Egress, 12/21/2026): Outbound, Block, TCP remote port 9000-9999, any address
+= wsd-port-dead
+c The queue uses an auto-created WSD port that no longer finds the printer
+f Re-add the printer on a standard TCP/IP port, or use the print server queue
+b Clear the 2 stuck jobs and restart the spooler
+w The printer itself is reachable; the queue's port has no address to send to.
+!a printers: HP LaserJet M507 (Discovered) Default True, Offline, Port WSD-7f3a2c1e-5b0d, driver Microsoft IPP Class Driver¶Microsoft Print to PDF
+spool: 2 jobs on HP LaserJet M507 (Discovered), Error, since 12/21 15:20
+conn: gateway 2 ms 0% loss | prt-2f-01.corp.local resolves 10.20.5.61, TCP 9100 True, TCP 5357 False | ps01 TCP 445 True
+
+# no-sound
+? no sound | cant hear anything | sound gone | speakers dead?? | volume is up but theres nothing | audio not working since this morning | i cant hear people | laptop has gone silent
+~updates: 12/19 'Realtek - Extension - 6.0.9700.1' Succeeded (same driver version as before). December cumulative 12/10 Succeeded. Pending: none
+~bt: Intel Wireless Bluetooth OK. Paired: Galaxy Buds2, Connected False, last seen 12/18
+~appev: Application log, last 7 days:¶12/18 09:02 Error 1000 audiodg.exe, ntdll.dll (x1)¶12/19 10:12 Warning 1534 User Profile Service (x2)
+= hdmi-default
+c The default playback device switched to a monitor that has no speakers
+f Set the laptop speakers as the default playback device
+b Reinstall the Realtek audio driver
+w The Realtek device is present and healthy, it is just not the default.
+!a sound: Realtek Audio Status OK, endpoint Speakers active, 62%. Default playback: DELL U2723QE (Intel Display Audio), 100%, no peak clipping. Default recording: Microphone Array
+display: Internal panel 1920x1200 and DELL U2723QE 2560x1440 (DisplayPort, connected 12/22 08:06; EDID audio block present, speakers none)
+= endpoint-builder
+c The audio endpoint service is disabled, so Windows Audio cannot start
+f Set Windows Audio Endpoint Builder back to automatic and start both audio services
+b Enable the audio device in Device Manager
+w The hardware is fine; the service dependency is not.
+!a services: Audiosrv Stopped (Automatic), last exit 1068. AudioEndpointBuilder Stopped (Disabled). Spooler, Dnscache, Dhcp, WlanSvc, WSearch Running
+sound: Realtek Audio Status OK. Endpoints: none returned (RPC server unavailable)
+sysev: System log, last 7 days:¶12/22 08:05 Error 7001 Windows Audio depends on a service which failed to start (x2)¶12/21 17:44 Information 7040 start type of AudioEndpointBuilder changed from auto start to disabled (by {u}, 'WinTune Pro')
+= device-disabled
+c The audio device has been disabled in Device Manager
+f Re-enable the Realtek audio device
+b Roll back the Realtek driver to the previous version
+w The driver version has not changed since May; the problem code is 22.
+sound: Default playback: none. No active render endpoints. Audiosrv Running
+!a pnp: Realtek High Definition Audio: Error, CM_PROB_DISABLED (22), driver 6.0.9700.1 (2026-05-02). All other present devices OK
+= driver-broken-update
+c A Windows Update driver for the audio codec fails to start
+f Roll back to the previous audio driver and pause that driver update
+b Re-enable the audio device in Device Manager
+w The code is 10, not 22: the device is enabled but its driver fails.
+sound: Default playback: none. No active render endpoints. Audiosrv Running
+!a pnp: Realtek High Definition Audio: Error, CM_PROB_FAILED_START (10), driver 6.0.9824.1 (oem72.inf). Previous package in store: 6.0.9700.1 (oem31.inf). Others OK
+updates: 12/10 December cumulative update Succeeded. 12/21 18:02 'Realtek - MEDIA - 6.0.9824.1' Succeeded. Pending: none
+= headset-hfp
+c A Bluetooth earbud set in a drawer is still connected and is taking the audio
+f Disconnect or unpair the earbuds so sound returns to the speakers
+b Restart the Windows Audio services
+w Audio is playing normally, only to a different device.
+!a sound: Realtek Audio Status OK, Speakers 62%, peak 0.00. Default playback: Headphones (Galaxy Buds2), 48%, peak 0.31 while playing. Default communications: Headset (Galaxy Buds2)
+bt: Intel Wireless Bluetooth OK. Paired: Galaxy Buds2, Connected True since 12/22 08:07, battery 22%
+= app-mixer-mute
+c The browser alone is muted in the volume mixer, and that is the app they are using
+f Unmute the browser in the volume mixer
+b Switch the default playback device back to the speakers
+w Speakers are already the default and system sounds play.
+!a sound: Default playback Speakers (Realtek), 62%, not muted, peak 0.22 on test tone. Sessions: System Sounds 100%; ms-teams 100%; msedge 100% Mute True; OUTLOOK 100%
+procs: Name Id CPU(s) WS(MB)¶msedge 9120 412.3 611 (window: 'Mandatory training - module 3 - playing')¶ms-teams 7044 388.1 702¶OUTLOOK 5316 201.7 388
+= rdp-audio
+c The user is working in a remote session whose audio is set to play on the remote computer
+f Set remote audio to play on this computer in the RDP connection settings
+b Set the laptop speakers as the default playback device
+w Local audio already works; the silent app is running inside the remote session.
+sound: Default playback Speakers (Realtek), 62%, not muted, peak 0.24 on test tone. Sessions: System Sounds, mstsc (no stream)
+!a procs: Name Id CPU(s) WS(MB)¶mstsc 8812 96.4 310 (full screen, 'VDI-FIN-07', started 08:09, C:\Users\{u}\Desktop\VDI.rdp)¶msedge 9120 3.1 88¶OUTLOOK not running
+!b files: C:\Users\{u} 31.4 GB. Desktop: VDI.rdp (modified 12/21 17:20): full address:s:vdi-fin-07 audiomode:i:1 audiocapturemode:i:1 redirectclipboard:i:1
+= sample-exclusive
+c A recording app is holding the speakers in exclusive mode
+f Close the recording app and turn off exclusive mode on the speakers
+b Raise the volume and unmute the device in the mixer
+w Nothing is muted; other apps are refused the device.
+!a sound: Default playback Speakers (Realtek), 62%, not muted. Test tone: AUDCLNT_E_DEVICE_IN_USE (0x8889000A). AllowExclusiveControl True. Sessions: none returned
+!b procs: Name Id CPU(s) WS(MB) Handles¶DAWLite 13320 904.2 233 1622 (started 12/22 08:10, minimised, open handle \Device\...\RealtekSpeakersRender)¶msedge 9120 412.3 611¶ms-teams 7044 388.1 702¶OUTLOOK 5316 201.7 388
