@@ -64,6 +64,12 @@ Paste any of these directly into Claude, ChatGPT, or Gemini agent sessions to be
 
 ---
 
+## Triage 2 (328 Tickets, Limited Checks, No Keyword Grading)
+
+The successor to the Triage Suite: 312 scored tickets kept out of this repo plus 16 public examples. A bot with no AI that runs a standard sweep solves 2.6% of the scored set. See [`triage2/README.md`](triage2/README.md). No models have been scored yet.
+
+---
+
 ## Triage Suite (40 Untriaged First-Line Tickets)
 
 What the first-line queue really looks like: *"my computer is painfully slow"*, *"no sound"*, *"its doing it again"*. The user can't be reached and the ticket says nothing useful, so the model has to find the cause itself through a remote PowerShell session.
